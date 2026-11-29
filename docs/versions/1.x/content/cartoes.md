@@ -86,6 +86,16 @@ Quando o pagamento total é confirmado:
 2. Caso informado valor de **Juros**, uma transação extra de juros é gerada aplicando a tag protegida `Juros`.
 3. Todas as transações atreladas à fatura têm seu status alterado para `TransactionStatus::Posted` (`posted`), consolidando o fluxo financeiro.
 
+### Exportação da Fatura em PDF
+
+Cada fatura pode ser exportada em um demonstrativo PDF formatado e pronto para compartilhamento através da rota `GET /financial/cards/{card}/invoices/{invoice}/export` (botão **Exportar PDF** na tela da fatura), gerado via `barryvdh/laravel-dompdf` em papel A4 retrato com o padrão de nome `fatura-{slug-do-cartao}-{YYYY-MM}.pdf`.
+
+O documento segue um layout claro e minimalista, incluindo:
+- Cabeçalho limpo com o logo do James, data/hora de geração, competência da fatura, nome do cartão, datas de fechamento/vencimento e situação (`InvoiceStatus`).
+- Resumo financeiro em linha (total da fatura ou saldo a favor, valor pago, restante a pagar e quantidade de lançamentos) e observações da fatura quando preenchidas.
+- Listagem cronológica dos lançamentos efetivos (excluindo rascunhos) com data, descrição, indicador de parcela (`atual/total`) e valores destacados por cor (despesas e créditos/estornos).
+- Resumo de totais no rodapé da listagem e paginação fixa.
+
 ### Arquivamento e Exclusão (Soft Deletes)
 
 Cartões encerrados podem ser arquivados (`PATCH /financial/cards/{card}/archive`) e reativados (`PATCH /financial/cards/{card}/unarchive`). Antes de arquivar, um modal exibe avisos caso existam faturas em aberto ou recorrências vinculadas. Cartões arquivados saem da listagem ativa e dos seletores de novas compras, mas continuam acessíveis pelo filtro de arquivados preservando faturas e histórico.

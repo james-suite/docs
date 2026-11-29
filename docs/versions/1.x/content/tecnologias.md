@@ -40,6 +40,8 @@ O James é construído sobre uma fundação moderna, robusta e focada em simplic
   - **[Cropper.js](https://fengyuanchen.github.io/cropperjs/)**: Integrado via componente Blade (`form-image-cropper`) e Alpine.js para recorte visual de imagens antes do upload.
 - **Editor Rico (Rich Text)**:
   - **[EasyMDE](https://github.com/Ionaru/easy-markdown-editor)**: Editor visual para anotações e descrições, persistindo os dados como **Markdown puro** no banco.
+- **Exportação de Documentos (PDF)**:
+  - **[Laravel DomPDF](https://github.com/barryvdh/laravel-dompdf)** (`barryvdh/laravel-dompdf`): Renderização de demonstrativos formatados em PDF a partir de views Blade, usado inicialmente na exportação de faturas de cartão de crédito com logo vetorial do James.
 
 ### Padrões Arquiteturais e Banco de Dados
 - **PostgreSQL Extensions**:

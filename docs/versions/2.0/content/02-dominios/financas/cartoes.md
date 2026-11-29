@@ -37,7 +37,7 @@ O plano deve definir o limite comprometido considerando parcelas futuras e créd
 
 ## Entrega em etapas
 
-Primeiro: ciclos corretos, várias contas/pagamentos, arquivamento, parcelas e estornos básicos. Depois: conferência/importação de demonstrativos, cartões adicionais, limites compartilhados entre instrumentos e financiamento de fatura. Não prometer sincronização bancária ou cálculo de juros contratuais sem requisitos próprios.
+Primeiro: ciclos corretos, várias contas/pagamentos, arquivamento, parcelas, estornos básicos e exportação da fatura em PDF compartilhável (mantendo a experiência introduzida no 1.x com logo do James, resumo e lançamentos, já refletindo parcelas, encargos, créditos e múltiplos pagamentos). Depois: conferência/importação de demonstrativos, cartões adicionais, limites compartilhados entre instrumentos e financiamento de fatura. Não prometer sincronização bancária ou cálculo de juros contratuais sem requisitos próprios.
 
 ## Migração e validação
 

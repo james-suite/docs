@@ -17,6 +17,7 @@ updated: 2026-11-14
 | --- | --- | --- |
 | Exportação completa da conta | Todos os dados pessoais retidos de todos os módulos, versões e vínculos, com arquivos originais e metadados | Própria conta autenticada, portabilidade pelo navegador |
 | Exportação de relatório | Resultado filtrado, medida, dimensões, regras de agregação e cobertura | Própria conta autenticada, análise em planilha e outros sistemas |
+| Documentos PDF compartilháveis | Demonstrativos formatados com identidade visual do James: faturas de cartão de crédito, extratos de transações filtradas, relatórios e resumos de acertos | Própria conta ou compartilhamento externo (envio de fatura, acerto ou comprovante) |
 | Backup integral da instalação | Banco completo, armazenamento privado, configurações necessárias, versões e segredos de recuperação protegidos | Operador autorizado da instalação, restauração do serviço pessoal |
 
 A exportação continua disponível no James 2.0 ao longo do uso. A migração do 1.x utiliza o mesmo princípio de pacote versionado e adaptadores por versão. Cada módulo precisa ter um contrato de exportação antes da entrega.
@@ -40,6 +41,12 @@ Oferecer CSV por conjunto com relações normalizadas e JSON/manifesto acompanha
 Exportar transações e itens em conjuntos separados. Pagamentos, parcelas e liquidações têm suas próprias linhas e chaves de ligação. Uma visão achatada deve declarar sua granularidade para que várias tags ou pagamentos associados preservem o total correto.
 
 Medidas de consumo, caixa, dívida e acerto trazem nomes e bases próprios. O relatório inclui valores sem categoria, resíduos de descontos/acréscimos, cobertura de preço unitário e sobreposição de tags. Um indicador pode ser reproduzido a partir dos fatos e metadados exportados.
+
+## Documentos PDF compartilháveis
+
+Expandir o fluxo iniciado no 1.x com a exportação de faturas de cartão de crédito em PDF para cobrir também extratos de transações (respeitando filtros ativos de período, conta, cartão, categoria e tags), relatórios analíticos e demonstrativos de acertos para envio a terceiros.
+
+Todos os PDFs compartilham um layout editorial consistente com a marca e o logo do James, cabeçalho com período/escopo dos filtros aplicados, resumo de totais, listagem paginada sem quebra de linha no meio de registros e rodapé com carimbo de geração e paginação. A exportação de fatura de cartão permanece como caso prioritário, acompanhando o detalhamento de parcelas, créditos, encargos e pagamentos múltiplos do 2.0.
 
 ## Backup integral e restauração
 

@@ -7,8 +7,8 @@ status: proposed
 visibility: public
 tags: james/2.0, planejamento
 related: tags, cartoes, acertos, notificacoes, veiculos, produtos-precos, migracao-2-0, componentes-tecnicos, assistente-pessoal-rag
-source_refs: https://tuffui.com/components, https://github.com/last-refuge/overlook, https://easyui.site/components
-updated: 2026-11-25
+source_refs: https://tuffui.com/components, https://github.com/last-refuge/overlook, https://easyui.site/components, https://github.com/sge-suite/sge/blob/master/resources/views/components/sector/%E2%9A%A1command-palette.blade.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteItems.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteSearch.php, https://github.com/sge-suite/sge/blob/master/resources/js/keyboard-navigation.js, https://github.com/sge-suite/sge/blob/master/resources/views/components/keyboard-shortcuts-modal.blade.php
+updated: 2026-11-27
 ---
 
 ## Linguagem do produto
@@ -39,6 +39,18 @@ O James 2.0 no desktop deve ser integralmente operável somente via teclado — 
 - **Registro central de atalhos:** manter um mapa único em JavaScript/Alpine para declarar escopos (global, tela, modal) e impedir colisões entre módulos.
 - **Respeito ao navegador e ao sistema operacional:** evitar atalhos que colidam com ações nativas do navegador (`Ctrl+T/W/N/R/L/F`) ou com acentuação e gerenciadores de janela (`Alt + letra`).
 - **Descoberta progressiva:** exibir dicas discretas de tecla (*Key Hints*) em botões, menus e na Command Palette, além da ajuda contextual em `?`.
+
+### Modal de busca rápida (Command Palette) e atalhos — referência SGE
+
+O SGE implementa um modal de busca rápida ([`command-palette.blade.php`](https://github.com/sge-suite/sge/blob/master/resources/views/components/sector/%E2%9A%A1command-palette.blade.php)) integrado à navegação por teclado ([`keyboard-navigation.js`](https://github.com/sge-suite/sge/blob/master/resources/js/keyboard-navigation.js)) e ao modal de atalhos ([`keyboard-shortcuts-modal.blade.php`](https://github.com/sge-suite/sge/blob/master/resources/views/components/keyboard-shortcuts-modal.blade.php)), servindo de referência direta para unificar busca global, navegação entre módulos e ações rápidas no James 2.0.
+
+| Peça no SGE | Comportamento a adotar no James | Adaptação para o James 2.0 |
+| --- | --- | --- |
+| Modal em `Ctrl/Cmd+K` ([`command-palette.blade.php`](https://github.com/sge-suite/sge/blob/master/resources/views/components/sector/%E2%9A%A1command-palette.blade.php)) | Abre no desktop (`>= 1024px`), foca e seleciona o campo de busca ao abrir, navega por `Livewire.navigate`, suporta `↑`/`↓` entre itens, `Tab`/`Shift+Tab` para pular entre grupos, `Enter` para abrir/baixar e `Esc` para fechar devolvendo o foco ao elemento anterior. | Estilizar com Flux UI gratuito e expor atalho visual na barra lateral para acionar o mesmo evento. |
+| Catálogo local de páginas e ações ([`SectorCommandPaletteItems`](https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteItems.php)) | Lista páginas e ações rápidas com palavras-chave, filtrada localmente com normalização de acentos (`NFD`), múltiplos tokens e tolerância a pequenos erros de digitação (*fuzzy* por distância de edição). Prefixo `>` restringe a busca a páginas e ações sem consultar o servidor. | Substituir rotas e permissões acadêmicas pelas telas e ações dos módulos do James (finanças, cartões, acertos, contatos, tags, veículos, documentos, diário, agenda/tarefas). |
+| Busca remota multi-índice ([`SectorCommandPaletteSearch`](https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteSearch.php)) | Dispara `multiSearch` no Meilisearch com *debounce* (~280 ms) a partir de 2 caracteres, descarta respostas antigas por sequência (`searchSeq`), hidrata os registros encontrados no banco e mantém páginas/ações locais funcionando se a busca estiver indisponível. | Aplicar filtro obrigatório de `space_id` e Policies do usuário no servidor em todos os índices pesquisáveis (transações, contatos/empresas, tags, documentos, veículos, entradas de diário, tarefas). |
+| Acessibilidade WAI-ARIA | Campo com `role="combobox"`, `aria-controls` e `aria-activedescendant` sincronizado com `role="listbox"` / `role="option"`, além de rodapé com dicas de teclas (`↑↓`, `Tab`, `↵`, `>`, `?`). | Manter o mesmo contrato semântico e o gerenciamento de foco de diálogos em JavaScript. |
+| Modal de atalhos em `?` ([`keyboard-shortcuts-modal.blade.php`](https://github.com/sge-suite/sge/blob/master/resources/views/components/keyboard-shortcuts-modal.blade.php)) | Exibe atalhos globais e da tela com detecção de plataforma (`macOS` vs `Windows / Linux`) e inclui painel expansível e filtrável com todas as páginas, ações e palavras-chave indexadas na busca rápida. | Integrar ao mapa central de atalhos da tela atual (incluindo sequências `G` + inicial e teclas contextuais) para servir como índice vivo de descoberta. |
 
 ## Referências visuais
 
@@ -130,7 +142,7 @@ O catálogo documenta componentes React instaláveis via shadcn e informa licen�
 
 ## Componentes próprios
 
-TagPicker, CategoryPicker, AiTagClassifier, VehicleFinancialLinkPicker, PaymentEditor, SplitEditor, SettlementPaymentEditor, PartySettlementSummary, InvoicePaymentsHistory, ArchiveInstrumentDialog, NotificationInbox, ImportWizard, VehicleServiceEditor, ChecklistEditor, PrivateFileUpload e AuditHistory. Reusar componentes reais existentes antes de criar wrappers que apenas mudam nome de um componente Flux.
+CommandPalette, KeyboardShortcutsModal, TagPicker, CategoryPicker, AiTagClassifier, VehicleFinancialLinkPicker, PaymentEditor, SplitEditor, SettlementPaymentEditor, PartySettlementSummary, InvoicePaymentsHistory, ArchiveInstrumentDialog, NotificationInbox, ImportWizard, VehicleServiceEditor, ChecklistEditor, PrivateFileUpload e AuditHistory. Reusar componentes reais existentes antes de criar wrappers que apenas mudam nome de um componente Flux.
 
 Todos têm teclado, foco visível, erro por campo, loading por ação e prevenção funcional de duplicatas no servidor. Seletores pesquisam somente dados da pessoa. Filtros e paginação sobrevivem à visita ao detalhe e retorno. Tabelas de gestão recebem versão móvel útil; o check-in funciona no navegador do celular sem aplicativo ou configuração externa.
 
