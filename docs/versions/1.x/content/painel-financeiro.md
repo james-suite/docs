@@ -43,11 +43,16 @@ O algoritmo de extrapolação (`getCashFlowProjections`):
 ### James Radar (O que vem a seguir)
 O **James Radar** é o assistente inteligente que lista as próximas obrigações e receitas em ordem cronológica a partir de "Hoje" até os próximos 30 dias.
 Para fazer isso, ele constrói uma coleção híbrida, instanciando classes em memória:
-- **Transações Pendentes reais** (exclui transferências).
+- **Transações Pendentes reais** (receitas e despesas sem fatura vinculada, excluindo transferências).
 - **Recorrências Ativas** cujo `next_processing_date` está no intervalo.
 - **Faturas de Cartão Abertas** cujos dias de vencimento estão no intervalo.
 
 Todas essas entidades assumem um "formato de pato" (`duck typing`), atuando perante a UI como se fossem Transações normais pendentes, facilitando a renderização na tabela sem código duplicado na View.
+
+### Evolução do Saldo
+O gráfico **Evolução do Saldo** (`getNetWorthChartData`) combina o histórico efetivado com a projeção de curto prazo:
+- **Período histórico** (até hoje): soma o saldo inicial anterior ao recorte (`1m`, `3m`, `6m`, `1y` ou `all`) e aplica os fluxos diários efetivados (`posted`), incluindo pagamentos de faturas de cartão.
+- **Período futuro** (de hoje até 1 mês à frente): incorpora os lançamentos do **James Radar** (receitas e despesas pendentes, recorrências ativas e faturas abertas), acumulando `income` e `expense` no saldo projetado dia a dia.
 
 ### Controles Otimizados de Fatura
 O cálculo de qual fatura o usuário deve ver no Dashboard (`resolveReferenceMonth`) não bate no banco de dados para buscar a melhor data; ele usa lógica pura computando dias de fechamento (`closing_day`) em relação a hoje e injeta dinamicamente o status e total diretamente no model retornado (`card->current_invoice_total`).
