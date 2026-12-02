@@ -8,12 +8,14 @@ visibility: public
 tags: james/2.0, planejamento
 related: componentes-tecnicos, bibliotecas-candidatas, arquitetura-2-0, ui-ux-2-0, decisoes-e-pendencias, fases-2-0, migracao-2-0, notificacoes
 source_refs: https://laravel.com/docs/13.x, https://livewire.laravel.com/docs/4.x, https://fluxui.dev/docs/installation, https://github.com/livewire/blaze
-updated: 2026-11-14
+updated: 2026-12-02
 ---
 
 ## Direção e alcance da pesquisa
 
 Pesquisa da documentação oficial em 8 de novembro de 2026, usando Laravel 13, Livewire 4 e Flux 2 como referência. O desenvolvimento previsto para 2027 revalida versões e disponibilidade no starter kit escolhido. As aplicações abaixo são decisões de planejamento e precisam ser verificadas nos fluxos reais durante a implementação.
+
+> **Reavaliação de stack (dezembro de 2026):** Com o lançamento oficial em beta do **Laravel Rust** e do **Laravel Go** (anunciados em 1–2 de dezembro de 2026), a escolha entre **Laravel PHP** e as edições compiladas (**Laravel Rust** / **Laravel Go**) fica em aberto para reavaliação antes do início da implementação em 2027. Uma eventual troca para Rust ou Go implica também revisar a camada de UI (substituindo Livewire/Flux por Inertia, conforme o suporte dessas edições) e a maturidade do ecossistema de pacotes na data da decisão.
 
 Priorizar uma API nativa que atenda ao contrato do James. Usar pacotes oficiais quando resolverem uma necessidade concreta e bibliotecas externas especializadas conforme [Bibliotecas candidatas](doc:bibliotecas-candidatas). Livewire, Flux e Blaze pertencem ao ecossistema Livewire. A procedência de cada ferramenta aparece nas referências oficiais.
 
