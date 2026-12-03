@@ -46,6 +46,8 @@ Centraliza a formatação de datas e horas usando a biblioteca `Carbon`, garanti
 
 * `formatDate($date)` / `DateHelper::format($date)`: Formato longo por extenso (Ex: `17 de Junho de 2026`).
 * `formatShort($date)` / `DateHelper::formatShort($date)`: Formato numérico curto (Ex: `17/06/2026`).
+* `formatShortWithWeekday($date)` / `DateHelper::formatShortWithWeekday($date)`: Formato numérico curto com dia da semana abreviado (Ex: `17/06/2026 (qua)`).
+* `formatWeekday($date, $short = true)` / `DateHelper::formatWeekday($date, $short)`: Apenas o dia da semana abreviado (`qua`) ou por extenso (`quarta-feira`).
 * `formatDateTime($date)` / `DateHelper::formatDateTime($date)`: Formato com data e hora (Ex: `17/06/2026 às 15:42`).
 * `formatRelative($date)` / `DateHelper::formatRelative($date)`: Formato amigável e relativo ao momento atual (Ex: `há 2 horas`, `em 3 dias`).
 * `formatMonthYear($date)` / `DateHelper::formatMonthYear($date)`: Mês e ano abreviado (Ex: `06/2026`).
