@@ -7,8 +7,8 @@ status: proposed
 visibility: public
 tags: james/2.0, planejamento, referências
 related: ui-ux-2-0, bibliotecas-candidatas, arquitetura-2-0, financas, documentos-arquivos, diario, assistente-pessoal-rag
-source_refs: https://github.com/phpfour/moneymint, https://github.com/actualbudget/actual, https://github.com/firefly-iii/firefly-iii, https://github.com/paperless-ngx/paperless-ngx, https://github.com/home-assistant/core, https://github.com/n8n-io/nod, https://github.com/ArthurClune/pkm-system, https://github.com/matheusmongarde/zapflow
-updated: 2026-12-02
+source_refs: https://github.com/phpfour/moneymint, https://github.com/actualbudget/actual, https://github.com/firefly-iii/firefly-iii, https://github.com/paperless-ngx/paperless-ngx, https://github.com/home-assistant/core, https://github.com/n8n-io/nod, https://github.com/ArthurClune/pkm-system, https://github.com/matheusmongarde/zapflow, https://github.com/chatwoot/chatwoot
+updated: 2026-12-03
 ---
 
 ## Como usar estas referências
@@ -29,6 +29,7 @@ Estudar fluxos, modelos de domínio, estados, importação/exportação e docume
 | [TuffUI](https://tuffui.com/components) | Componentes para fundações visuais, gráficos, tabelas, chat e propostas de ação. Ver inventário e aplicações na página de [UI e UX](doc:ui-ux-2-0). | Referência visual/interativa. Traduzir padrões para Flux UI, Livewire e Blade. |
 | [EasyUI](https://easyui.site/components) | Biblioteca de componentes com exemplos de tabelas, cards, gráficos, formulários, navegação e movimento. Complementa a referência visual. | Componentes React/Tailwind. Recriar o comportamento necessário no padrão Flux UI. |
 | [ZapFlow](https://github.com/matheusmongarde/zapflow) | CRM e atendimento para WhatsApp com webhook multi-provedor (Meta Cloud API, Evolution, Z-API, UAZAPI, WAHA, Baileys), pipeline de respostas automáticas, debounce de mensagens seguidas, pausa automática por intervenção humana, filtro para ignorar conversas pessoais fora do CRM e geração local de Pix BR Code (EMVCo + `txid` único, Copia e Cola e QR Code) vinculada ao financeiro. Referência para futuras automações com WhatsApp e envio individual de cobranças. | Stack Node.js 22+ e React 19 voltada a CRM comercial. Estudar fluxos de webhook, idempotência, geração local de Pix e UX de automação, sem adotar o escopo comercial nem a stack. Licença MIT. |
+| [Chatwoot](https://github.com/chatwoot/chatwoot) | Caixa de entrada omnicanal (WhatsApp, e-mail, Telegram, Instagram e canal API), modelo de contatos com atributos personalizados, histórico de conversas, notas privadas, etiquetas e regras de automação. Referência para unificar canais de comunicação e vínculo de conversas com pessoas no CRM do James. | Plataforma multiusuário de suporte em Ruby on Rails e Vue.js. Estudar modelagem de canais, conversas, contatos e automações, sem adotar o escopo de helpdesk nem a stack. Núcleo sob licença MIT (pasta `enterprise/` sob licença comercial própria). |
 
 ## Revisão antes de reutilizar código
 
