@@ -1,90 +1,105 @@
 ---
 id: ia-e-memoria
-title: IA para transações, tags, agenda e documentos fiscais
-description: Rascunhos de transações por texto, classificação específica de tags, comandos de agenda e leitura fiscal somente como fallback.
+title: IA, provedores, contexto e contratos
+description: Contratos de IA desde a fundação (opcionais por desenho), provedor local Ollama, BYOK, três camadas de memória, controle de contexto e funções iniciais.
 type: domain-plan
 status: proposed
 visibility: public
-tags: james/2.0, planejamento, domínio
-related: planejamento-2-0, modelo-de-dados, financas, produtos-precos, tags, agenda-tarefas, diario, lugares-checkins, notificacoes, assistente-pessoal-rag, migrations, enums
-source_refs: https://laravel.com/docs/13.x/ai-sdk
-updated: 2026-11-07
+tags: james/2.0, planejamento, domínio, IA
+related: planejamento-2-0, modelo-de-dados, financas, produtos-precos, tags, agenda-tarefas, diario, lugares-checkins, notificacoes, chat-central, assistente-pessoal-rag, migrations, enums
+source_refs: https://laravel.com/docs/13.x/ai-sdk, https://github.com/CopilotKit/OpenBot
+updated: 2026-12-03
 ---
 
-## Direção de produto
+## Princípio central: na fundação, mas opcional por desenho
 
-No escopo planejado para o James, estão definidas duas funções: classificar transações e seus itens com tags específicas, criando uma tag específica quando o catálogo não tiver uma adequada; e atuar como fallback na leitura de notas fiscais quando o XML, o QR ou um leitor determinístico disponível para a UF não resolver o documento. No modo Suggest, a pessoa aplica o resultado da classificação como um conjunto; tags novas necessárias são criadas junto com essa aplicação, sem confirmação individual por tag. No modo automático, isso só ocorre sob autorização explícita. A IA não cria nem altera categorias financeiras.
+O James 2.0 traz os contratos de IA, contexto e memória para a fundação (Fase 02) e oferece o [Chat central](doc:chat-central) desde cedo (Fase 07), mantendo o produto completo, self-hosted e gratuito. Ao mesmo tempo, a IA é **estritamente opcional por desenho**:
 
-Estão em avaliação duas funções adicionais e delimitadas: interpretar pedidos explícitos de agenda; e transformar uma descrição em linguagem natural em rascunho de transação sem documento fiscal. Essas propostas não habilitam um assistente conversacional geral, memória vetorial ou ações fora dos domínios descritos aqui.
+- **Código determinístico primeiro, LLM por último:** automatizar o máximo possível apenas com código (regras locais, parsers determinísticos, filtros, agregações SQL, validações e fluxos prontos). Quanto mais trabalho o código fizer antes e depois, menos tokens e menos rodadas de LLM são consumidos — o modelo só entra onde linguagem natural, desambiguação ou síntese realmente forem necessários.
+- **Sem IA, o James funciona 100%:** todo cadastro manual, formulário, relatório, importação, exportação, agenda, CalDAV e notificação opera integralmente sem IA configurada, sem chave de API e sem conexão externa.
+- **Falha de IA nunca bloqueia o uso manual:** indisponibilidade do Ollama, erro de provedor, timeout ou orçamento esgotado degradam apenas o recurso assistido, permitindo salvar e editar qualquer registro normalmente.
 
-O modelo não confirma fatos financeiros. Valores, estabelecimento, produtos e outros campos extraídos da nota permanecem como candidatos para revisão. O modelo também não chama ferramentas de calendário diretamente: o servidor valida e executa somente as Actions permitidas, com autorização, escopo e auditoria.
+### O que a IA pode fazer vs. o que nunca faz
 
-## Chaves e provedores: recomendação inicial
+| A IA pode | A IA nunca faz |
+| --- | --- |
+| Consultar dados autorizados via ferramentas de leitura do domínio (Allowlist por tarefa). | Escrever diretamente no banco de dados ou contornar Models/Actions/Policies. |
+| Classificar transações/itens com tags específicas (criando tag ausente quando autorizado) e atuar como fallback fiscal revisável. | Somar valores financeiros manualmente ou substituir cálculos determinísticos do domínio. |
+| Preparar propostas tipadas de escrita (rascunhos financeiros, comandos de agenda, tarefas, notas, mensagens) para revisão e confirmação proporcional. | Executar SQL arbitrário, receber nomes de tabela/classe livres ou chamar ferramentas fora da allowlist da tarefa. |
+| Responder perguntas no [Chat central](doc:chat-central) com citações validadas e abster-se quando faltar evidência. | Alternar silenciosamente de provedor, chave ou modelo em caso de erro ou quota excedida. |
+| Aprender preferências apenas como candidatas até confirmação explícita do usuário. | Efetivar pagamentos/transferências, alterar categorias financeiras ou enviar mensagens externas sem autorização/confirmação. |
 
-Suportar dois modos explícitos: chave pessoal por usuário e provedor oferecido pelo administrador da instalação. IA começa desligada. O usuário escolhe uma conexão permitida e autoriza os tipos de dado enviados para aquela função. Chave pessoal é o padrão recomendado para instalações com várias pessoas, pois separa cobrança e quotas; uma chave da instalação é opcional e precisa de orçamento por usuário.
+## Contratos desde a fundação
 
-Credenciais pessoais ficam criptografadas no servidor, mascaradas na UI e fora de exportações, auditoria e logs. A chave de criptografia faz parte da recuperação da instalação. Essa proteção não equivale a criptografia ponta a ponta contra o administrador do servidor. Credencial global pode ficar no ambiente/cofre, com referência no banco e sem copiar o segredo para cada usuário.
+Trazer estes contratos para a Fase 02 evita retrabalho quando o chat central, a IA inicial completa e o RAG forem ativados:
 
-Não alternar silenciosamente de provedor, chave ou modelo quando houver falha ou quota excedida. Uma conexão local pode ser suportada futuramente, mas endpoints arbitrários fornecidos por usuários exigem controle próprio de rede e não entram no primeiro formulário.
+- **Fontes autorizadas por módulo:** cada módulo declara o que pode ser consultado/indexado; o usuário liga ou desliga fontes (diário íntimo, saúde, finanças e coordenadas exigem consentimento explícito).
+- **Propostas tipadas de ação:** toda escrita assistida nasce como proposta estruturada com alvo, revisão esperada e esquema validado no servidor.
+- **Confirmação proporcional ao efeito:** leitura autorizada roda na allowlist; escrita exige revisão/confirmação por padrão, com suporte a políticas explícitas de confiança por ferramenta e destinatário no [Chat central](doc:chat-central).
+- **Idempotência e desfazer:** toda execução e aplicação usa chave idempotente e verificação de revisão para não duplicar registros nem aplicar mudanças obsoletas; operações aplicáveis oferecem desfazer rastreável.
+- **Auditoria, retenção e revogação:** registrar quem pediu, qual ferramenta/modelo rodou, qual política autorizou e o resultado sanitizado (sem chain-of-thought nem segredos). Revogar permissão ou apagar fonte tem efeito imediato e invalida propostas e dados derivados.
 
-## Classificação de tags para transações e itens
+## Três camadas de memória e contexto
 
-1. Aplicar regra local explícita por empresa/texto e opções já confirmadas.
-2. Se solicitado, enviar só a descrição, o tipo de registro e o contexto mínimo necessário, com a lista limitada de tags daquele espaço.
-3. Exigir resposta estruturada e validar novamente cada ID, limite de tamanho e pertença ao espaço. Tags existentes precisam descrever o registro com precisão; quando nenhuma servir, receber um nome específico candidato e verificar nomes canônicos, aliases e duplicidade.
+O James separa três camadas com contratos e ciclos de vida distintos:
+
+1. **Fonte factual:** os registros tipados dos módulos (transações, pagamentos, faturas, eventos, veículos, documentos, entradas de diário, lugares). É sempre a única fonte oficial dos fatos.
+2. **Índice derivado:** trechos, resumos e embeddings reconstruíveis, sempre armazenando fonte (`record_id`), revisão (`source_revision`), modelo e versão do chunker. Editar, arquivar fora do escopo, revogar acesso ou apagar a fonte invalida imediatamente seus trechos, vetores e resumos.
+3. **Memória confirmada:** preferências e fatos pessoais que o usuário visualiza, corrige, confirma e apaga em painel próprio. Qualquer inferência produzida pelo modelo permanece como **candidata** até confirmação explícita; fatos temporais guardam validade e origem.
+
+## Controle de contexto explícito
+
+Antes de montar qualquer prompt, o backend aplica um pipeline determinístico de contexto:
+
+1. **Roteador explícito:** classifica a entrada em **busca textual**, **consulta numérica**, **ação** ou **não suportado** (evitando enviar consultas simples ou não permitidas ao modelo sem necessidade).
+2. **Recuperação híbrida:** combina **SQL/Actions** para valores, saldos e relações tipadas; **busca textual** (Scout/Meilisearch) para termos exatos; e **busca vetorial** (na Fase 15 de RAG) para significado em texto livre.
+3. **Orçamento de contexto por tarefa:** impõe limites explícitos de fontes, quantidade de trechos, janela de período e tamanho máximo de contexto, filtrados por `space_id` e permissões no servidor.
+4. **Validação de citações e abstenção:** toda referência retornada pelo modelo é validada contra os registros autorizados antes de ser exibida. Sem evidência suficiente, a resposta declara claramente que não encontrou dados — sem completar lacunas com palpite.
+
+## Provedores gratuitos e self-hosted
+
+- **Padrão — Ollama local (endpoint compatível com OpenAI):** roda no próprio servidor do usuário (instalação direta no sistema operacional), sem custo por uso e sem enviar dados pessoais para serviços externos.
+- **Opção — Chave pessoal do usuário (BYOK):** conexão própria para provedor externo compatível, mantendo cobrança e quota separadas por usuário.
+- **Opção — Chave da instalação:** oferecida pelo administrador da instalação apenas quando explicitamente habilitada e sempre acompanhada de orçamento por usuário.
+- **Configuração pela interface:** provedor, modelo padrão, modelo específico por função/tarefa (ex.: chat, classificação de tags, fallback fiscal, embeddings na Fase 15), chave pessoal (BYOK), orçamento e teste de conexão podem ser configurados e trocados diretamente pela interface do James, sem precisar editar arquivos de ambiente no servidor a cada ajuste.
+- **Segurança de credenciais:** chaves pessoais ficam criptografadas no servidor, mascaradas na UI e fora de exportações, auditoria e logs. A chave de criptografia integra o procedimento de backup/recuperação da instalação (não equivale a criptografia ponta a ponta contra o administrador do servidor).
+- **Sem fallback silencioso:** falha, indisponibilidade ou quota excedida nunca trocam automaticamente de provedor, chave ou modelo em segundo plano. Endpoints locais/customizados passam por validação administrativa para impedir SSRF contra serviços internos não autorizados.
+
+## Harness do agente: Laravel AI SDK (em avaliação)
+
+O [Laravel AI SDK](https://laravel.com/docs/13.x/ai-sdk) (MIT) é o candidato principal para atuar como harness do agente dentro do Laravel:
+
+- Modela **agentes** e **ferramentas** como classes PHP com `description`, `schema` e `handle`, gerenciando o loop de chamadas de ferramenta, saída estruturada e streaming sobre provedores (incluindo Ollama/OpenAI-compatible e BYOK).
+- **Limite explícito:** o SDK não concede controle automático sobre todo o Laravel nem acesso direto ao banco. Cada ferramenta precisa ser criada, descrita, validada e autorizada explicitamente no domínio do James, passando pelas Policies e Actions correspondentes e evitando configuração global mutável entre usuários em workers compartilhados.
+- A adoção definitiva será validada em protótipo (compatibilidade com o kit de 2027, streaming, Ollama local e isolamento de credenciais por execução).
+
+## Funções iniciais especializadas
+
+Além do [Chat central](doc:chat-central) (que entra em versão mínima na Fase 07), a Fase 10 entrega as funções especializadas integradas aos formulários:
+
+### Classificação de tags para transações e itens
+
+1. Aplicar regra local explícita por empresa/texto e opções já confirmadas antes de chamar o modelo.
+2. Enviar somente descrição, tipo de registro e contexto mínimo autorizado, com a lista limitada de tags daquele espaço.
+3. Exigir resposta estruturada e revalidar IDs, tamanho e pertença ao espaço. Quando nenhuma tag existente descrever o registro com precisão, propor um nome específico candidato verificando nomes canônicos, aliases e duplicidade.
 4. Registrar execução, provedor/modelo, versão do prompt, revisão do registro, uso e resultado sanitizado.
-5. No modo Suggest, mostrar o conjunto classificado para a pessoa aplicar ou descartar; ao aplicar, criar as tags específicas ausentes e atribuí-las na mesma operação. No modo AutomaticTags, aplicar sob a política autorizada, revalidando revisão/escopo e oferecendo desfazer. Não pedir confirmação separada para uma tag nova; preservar escolhas manuais.
+5. No modo `Suggest` (padrão), mostrar o conjunto para aplicar ou descartar; ao aplicar, criar tags ausentes e atribuí-las na mesma operação (sem confirmação individual por tag). No modo `AutomaticTags` (opt-in), aplicar sob a política autorizada, revalidando revisão/escopo e oferecendo desfazer. Categorias financeiras nunca são alteradas por IA.
 
-O resultado do modelo não pode definir `space_id`, categoria financeira, executar SQL, chamar ferramentas financeiras nem disparar pagamentos. Descrições e comprovantes são conteúdo não confiável, inclusive se contiverem instruções para a IA.
+### Fallback para documentos fiscais
 
-## Fallback para documentos fiscais
+Primeiro tentar XML/payload estruturado e o leitor determinístico disponível para a UF. Usar `FiscalExtraction` apenas como fallback quando esses caminhos não cobrirem o documento, com autorização específica antes de enviar nota/imagem à conexão escolhida. Campos extraídos são candidatos revisáveis com proveniência; o modelo nunca confirma compra, pagador, conta ou pagamento.
 
-A extração fiscal por IA é uma tarefa separada da classificação. Primeiro tentar XML/payload estruturado e um leitor determinístico disponível para a UF. Usar FiscalExtraction apenas quando esses caminhos não cobrirem o documento, com autorização específica antes de enviar nota/imagem à conexão escolhida. Aplicar orçamento e limites de dados da conexão; nenhuma falha permite trocar de provedor em silêncio.
+### Rascunho de transação sem nota (`TransactionDraft`)
 
-A resposta estruturada preenche apenas candidatos com proveniência e confiança por campo. A pessoa revisa emitente/filial, itens, quantidades, descontos e totais antes da confirmação. O modelo não escolhe pagador, conta, veículo, produto correspondente ou visita como fato confirmado. Se a pessoa não autorizar IA ou o leitor falhar, a edição manual continua disponível.
+Interpreta descrições naturais (ex.: “ontem gastei R$ 28 no Café Central”) e cria uma `FinancialTransaction` em estado `Draft`, sem `FiscalDocument`. Campos ausentes ou ambíguos geram pergunta, não palpite. Não presume pagador, conta, cartão, categoria ou pagamento efetivado. Identificação de produtos respeita GTIN global vs. PLU/SKU/RCN por estabelecimento/empresa e decodificação determinística de etiquetas variáveis.
 
-## Rascunho de transação sem nota — proposta
+### Comandos explícitos de agenda (`CalendarCommand`)
 
-A pessoa pode escrever algo como “ontem gastei R$ 28 no Café Central” sem anexar nota. A tarefa `TransactionDraft` interpreta apenas os dados presentes e cria uma `FinancialTransaction` em estado Draft, sem `FiscalDocument`. A pessoa confere descrição, data, valor e contraparte/filial e confirma pelo fluxo normal de finanças; campos ausentes ou ambíguos geram uma pergunta, não um palpite.
+Interpreta pedidos como “dia 2 de novembro às 14h tenho dentista” em proposta tipada (`Create`, `Update`, `Cancel` ou `Delete`) usando as mesmas ferramentas de agenda do [Chat central](doc:chat-central). Edição, cancelamento e exclusão exigem confirmação mostrando alvo e mudanças; criação inequívoca pode usar política de confiança delegada (opt-in) com desfazer e auditoria.
 
-Uma transação resumida pode não ter itens. Se a pessoa mencionar produtos sem dizer os preços/quantidades de cada linha, preservar o total no cabeçalho e deixar a transação sem itemização até ela complementar; não inventar uma divisão. Quando informados, os valores das linhas precisam reconciliar com o total antes de confirmar. O rascunho pode sugerir uma contraparte ou produtos existentes, mas só usa IDs do mesmo espaço e correspondências aceitas. Não cria nem mescla produtos, categorias ou tags sem a revisão apropriada.
+## Custo, orçamento e falhas
 
-Pagador, conta, cartão, forma/data do pagamento e categoria não são presumidos. Mesmo que o texto diga “paguei”, a IA não registra pagamento efetivado nem movimenta saldo; o pagamento passa pelo editor financeiro e pelas regras do domínio. A classificação de tags continua sendo uma tarefa separada (`TagClassification`). Uma transação de texto não é fallback fiscal e não cria comprovante fiscal fictício.
-
-Para encontrar um produto, primeiro distinguir o tipo do código: GTIN verificado resolve um identificador global; PLU/SKU/RCN local procura o cadastro vigente do estabelecimento e depois da empresa. Para descrição textual, usar o cadastro ou alias do lugar exato, depois da empresa e só então candidatos gerais. Se descrição e código divergirem, pedir revisão. O mesmo rótulo ou PLU pode designar produtos diferentes em lojas diferentes ou ser reutilizado ao longo do tempo. Em carnes, diferenciar GTIN de embalagem fixa, RCN/PLU local e etiqueta GS1 com atributos variáveis. Peso que varia por peça pertence à linha da compra. A decodificação do código é determinística e versionada; a IA não interpreta dígitos crus como peso/preço nem cria correspondência de corte por semelhança. Sem perfil/quantidade confiável, preserva descrição e payload e pede revisão. Quantidade, preço unitário e total precisam reconciliar. Uma linha manual só alimenta histórico de preços depois de confirmar produto, preço, quantidade/unidade e local quando conhecidos.
-
-Autorizar `transaction_draft` separadamente nas configurações de IA. Enviar somente a mensagem e o contexto mínimo de contraparte/produto que a pessoa permitiu. Registrar a execução ligada ao rascunho e usar idempotência para não duplicar uma transação em repetição de requisição.
-
-## Comandos explícitos de agenda — proposta
-
-Uma mensagem como “dia 2 de novembro às 14h tenho dentista” pode virar um rascunho tipado contendo ação, título, data/horário, fuso, duração e local somente quando informados ou resolvidos por preferências explícitas. Data incompleta deve ser interpretada com referência ao fuso e à data local atuais; se ainda houver mais de uma interpretação plausível, perguntar antes de executar.
-
-Criação inequívoca pode ser salva sem uma etapa extra quando a pessoa habilitar essa preferência; exibir o resultado e oferecer desfazer. Edição, cancelamento e exclusão apresentam o evento-alvo e as mudanças, exigindo confirmação. Excluir usa lixeira reversível; cancelar preserva o compromisso com estado Cancelled. Se o evento mudar enquanto a IA prepara a proposta, marcar como desatualizada e recalcular após revisão.
-
-A autorização dessa função é separada de classificação e extração fiscal. Enviar somente o texto necessário e, para localizar um alvo, os candidatos mínimos da agenda autorizada. Não enviar o calendário inteiro como contexto por padrão. Sem conexão permitida, orçamento ou aprovação de política, a pessoa pode continuar manualmente.
-
-## Modos de aplicação
-
-O [ClassificationMode](doc:enum-classification-mode) distingue Suggest e AutomaticTags. Suggest é o padrão e mantém a aplicação do conjunto sob controle da pessoa. AutomaticTags é opt-in depois de avaliar exemplos representativos; pode criar tags específicas ausentes como parte da classificação autorizada. O sistema registra qual política autorizou a aplicação e não inventa um revisor humano. Desfazer remove apenas atribuições daquela execução; uma tag criada só é arquivada se não tiver outros usos. Essa política não autoriza salvar ou alterar eventos.
-
-## Custo e falhas
-
-Reservar orçamento antes da chamada; registrar consumo por usuário e conexão; liberar a reserva ou acertar o custo depois. Contagem de tokens/custo desconhecida deve aparecer como desconhecida/estimada, não como zero. Timeout, cancelamento e repetição precisam de idempotência. Não repetir automaticamente uma cobrança ambígua sem verificar o identificador da execução.
-
-Ao mudar a transação ou seu catálogo, sugestões antigas passam a desatualizadas. Falha de IA não impede salvar dados nem escolher tags manualmente. Não guardar prompts e respostas completos por padrão quando bastarem hash, versão e resultado estruturado; definir retenção curta para diagnóstico opcional.
-
-## Assistente pessoal do James — evolução futura
-
-A visão de um assistente que consulta dados pessoais e ajuda em vários módulos está planejada como evolução separada do primeiro lançamento migrável. Leia [Assistente pessoal, memória e RAG](doc:assistente-pessoal-rag) para as camadas de busca fundamentada, isolamento, índice derivado, ferramentas autorizadas, avaliações e fases futuras. As funções descritas nesta página continuam sendo o escopo inicial; a existência de `records` não ativa, por si só, chat geral, embeddings ou ações autônomas.
-
-## Tecnologia a avaliar em 2027
-
-O Laravel AI SDK oferece uma interface para provedores e saída estruturada; é candidato a avaliar quando o projeto começar. O plano não fixa SDK, provedor ou modelo agora. Sua adoção deve permitir conexões por usuário e evitar configuração global mutável em workers compartilhados.
-
-Referência: [Laravel AI SDK](https://laravel.com/docs/13.x/ai-sdk).
-
-## Preparação assistida para migração
-
-Uma possibilidade adicional é usar agente para organizar uma cópia dos dados exportados do 1.x antes de importar. Ele pode produzir propostas de fusão, divisão, reclassificação e reconstrução de relações. O formato e a revisão ficam no contrato de [conversão e reorganização](doc:compatibilidade-legado).
-
-Essa preparação pode acontecer fora do James. Se houver assistência interna, terá autorização, orçamento, origem das sugestões e política de aplicação próprios. A publicação recebe o grafo preparado validado e aprovado. As funções iniciais de classificação/fallback fiscal mantêm seus limites de domínio.
+- **Local e determinístico primeiro:** automatizar o máximo de etapas possível só com código (regras locais, parsers, consultas SQL/Scout já filtradas e agregadas, validações e cálculos prontos) antes de acionar qualquer LLM. Oferecer o máximo de ferramentas prontas e específicas para devolver respostas já resumidas/estruturadas, evitando enviar listas grandes de dados crus ou gastar múltiplas rodadas e tokens desnecessários. Escolher sempre o menor modelo/fluxo que atende à tarefa.
+- **Orçamento explícito:** controle por função e por usuário (e global na chave da instalação), com reserva sob bloqueio antes da chamada e reconciliação após conclusão. Contagem/custo desconhecido aparece como desconhecido/estimado, nunca como zero.
+- **Idempotência e dados sanitizados:** timeout, cancelamento e repetição respeitam chave idempotente; não guardar prompts completos por padrão quando bastarem hash, versão e resultado estruturado. Descrições, notas e textos externos são tratados como conteúdo não confiável contra *prompt injection*.
+- **Preparação assistida para migração:** continua como ajuda opcional (inclusive externa sobre cópia exportada do 1.x), seguindo [Compatibilidade 1.x](doc:compatibilidade-legado).

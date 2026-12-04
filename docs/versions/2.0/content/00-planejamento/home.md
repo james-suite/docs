@@ -6,14 +6,14 @@ type: overview
 status: proposed
 visibility: public
 tags: james/2.0, planejamento
-related: planejamento-2-0, modelo-de-dados, migrations, enums, fases-2-0, migracao-2-0, assistente-pessoal-rag, modulos-e-integracoes
+related: planejamento-2-0, modelo-de-dados, migrations, enums, fases-2-0, migracao-2-0, chat-central, assistente-pessoal-rag, modulos-e-integracoes
 source_refs:
-updated: 2026-11-07
+updated: 2026-12-03
 ---
 
 ## Comece pelo plano
 
-O planejamento preserva a experiência dos módulos atuais e os conecta melhor: finanças com vários pagamentos, cartões, tags assistidas, empresas, veículos, diário e histórico de lugares.
+O planejamento preserva a experiência dos módulos atuais e os conecta melhor: finanças com vários pagamentos, cartões, tags assistidas, empresas, veículos, agenda com CalDAV, diário, histórico de lugares e um chat central de IA — self-hosted, gratuito e sempre opcional por desenho (todo fluxo manual continua funcionando sem IA, sem chave e sem conexão externa).
 
 - [Planejamento completo](doc:planejamento-2-0), [escopo](doc:escopo-2-0) e [decisões](doc:decisoes-e-pendencias).
 - [Modelo de dados](doc:modelo-de-dados), [migrations](doc:migrations), [enums](doc:enums) e [componentes técnicos](doc:componentes-tecnicos).
@@ -33,7 +33,7 @@ O conteúdo está dividido por assunto, tanto nas fontes quanto na navegação l
 | `01-arquitetura/` | Arquitetura, modelo de dados, UI/UX, auditoria e componentes técnicos. |
 | `02-dominios/financas/` | Finanças, cartões, acertos e produtos/preços. |
 | `02-dominios/organizacao/` | Tags, pessoas/empresas, notificações, agenda e tarefas. |
-| `02-dominios/memoria-e-contexto/` | Diário, lugares/check-ins e IA. |
+| `02-dominios/memoria-e-contexto/` | Diário, lugares/check-ins, IA, chat central e RAG. |
 | `02-dominios/bens-e-saude/` | Veículos, patrimônio e saúde/treinos. |
 | `03-dados/` | Catálogos e especificações detalhadas de enums e migrations. |
 | `04-migracao/` | Portabilidade permanente, backup, importação do arquivo e compatibilidade com o James 1.x. |
@@ -48,7 +48,7 @@ O conteúdo está dividido por assunto, tanto nas fontes quanto na navegação l
 
 ### Memória e contexto
 
-[Diário](doc:diario) · [Lugares/check-ins](doc:lugares-checkins) · [IA delimitada](doc:ia-e-memoria) · [Assistente pessoal e RAG](doc:assistente-pessoal-rag).
+[Diário](doc:diario) · [Lugares/check-ins](doc:lugares-checkins) · [IA e provedores](doc:ia-e-memoria) · [Chat central](doc:chat-central) · [Assistente pessoal e RAG](doc:assistente-pessoal-rag).
 
 ### Bens e saúde
 

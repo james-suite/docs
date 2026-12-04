@@ -6,9 +6,9 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento
-related: home, modelo-de-dados, migrations, enums, escopo-2-0, fases-2-0, decisoes-e-pendencias, assistente-pessoal-rag, modulos-e-integracoes
+related: home, modelo-de-dados, migrations, enums, escopo-2-0, fases-2-0, decisoes-e-pendencias, chat-central, assistente-pessoal-rag, modulos-e-integracoes
 source_refs:
-updated: 2026-11-14
+updated: 2026-12-03
 ---
 
 ## Direção
@@ -42,10 +42,10 @@ A instalação opera com um único usuário proprietário. A tabela `users` perm
 
 ## Domínios detalhados
 
-As notas de domínio seguem pastas por contexto: [finanças](doc:financas), [organização pessoal](doc:tags), [memória e contexto](doc:diario) e [bens e saúde](doc:veiculos). A visão do [assistente pessoal do James](doc:assistente-pessoal-rag) é uma evolução futura separada das funções iniciais de IA. A página inicial lista os módulos e mostra o mapa completo das pastas.
+As notas de domínio seguem pastas por contexto: [finanças](doc:financas), [organização pessoal](doc:tags), [memória e contexto](doc:diario) e [bens e saúde](doc:veiculos). Os contratos de [IA e provedores](doc:ia-e-memoria) entram desde a fundação, com o [chat central](doc:chat-central) como peça central opcional da experiência (sem nunca ser obrigatório) e o [assistente pessoal e RAG](doc:assistente-pessoal-rag) evoluindo sobre a mesma arquitetura de ferramentas e memória em camadas. A página inicial lista os módulos e mostra o mapa completo das pastas.
 
 ## Princípios
 
-Manter o produto reconhecível; separar fato econômico, pagamento e acerto; não contar fatura, liquidação ou devolução comercial duas vezes; permitir parcela própria zero; usar contatos e veículos como dimensões tipadas sem transformá-los em tags; preservar datas e procedência; não criar usuários a partir de contatos; usar IA de forma opcional e revisável; não armazenar indiscriminadamente tudo em JSON ou copiar o banco inteiro para um modelo.
+Manter o produto reconhecível, completo, self-hosted e gratuito; separar fato econômico, pagamento e acerto; não contar fatura, liquidação ou devolução comercial duas vezes; permitir parcela própria zero; usar contatos e veículos como dimensões tipadas sem transformá-los em tags; preservar datas e procedência; não criar usuários a partir de contatos; integrar IA e chat central desde cedo de forma opcional, auditável e revisável (nunca obrigatória: todo fluxo manual funciona sem IA, sem chave e sem conexão externa); o modelo nunca escreve direto no banco, nunca soma valores financeiros nem executa SQL; não armazenar indiscriminadamente tudo em JSON ou copiar o banco inteiro para um modelo.
 
 As notas de migrations e enums são contratos propostos. O livro interno e o registro comum de vínculos passam por protótipo antes de se tornarem decisões definitivas. O formato de migração deve ser estável antes do primeiro lançamento, e não acrescentado só no fim.

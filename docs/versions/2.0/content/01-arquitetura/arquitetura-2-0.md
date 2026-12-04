@@ -6,9 +6,9 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento
-related: modelo-de-dados, componentes-tecnicos, enums, migrations, ui-ux-2-0, ia-e-memoria, assistente-pessoal-rag, decisoes-e-pendencias
+related: modelo-de-dados, componentes-tecnicos, enums, migrations, ui-ux-2-0, ia-e-memoria, chat-central, assistente-pessoal-rag, decisoes-e-pendencias
 source_refs:
-updated: 2026-11-14
+updated: 2026-12-03
 ---
 
 ## Direção confirmada
@@ -50,8 +50,9 @@ Fundação comum: identidade/escopo, arquivos privados, auditoria, tags, unidade
 - Rateio distingue consumidores e pagadores; nenhum acesso a outra conta é necessário.
 - Catálogo de pessoas e organizações oferece identidade reutilizável para fornecedor, prestador, contato e lugar.
 - Notificações têm outbox e tentativas; leitura interna não se mistura com transporte externo.
-- IA é opcional e restrita à classificação de tags específicas para transações/itens e ao fallback fiscal autorizado. No modo Suggest, a pessoa aplica o resultado completo; tags ausentes são criadas na mesma operação, sem confirmação individual. O modo automático exige autorização própria. Categorias financeiras não são classificadas por IA.
-- O assistente pessoal do James é uma evolução posterior: começa com busca somente leitura e respostas ligadas a fontes; ferramentas e ações chegam por módulo, com permissões e confirmações próprias. Não amplia o escopo do primeiro lançamento migrável.
+- IA e [Chat central](doc:chat-central) fazem parte da fundação arquitetural (contratos de fontes autorizadas, propostas tipadas, confirmação proporcional, idempotência, desfazer, auditoria, retenção, revogação, três camadas de memória e controle explícito de contexto), mas são **opcionais por desenho**: todo módulo, formulário e fluxo manual funciona integralmente sem IA, sem chave e sem conexão externa.
+- Princípio de fronteira da IA: o modelo nunca escreve direto no banco, nunca soma valores financeiros, nunca executa SQL e nunca chama ferramentas fora da allowlist da tarefa. Ele só propõe; o domínio valida e executa via Actions e Policies. Provedor padrão local via Ollama (endpoint compatível com OpenAI), com BYOK pessoal e chave da instalação opcionais, sempre sem fallback silencioso.
+- O [Assistente pessoal e RAG](doc:assistente-pessoal-rag) evolui sobre os mesmos contratos e ferramentas do chat central: busca híbrida somente leitura e depois expansão progressiva de ferramentas de escrita por módulo, sem alterar a fonte factual nem o gate do primeiro lançamento migrável.
 - Diário e check-ins enriquecem a memória pessoal por registros no site; a localização é capturada somente em ações iniciadas pela pessoa, conforme a preferência e a permissão do navegador. Não há check-in automático ou monitoramento contínuo.
 
 ## Gates de modelagem
@@ -70,7 +71,7 @@ Number padroniza a apresentação numérica e monetária. Carbon atende datas e 
 
 A matriz em [Componentes técnicos](doc:componentes-tecnicos) registra os candidatos concretos do SGE e do James atual, o modo de reaproveitamento e os limites de cada peça. A regra geral é portar comportamentos com contrato útil e adaptar ao domínio pessoal do James; não importar regras acadêmicas do SGE nem carregar limitações do modelo 1.x. Só extrair uma biblioteca compartilhada quando dois projetos precisarem do mesmo contrato estável e a dependência puder ser mantida e testada sem acoplamento aos domínios.
 
-Adotar Scout com Meilisearch para busca textual e seletores pesquisáveis, aproveitando a integração do SGE. Consultas estruturadas, integridade e cálculos continuam no PostgreSQL/Eloquent. O contrato de escopo e indexação está em [Componentes técnicos](doc:componentes-tecnicos). A [visão do assistente pessoal](doc:assistente-pessoal-rag) mantém a recuperação semântica em fase posterior, com fontes tipadas e uma fronteira pequena para provedores.
+Adotar Scout com Meilisearch para busca textual e seletores pesquisáveis, aproveitando a integração do SGE. Consultas estruturadas, integridade e cálculos continuam no PostgreSQL/Eloquent. O contrato de escopo e indexação está em [Componentes técnicos](doc:componentes-tecnicos). Os contratos de memória em três camadas (fonte factual, índice derivado e memória confirmada) e o roteador de contexto entram desde a fundação, enquanto a busca semântica vetorial segue avaliada na fase de [RAG](doc:assistente-pessoal-rag).
 
 ## Contratos compartilhados de integração
 

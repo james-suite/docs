@@ -6,9 +6,9 @@ type: migration-reference
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, dados
-related: planejamento-2-0, migrations, modelo-de-dados, enums, agenda-tarefas, componentes-tecnicos, ia-e-memoria
-source_refs: https://datatracker.ietf.org/doc/html/rfc5545, https://support.apple.com/guide/iphone/iphc37be2016/27/ios, https://support.apple.com/guide/iphone/iph3d1110d4/27/ios, https://developers.google.com/workspace/calendar/api/v3/reference/events
-updated: 2026-11-07
+related: planejamento-2-0, migrations, modelo-de-dados, enums, agenda-tarefas, componentes-tecnicos, ia-e-memoria, chat-central
+source_refs: https://datatracker.ietf.org/doc/html/rfc5545, https://sabre.io/dav/caldav/, https://support.apple.com/guide/iphone/iphc37be2016/27/ios, https://support.apple.com/guide/iphone/iph3d1110d4/27/ios, https://developers.google.com/workspace/calendar/api/v3/reference/events
+updated: 2026-12-03
 ---
 
 ## `calendar_series`
@@ -36,9 +36,13 @@ updated: 2026-11-07
 - A FK calendar_command_proposals.target_event_id entra na extensão opcional quando os pacotes 12 e 17 existirem. Agenda manual é independente da IA.
 - Exclusão gera tombstone suficiente para propagar remoção aos conectores e evitar que a sincronização recrie o evento.
 
-## Feed `.ics` por URL secreta — primeira integração de calendário
+## Conta CalDAV hospedada pelo James — primeira integração bidirecional (Fase 07)
 
-O James oferece um feed de assinatura somente leitura, acessível por URL secreta. O iPhone busca esse feed periodicamente; mudanças feitas no James aparecem após a próxima atualização do Calendário. Alterações feitas na cópia assinada no iPhone não voltam ao James. O feed contém o conjunto autorizado de eventos e os cancelamentos necessários à atualização dos clientes. Um tombstone expõe somente os metadados mínimos da ocorrência removida. A URL funciona como credencial de leitura.
+A conta CalDAV hospedada pelo James (avaliando `sabre/dav` em PHP) entra junto da agenda local para oferecer sincronização bidirecional gratuita e aberta, adicionável no iPhone em *Ajustes > Calendário*. O servidor expõe somente os eventos do espaço autorizado, autentica por credencial dedicada/revogável, usa `ics_uid` estável e ETag/revisão para concorrência e preserva tombstones para propagar exclusões sem recriar eventos apagados.
+
+## Feed `.ics` por URL secreta — fallback somente leitura (Fase 07)
+
+Como alternativa simples para quem só quer assinar e visualizar a agenda, o James mantém o feed `.ics` por URL secreta, **somente leitura**. Mudanças feitas no James aparecem após a próxima atualização do cliente; alterações feitas no iPhone **não** retornam ao James. O feed contém o conjunto autorizado de eventos e os cancelamentos necessários à atualização dos clientes. Um tombstone expõe somente os metadados mínimos da ocorrência removida. A URL funciona como credencial de leitura.
 
 | Tabela | Campos e invariantes |
 | --- | --- |
@@ -46,19 +50,19 @@ O James oferece um feed de assinatura somente leitura, acessível por URL secret
 
 URL do feed funciona como credencial, não como uma sessão autenticada do James: exigir HTTPS, limitar a dados do dono/espaço, usar respostas privadas sem cache compartilhado, remover o token de logs e referenciadores, permitir expiração e revogação imediata. A emissão do link requer aviso de que qualquer pessoa com a URL poderá ler os eventos até sua revogação.
 
-## Sincronização bidirecional — fase posterior
+## Google Calendar por OAuth gratuito — segunda integração bidirecional (Fase 15)
 
-Uma conta CalDAV do James pode ser adicionada no Calendário do iPhone como conta própria. Google Calendar usa OAuth e a API Google Calendar. Qualquer conexão só fica ativa se a pessoa habilitar.
+Depois do CalDAV, o Google Calendar por OAuth gratuito entra como segunda integração bidirecional opcional. Qualquer conexão só fica ativa se a pessoa habilitar e pode ser revogada a qualquer momento.
 
-Antes de habilitar sincronização bidirecional, planejar a extensão destas tabelas:
+Tabelas para sincronização bidirecional (CalDAV e Google Calendar):
 
 | Tabela candidata | Campos e invariantes |
 | --- | --- |
-| `calendar_connections` | `space_id, owner_user_id, provider_code, transport, external_calendar_id, status, credential_reference, selected_as_default, last_synced_at`. Credencial OAuth é criptografada/referenciada; não persistir senha Apple/Google em claro. Uma conta pode ter mais de um calendário. |
+| `calendar_connections` | `space_id, owner_user_id, provider_code, transport, external_calendar_id, status, credential_reference, selected_as_default, last_synced_at`. Credencial OAuth/CalDAV é criptografada/referenciada; não persistir senha Apple/Google em claro. Uma conta pode ter mais de um calendário. |
 | `calendar_event_external_links` | `connection_id, calendar_event_id, external_event_id, external_revision, sync_state, last_synced_at`. UNIQUE por evento/conexão e por ID externo/conexão; identidade externa nunca é inferida só pelo título. |
 | `calendar_sync_runs` | `connection_id, direction, idempotency_key, cursor, status, started_at, completed_at, error_code`. Cursors/sync tokens pertencem à conexão e precisam ser atualizados atomicamente com os eventos aceitos. |
 
-As tabelas de conector só entram na migration física quando CalDAV/Google tiverem protótipo e regras aprovadas. Resolver edição concorrente com revisão/ETag ou equivalente e escolha explícita; não sobrescrever silenciosamente eventos alterados fora do James. Respeitar exclusão, escopo por usuário e revogação do conector. O James não terá app iOS nem integração com EventKit ou Lembretes Apple.
+Resolver edição concorrente com revisão/ETag ou equivalente e escolha explícita; não sobrescrever silenciosamente eventos alterados fora do James. Respeitar exclusão, escopo por usuário e revogação do conector. O James não terá app iOS nem integração com EventKit ou Lembretes Apple, e a agenda local funciona integralmente sem conectores.
 
 ## Identidade de calendário e ocorrências
 

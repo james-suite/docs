@@ -6,9 +6,9 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, integração
-related: arquitetura-2-0, modelo-de-dados, migrations, cenarios-de-validacao, financas, acertos, documentos-arquivos, notificacoes, portabilidade-backup
+related: arquitetura-2-0, modelo-de-dados, migrations, cenarios-de-validacao, financas, acertos, documentos-arquivos, notificacoes, chat-central, ia-e-memoria, agenda-tarefas, portabilidade-backup
 source_refs:
-updated: 2026-11-08
+updated: 2026-12-03
 ---
 
 ## Dono de cada fato
@@ -21,9 +21,10 @@ updated: 2026-11-08
 | Consumo e adiantamento por pessoa | Cotas, contribuições e financiamento das cotas | Obrigações, ficha da Party e consumo pessoal |
 | Serviço realizado e odômetro | Evento/leitura do veículo | Manutenção, patrimônio e tarefas |
 | Documento original | Versão publicada e seus bytes | Evidência fiscal, anexos, OCR e exportação |
-| Compromisso planejado | Agenda e série | Lembretes, feed e conectores aprovados |
+| Compromisso planejado | Agenda e série | Lembretes, CalDAV, feed `.ics` de fallback e Google Calendar OAuth |
 | Ação de usuário e sua posição | Auditoria e contexto da submissão | Histórico/mapa e rastreio da operação |
 | Amostra de saúde | Observação/sessão e proveniência | Gráficos de saúde e diário relacionado |
+| Conversa, proposta e memória confirmada | Chat central, camada de aprovação/confiança e registros tipados | Propostas apontam para Actions/Policies do domínio; índice derivado é reconstruível e invalidado quando a fonte muda |
 
 Um vínculo genérico dá contexto e navegação. Relações com efeito financeiro, consumo, versão de evidência ou manutenção usam o contrato específico do domínio. A interface pode apresentar ambos como chips tipados, preservando sua semântica e fonte.
 
@@ -48,9 +49,9 @@ Jobs carregam IDs e espaço persistidos. Ao executar, verificam se a origem aind
 | Adicionar versão de documento | Atualizar a biblioteca e manter evidências históricas fixadas nas versões usadas. |
 | Corrigir produto, unidade ou identidade de loja | Encerrar observações substituídas, publicar correção rastreável e marcar comparações afetadas. Dados fiscais originais permanecem consultáveis. |
 | Concluir serviço | Atualizar evento, tarefa vinculada e base da manutenção somente no fluxo explícito de execução real. |
-| Mudar vencimento ou cancelar evento | Replanejar lembretes pela nova revisão e publicar atualização/cancelamento com identidade estável no feed. |
+| Mudar vencimento ou cancelar evento | Replanejar lembretes pela nova revisão e propagar atualização/cancelamento com identidade estável via CalDAV, feed `.ics` e conectores ativos. |
 | Fundir Party, produto, tag ou categoria | Examinar colisões no destino e relações afetadas antes de redirecionar referências. Preservar mapa, snapshots e histórico. |
-| Alterar permissão de IA ou excluir fonte | Impedir uso imediato por filtro de autorização e invalidar índices, caches e propostas pendentes. |
+| Alterar permissão de IA ou excluir/editar fonte | Impedir uso imediato por filtro de autorização e invalidar índices derivados (trechos, vetores e resumos), caches, políticas de confiança revogadas e propostas pendentes. |
 
 ## Histórico e referências
 
@@ -68,7 +69,7 @@ Relatórios partem do fato na granularidade declarada e aplicam relações com d
 
 Snapshots de exportação fixam linhas e versões de arquivos. Expiração/purge respeita referências mantidas pelo exportador até ele finalizar ou falhar. Exportação inclui relações e revisões necessárias para repetir o cálculo.
 
-URLs externas passam por adaptador com destinos autorizados, limite de redirects, tempo, resposta e tamanho. QR de nota, payload de IA e links importados são entradas a validar. Bloquear acesso a destinos internos/metadados da infraestrutura e revalidar cada redirecionamento. Provedores de IA usam endpoint configurado e autorizado pela instalação.
+URLs externas passam por adaptador com destinos autorizados, limite de redirects, tempo, resposta e tamanho. QR de nota, payload de IA e links importados são entradas a validar. Bloquear acesso a destinos internos/metadados da infraestrutura e revalidar cada redirecionamento. Provedores de IA usam endpoint configurado e autorizado pela instalação (incluindo Ollama local no servidor, sem permitir endpoints arbitrários não validados). Integrações gratuitas externas (CalDAV, Google Calendar OAuth, Gmail OAuth e BrasilAPI) operam com conexão explícita, escopo mínimo, credenciais criptografadas e revogação imediata; nenhuma delas é requisito para o uso manual.
 
 Arquivos XML são processados com entidades externas e DTD desabilitadas, sem acesso de rede pelo parser. Aplicar limites de profundidade, expansão, volume e tempo. ZIPs respeitam o contrato de staging. Pré-visualizações e Markdown usam sanitização própria.
 

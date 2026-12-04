@@ -1,38 +1,39 @@
 ---
 id: assistente-pessoal-rag
 title: Assistente pessoal, memória e RAG
-description: Evolução futura da IA do James para buscar respostas fundamentadas e executar ações autorizadas.
+description: Evolução do chat central para busca híbrida fundamentada (RAG), memória confirmada, escrita assistida por e-mail e expansão de ferramentas de escrita.
 type: domain-plan
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, domínio, IA
-related: ia-e-memoria, diario, lugares-checkins, financas, veiculos, modelo-de-dados, migration-12-ai, componentes-tecnicos, fases-2-0, decisoes-e-pendencias
-source_refs: https://platform.openai.com/docs/guides/embeddings, https://github.com/pgvector/pgvector
-updated: 2026-11-15
+related: ia-e-memoria, chat-central, diario, lugares-checkins, financas, veiculos, modelo-de-dados, migration-12-ai, componentes-tecnicos, fases-2-0, decisoes-e-pendencias
+source_refs: https://platform.openai.com/docs/guides/embeddings, https://github.com/pgvector/pgvector, https://github.com/CopilotKit/OpenBot
+updated: 2026-12-03
 ---
 
 ## Visão
 
-O assistente pessoal do James é uma evolução das funções de IA delimitadas: entende perguntas sobre os dados escolhidos pela pessoa e ajuda a agir nos módulos. Isso não é requisito do primeiro lançamento migrável do 2.0. O núcleo do James precisa continuar funcionando sem IA, e os registros tipados continuam sendo a fonte oficial dos fatos.
+Os contratos de IA, memória em três camadas, controle de contexto e o [Chat central](doc:chat-central) já nascem na fundação (Fase 02) e na entrega mínima de chat (Fase 07), sempre opcionais por desenho. Esta página especifica as camadas progressivas sobre essa base: **busca híbrida fundamentada (RAG somente leitura, Fase 15)**, **expansão das ferramentas de escrita do assistente (Fase 16)** e **integração opcional de escrita assistida com Gmail por OAuth**.
 
-O assistente não ganha acesso irrestrito ao banco. Ele recebe ferramentas e fontes autorizadas para a tarefa atual; o servidor aplica Policies, espaço pessoal, permissões, limites e auditoria. Uma resposta que não encontra evidência suficiente diz isso claramente, em vez de completar lacunas com palpite.
+O assistente nunca ganha acesso irrestrito ao banco, nunca soma valores financeiros por conta própria e nunca executa SQL. Ele recebe ferramentas e fontes autorizadas para a tarefa atual; o servidor aplica Policies, espaço pessoal, camada de aprovação/confiança, limites e auditoria. Uma resposta sem evidência suficiente abstém-se claramente, sem completar lacunas com palpite.
 
 ## Capacidades em camadas
 
 | Camada | Comportamento | Gate para avançar |
 | --- | --- | --- |
-| 1. Funções delimitadas | Classificação de tags específicas, fallback fiscal e, se aprovados, rascunho de transação e comando de agenda. | Revisão, orçamento e autorização independentes por função. |
-| 2. Busca fundamentada (RAG) | Perguntas em linguagem natural sobre fontes que a pessoa selecionou; resposta com links para registros, período e ressalvas. Somente leitura. | Isolamento validado, fontes atualizáveis/apagáveis, busca avaliada com perguntas representativas. |
-| 3. Ferramentas de domínio | Consultar valores calculados pelo domínio e preparar rascunhos/propostas de ações por módulos. | Ferramenta allowlisted, política do módulo e confirmação proporcional ao efeito. |
-| 4. Assistência proativa | Resumos, lembretes ou sugestões iniciados por preferências configuradas pela pessoa. | Opt-in separado, frequência/quiet hours, explicação da origem, controle de custo e desligamento fácil. |
+| 1. Fundação e chat central mínimo (Fases 02 e 07) | Contratos de fontes, propostas tipadas, três camadas de memória, roteador de contexto, provedor local Ollama/BYOK e chat web contínuo com ferramentas de leitura e propostas básicas. | Isolamento por espaço, funcionamento 100% manual sem IA, streaming e auditoria validados. |
+| 2. IA inicial completa (Fase 10) | Classificação de tags específicas, fallback fiscal, comandos de agenda, rascunhos de transação e camada de aprovação/confiança por ferramenta e destinatário no chat web. | Revisão, orçamento por função/usuário, idempotência, desfazer e políticas revogáveis validados. |
+| 3. Busca fundamentada — RAG somente leitura (Fase 15) | Perguntas em linguagem natural sobre fontes selecionadas com busca híbrida (SQL/Actions + Scout/Meilisearch + backend semântico avaliado), memória confirmada, citações validadas e abstenção sem evidência. | Isolamento validado, invalidação imediata ao editar/apagar fonte e avaliação com perguntas representativas. |
+| 4. Ferramentas de escrita do assistente (Fase 16) | Expansão progressiva de propostas de escrita revisáveis por módulo (incluindo rascunhos de e-mail via Gmail OAuth), uma ferramenta de cada vez, sob Policies e camada de aprovação/confiança. | Allowlist explícita, confirmação proporcional ao efeito, idempotência, desfazer e auditoria. |
+| 5. Assistência proativa (decisão separada) | Resumos ou lembretes proativos configurados pela pessoa. | Opt-in separado, quiet hours, controle de custo e desligamento fácil; não faz parte do primeiro lançamento. Ditado/voz no web e chat por mensageiros externos estão fora de escopo. |
 
-Voz, automação em segundo plano e ações autônomas ficam como decisões futuras separadas. A visão de assistente não autoriza monitoramento contínuo, captura de localização extra, execução financeira ou envio de mensagens sem um fluxo próprio aprovado.
+A visão de assistente não autoriza monitoramento contínuo, captura de localização extra, execução financeira direta ou envio de mensagens sem confirmação/política explícita aprovada.
 
-## E-mail e escrita assistida — possibilidade em avaliação
+## E-mail gratuito por OAuth (Gmail) e escrita assistida — proposta
 
 Usar o [Overlook](https://github.com/last-refuge/overlook) como referência de experiência e comportamento. Os padrões selecionados de leitura, composição, sincronização e envio estão registrados em [UI e UX](doc:ui-ux-2-0).
 
-O usuário usa Gmail e considera conectar sua caixa ao James para leitura, resumo de conversas e auxílio na escrita. Planejar a conexão Gmail como autorização da caixa a partir da conta pessoal do James. O desenho detalhado de sincronização, permissões, credenciais, retenção e tratamento de anexos será fechado ao desenvolver essa integração.
+O Gmail entra no mesmo padrão das demais integrações gratuitas opcionais do James (conexão explícita, escopo OAuth mínimo, credenciais criptografadas fora de logs/exportações e revogação imediata; o produto funciona sem ele). A integração cobre leitura, resumo de conversas e auxílio na escrita de rascunhos. O desenho detalhado de sincronização, retenção e tratamento de anexos será fechado antes da implementação na Fase 15.
 
 Um pedido de rascunho pode usar a conversa de e-mail, orientações dadas pela pessoa e entradas de diários selecionados. [Diários](doc:diario) define autorização independente para referência de estilo e para conteúdo pessoal. A recuperação filtra por diário, finalidade, entrada/período e revisão antes de montar o contexto. Mostrar as fontes em painel privado de revisão e usar somente as informações pertinentes ao destinatário e ao pedido.
 
@@ -88,7 +89,7 @@ Ferramentas de escrita passam pelo módulo dono do dado e criam propostas tipada
 
 ## Desempenho, custo e qualidade
 
-- Usar regras e consultas locais antes de chamar um modelo; escolher o menor fluxo/modelo que atende à tarefa, sem fallback invisível.
+- Automatizar o máximo possível apenas com código determinístico (regras locais, parsers, agregações SQL/Scout e validações) antes de chamar um modelo; disponibilizar o máximo de ferramentas prontas com saídas enxutas para evitar gasto desnecessário de tokens e múltiplas rodadas de agente; escolher o menor fluxo/modelo que atende à tarefa, sem fallback invisível.
 - Indexar em fila após mudanças, apenas a fonte/revisão afetada; agrupar chamadas quando o provedor suportar, e reservar orçamento também para embeddings/reindexações.
 - Cachear somente respostas recuperáveis e ligadas a `space_id`, revisão de fontes, política e versão do modelo; invalidar na mudança de qualquer dependência.
 - Limitar fontes/trechos/contexto, tempo de execução e gasto por função; permitir desativar IA ou uma fonte sem perder o uso manual do James.
@@ -97,12 +98,11 @@ Ferramentas de escrita passam pelo módulo dono do dado e criam propostas tipada
 
 Guardar telemetria mínima: `ai_run_id`, tarefa, conexão/modelo e versões, fontes/IDs usados, custo/latência, resultado sanitizado e decisão de revisão. Conteúdo completo só para conversa visível/retida conforme política; não coletar chain-of-thought nem registrar conteúdo íntimo em logs técnicos.
 
-## Etapas futuras propostas
+## Etapas propostas na sequência do plano
 
-1. Consolidar módulos, relações, permissões e exclusão no núcleo 2.0; concluir primeiro as funções delimitadas da [IA atual](doc:ia-e-memoria).
-2. Fazer protótipo de busca em diário e histórico de veículos com dados sintéticos/selecionados, usando Scout/Meilisearch textual e SQL como base. Avaliar o backend semântico conforme os critérios acima e aprovar quais fontes podem ser indexadas.
-3. Lançar RAG somente leitura para os módulos selecionados, com fontes clicáveis, respostas com período e regra de abstenção.
-4. Adicionar consultas estruturadas e ferramentas de leitura por módulo; garantir que cálculos venham do domínio.
-5. Propor ações revisáveis, uma ferramenta e um módulo por vez. Avaliar assistência proativa separadamente; voz é canal opcional, não pressuposto.
+1. **Fases 02 e 07:** estabelecer os contratos de IA, memória em três camadas, controle de contexto e o [Chat central](doc:chat-central) mínimo na web sobre Ollama/BYOK (sem exigir embeddings nem RAG).
+2. **Fase 10:** concluir as funções de [IA inicial](doc:ia-e-memoria) e ativar a camada de aprovação/confiança por ferramenta e destinatário no chat web (sem mensageiros externos nem ditado/voz no web).
+3. **Fase 15 — RAG somente leitura:** prototipar e entregar busca híbrida (SQL/Actions + Scout/Meilisearch textual + backend semântico avaliado entre Meilisearch semântico e `pgvector`) para os módulos selecionados, com fontes clicáveis, período, memória confirmada e abstenção sem evidência.
+4. **Fase 16 — Ferramentas de escrita do assistente:** expandir propostas de escrita revisáveis por módulo (uma ferramenta de cada vez), com Policies, aprovação/confiança por ferramenta e destinatário, idempotência, desfazer e auditoria. Assistência proativa permanece decisão separada; ditado/voz no web e chat via Telegram/WhatsApp estão descartados.
 
-Critérios de avanço, política de retenção, custos e modelo/provedor continuam pendentes. Até esses gates serem aprovados, RAG/embeddings não entram na primeira migração nem no escopo mínimo do primeiro lançamento.
+Critérios de qualidade (groundedness, recall, abstenção), escolha do backend semântico, política de retenção de conversas/índice e modelo de embeddings continuam pendentes de validação antes de congelar a Fase 15.

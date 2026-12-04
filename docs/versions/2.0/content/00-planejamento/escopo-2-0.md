@@ -6,9 +6,9 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento
-related: financas, tags, veiculos, diario, documentos-arquivos, migrations, enums, decisoes-e-pendencias, assistente-pessoal-rag, modulos-e-integracoes, saude-treinos
+related: financas, tags, veiculos, diario, documentos-arquivos, migrations, enums, decisoes-e-pendencias, chat-central, assistente-pessoal-rag, modulos-e-integracoes, saude-treinos
 source_refs:
-updated: 2026-11-07
+updated: 2026-12-03
 ---
 
 ## Núcleo que deve migrar
@@ -23,15 +23,16 @@ Melhorias centrais: vários pagamentos por transação, pagamentos de fatura ind
 | --- | --- |
 | [Veículos](doc:veiculos) | Cadastro independente de patrimônio, abastecimento preenchido por nota fiscal, custos ligados a itens financeiros, serviço com data real, diário genérico, odômetro e checklist. |
 | [Produtos e preços](doc:produtos-precos) | Catálogo pessoal por código/apresentação, preços normalizados vindos de compras e comparação por lugar; cesta “Minha inflação” como evolução posterior. |
-| [Agenda e tarefas](doc:agenda-tarefas) | Compromissos, checklists, pendências e lembretes; não duplica fatos financeiros. Inclui feed `.ics` para assinatura no Calendário do iPhone; CalDAV e Google Calendar podem ser avaliados depois. |
+| [Agenda e tarefas](doc:agenda-tarefas) | Compromissos, checklists, pendências, lembretes, importação `.ics`, feriados opcionais via BrasilAPI e projeções ligadas à origem (sem avisos duplicados). Sincronização bidirecional por conta **CalDAV** hospedada pelo James desde cedo (adicionável no iPhone); feed `.ics` somente leitura como fallback; Google Calendar por OAuth gratuito como segunda integração bidirecional depois do CalDAV. Funciona integralmente sem conectores. |
 | [Diário](doc:diario) | Texto, revisões, anexos e contexto da vida; conecta fatos reais e preserva narrativa original. |
 | [Documentos e arquivos](doc:documentos-arquivos) | Biblioteca pessoal sobre o mesmo documento usado como anexo em transações, acertos, bens, veículos e diário; versões e prazos, com OCR em fase posterior. |
 | [Lugares e check-ins](doc:lugares-checkins) | Check-in manual no site, com posição opcional obtida pelo navegador após ação e permissão. |
 | [Patrimônio](doc:patrimonio) | Bens, avaliações e documentos sem duplicar ativos financeiros ou veículos. |
 | [Saúde e treinos](doc:saude-treinos) | Rotinas, sessões e medições tipadas e privadas; importação manual de arquivo do Apple Saúde pelo navegador é candidata posterior, sujeita à validação do formato. |
-| [IA](doc:ia-e-memoria) | Primeiro: classificar transações/itens com tags específicas, criar tags ausentes quando necessário e usar IA como fallback fiscal; comandos de agenda e rascunhos por texto sem nota estão em avaliação. Evolução posterior do assistente pessoal está planejada em [Memória e RAG](doc:assistente-pessoal-rag). |
+| [IA e provedores](doc:ia-e-memoria) | Contratos de fontes autorizadas, propostas tipadas, confirmação proporcional, idempotência, desfazer, auditoria, retenção e revogação desde a fundação. Padrão self-hosted gratuito via Ollama (endpoint compatível com OpenAI); BYOK pessoal e chave da instalação opcionais. Classificação de tags específicas (criando tags ausentes quando autorizado), fallback fiscal, comandos de agenda e rascunhos por texto. Funciona integralmente sem IA. |
+| [Chat central](doc:chat-central) | Conversa contínua **exclusivamente no navegador** com histórico persistente, streaming, propostas revisáveis (confirmar/editar/descartar) e camada de aprovação/confiança por ferramenta e destinatário. Usa as mesmas ferramentas dos módulos (leitura primeiro, escrita só via proposta), sem acesso direto ao banco. Sem chat via Telegram/WhatsApp e sem ditado/voz no web. Evolui para busca fundamentada em [Assistente pessoal e RAG](doc:assistente-pessoal-rag). |
 
-Consultas opcionais da BrasilAPI complementam os formulários de empresa, endereço, instituição financeira, item fiscal, veículo e agenda. São pesquisas pontuais com resultado revisável, nunca requisito para o James funcionar; usos e limites estão nos [componentes técnicos](doc:componentes-tecnicos).
+Consultas opcionais da BrasilAPI complementam os formulários de empresa, endereço, instituição financeira, item fiscal, veículo e agenda (incluindo feriados como camada visual). Outras integrações gratuitas seguem o mesmo padrão de conexão explícita, escopo mínimo, credenciais seguras e revogação: Gmail por OAuth (leitura, resumo e rascunho com revisão e confirmação de envio) e entrega de notificações por Web Push e e-mail (sem canais dedicados como Telegram ou ntfy). Nenhuma integração paga ou externa é requisito para o James funcionar; usos e limites estão nos [componentes técnicos](doc:componentes-tecnicos).
 
 As conexões entre os módulos existentes e as ideias de novas áreas — manutenção da casa, viagens e projetos pessoais — estão em [Módulos candidatos e integrações](doc:modulos-e-integracoes). Documentos e arquivos formam um módulo planejado, com sua base de anexos no núcleo; a biblioteca completa e OCR ainda exigem priorização.
 
@@ -41,9 +42,11 @@ Essas áreas estão planejadas; todas não precisam ser construídas antes da pr
 
 Cada módulo só avança para implementação com campos, estados, ações, autorização, arquivos, auditoria, casos de erro e critérios de aceite definidos. As notas de [migrations](doc:migrations) e [enums](doc:enums) já iniciam esses contratos.
 
-## Evoluções posteriores
+## Evoluções posteriores e fora de escopo do primeiro lançamento
 
-Colaboração entre usuários, conta bancária conjunta, sincronização bancária e conexões com APIs móveis não são pré-requisitos do núcleo migrável. O James não terá app iOS; qualquer importação opcional do Apple Saúde depende de arquivo exportado pela pessoa e enviado no navegador, após validação do formato. O assistente pessoal do James, com RAG e ferramentas entre módulos, está planejado em fases posteriores e não é pré-requisito do primeiro lançamento. Voz e ações proativas/autônomas continuam decisões separadas; o caminho inicial é busca fundamentada somente leitura, com dados pessoais isolados.
+Ficam explicitamente fora de escopo do primeiro lançamento: **app iOS próprio**, **sincronização bancária**, **colaboração entre usuários**, **conta conjunta**, **ditado/voz nativo no web** (delegado ao SO/dispositivo) e **chat com IA via Telegram, WhatsApp ou outros mensageiros**. Qualquer importação opcional do Apple Saúde depende de arquivo exportado pela pessoa e enviado no navegador, após validação do formato.
+
+Os contratos de IA, o chat central mínimo (web) e o CalDAV entram cedo no planejamento, mantendo todo cadastro manual funcional sem IA, sem chave e sem integrações externas. Busca semântica (RAG), Google Calendar por OAuth, Gmail por OAuth, expansão de ferramentas de escrita do assistente e ações proativas seguem em fases progressivas, sem quebrar o gate do primeiro lançamento migrável.
 
 ## Portabilidade permanente
 

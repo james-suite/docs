@@ -6,9 +6,9 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento
-related: tags, cartoes, acertos, notificacoes, veiculos, produtos-precos, migracao-2-0, componentes-tecnicos, assistente-pessoal-rag
+related: tags, cartoes, acertos, notificacoes, veiculos, produtos-precos, migracao-2-0, componentes-tecnicos, chat-central, assistente-pessoal-rag
 source_refs: https://tuffui.com/components, https://github.com/last-refuge/overlook, https://easyui.site/components, https://github.com/sge-suite/sge/blob/master/resources/views/components/sector/%E2%9A%A1command-palette.blade.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteItems.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteSearch.php, https://github.com/sge-suite/sge/blob/master/resources/js/keyboard-navigation.js, https://github.com/sge-suite/sge/blob/master/resources/views/components/keyboard-shortcuts-modal.blade.php
-updated: 2026-11-27
+updated: 2026-12-03
 ---
 
 ## Linguagem do produto
@@ -123,7 +123,7 @@ O catálogo documenta componentes React instaláveis via shadcn e informa licen�
 | Escolher tags | Busca + múltiplas seleções + criar no próprio formulário; salvar nomes pendentes transacionalmente. Catálogo de conta nova começa vazio, sem lista padrão; tags descrevem o registro com precisão e evitam rótulos vagos. |
 | Classificar com IA | Classificar separadamente as tags do cabeçalho e dos itens; aplicar ou descartar o conjunto no modo Suggest. Tags específicas ausentes são criadas junto com a aplicação, sem confirmação individual. Preservar escolhas manuais; falha da IA não bloqueia o formulário. Fallback fiscal também exige revisão dos campos extraídos. |
 | Associar veículo | Vincular o veículo ao registro financeiro inteiro ou a itens determinados; exibir chip e filtro de veículo na área de tags, mantendo um vínculo tipado separado das tags. |
-| Perguntar ao assistente pessoal (fase futura) | Responder com trechos e links para os registros usados, intervalo de tempo e ressalva de cobertura; permitir abrir/corrigir fonte e avaliar resposta. Ferramentas de escrita abrem uma proposta revisável pelo módulo dono do dado. |
+| Usar o chat central | Conversa contínua com streaming, histórico persistente, citações clicáveis para os registros usados e propostas de ação com confirmar/editar/descartar, respeitando a camada de aprovação/confiança por ferramenta e destinatário. Desligar a IA oculta ou desativa o chat sem afetar nenhuma tela manual. |
 | Pagar fatura | Histórico de pagamentos e contas de origem; distinguir fechamento, dívida, atraso e quitação. |
 | Dividir despesa | Perguntar quem consumiu e quem pagou; “eu” opcional, parcela zero permitida. |
 | Registrar acerto | Mostrar contato/empresa, valor em aberto, pagamento parcial e conta usada quando acompanhada; a liquidação atualiza o saldo sem criar receita/despesa nem uma tag de reembolso. |

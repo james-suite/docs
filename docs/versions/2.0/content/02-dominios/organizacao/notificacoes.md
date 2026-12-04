@@ -6,9 +6,9 @@ type: domain-plan
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, domínio
-related: planejamento-2-0, modelo-de-dados, agenda-tarefas, ia-e-memoria, veiculos, migrations, enums
+related: planejamento-2-0, modelo-de-dados, agenda-tarefas, ia-e-memoria, chat-central, veiculos, migrations, enums
 source_refs: https://github.com/james-suite/james/blob/master/app/Notifications/GeneralNotification.php, https://github.com/sge-suite/sge/blob/master/app/Models/EmailDeliveryAttempt.php, https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers, https://webkit.org/blog/13878/, https://web.dev/articles/push-notifications-faq, https://web.dev/articles/push-notifications-subscribing-a-user
-updated: 2026-11-07
+updated: 2026-12-03
 ---
 
 ## Melhorar o que chega ao usuário
@@ -25,7 +25,7 @@ Guardar tentativas de entrega separadas, inspiradas no SGE: destinatário efetiv
 
 ## Preferências
 
-Configuração por usuário e categoria: central interna, e-mail e Web Push; frequência imediata ou resumo; horário, fuso e quiet hours. Web Push é opcional por dispositivo e depende de permissão explícita. Nenhum canal externo é ativado sem escolha do usuário.
+Configuração por usuário e categoria: **central interna**, **Web Push** e **e-mail**; frequência imediata ou resumo; horário, fuso e quiet hours. Web Push é opcional por dispositivo e depende de permissão explícita. Canais dedicados de terceiros (como Telegram ou ntfy) ficam fora de escopo: o foco é garantir entrega confiável e simples com Web Push (PWA no iOS 16.4+/Android e desktop) e e-mail. Nenhum canal externo é ativado sem escolha do usuário, e a central interna permanece como fonte da verdade.
 
 Avisos de segurança podem ter regra própria documentada. Notificações de finanças, manutenção e agenda devem permitir limitar repetição e período de antecedência.
 

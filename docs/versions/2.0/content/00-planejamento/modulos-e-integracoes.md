@@ -6,9 +6,9 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, módulos
-related: planejamento-2-0, escopo-2-0, arquitetura-2-0, financas, acertos, pessoas-empresas, agenda-tarefas, veiculos, patrimonio, produtos-precos, lugares-checkins, diario, saude-treinos, migration-19-health, documentos-arquivos, assistente-pessoal-rag
+related: planejamento-2-0, escopo-2-0, arquitetura-2-0, financas, acertos, pessoas-empresas, agenda-tarefas, veiculos, patrimonio, produtos-precos, lugares-checkins, diario, saude-treinos, migration-19-health, documentos-arquivos, chat-central, assistente-pessoal-rag
 source_refs: https://support.apple.com/en-euro/guide/iphone/iph5ede58c3d/ios
-updated: 2026-11-03
+updated: 2026-12-03
 ---
 
 ## Como avaliar uma nova área
@@ -39,7 +39,7 @@ As propostas abaixo são **candidatas de descoberta**, não fazem parte automati
 | Tags, contatos e filtros | Todos os módulos → busca e relatórios | Tags específicas classificam contexto. Contato, empresa, veículo, produto, lugar e evento são dimensões tipadas; podem aparecer como chips/filtros e agrupar gráficos sem serem cadastrados como tags. |
 | Notificações úteis | Finanças, acertos, agenda, tarefas, documentos e veículos → central de atenção | Lembretes apontam para saldo, fatura, obrigação ou manutenção de origem. Resolver/adiar atua no módulo dono do dado e não transforma leitura do aviso em quitação. |
 | Visão do dia e relatórios | Finanças, acertos, agenda, tarefas, veículos e notificações → consultas agregadas | Painéis mostram bases separadas (consumo, caixa, crédito a receber, dívida a pagar, vencimentos); não viram uma segunda fonte de status nem somam medidas incompatíveis. Cada ação abre o módulo dono do dado. |
-| Assistente do James | Módulos autorizados → busca e comandos do assistente | Respostas apontam às fontes e consultam números nas regras do domínio. Uma proposta de escrita volta ao módulo de origem para validação e confirmação. |
+| Chat central e assistente | Módulos autorizados ↔ chat web | Conversa contínua exclusivamente no navegador usando as mesmas ferramentas dos módulos (leitura primeiro, escrita só via proposta revisável). Respostas apontam às fontes e consultam números nas regras do domínio; nenhuma escrita ocorre fora das Actions/Policies do módulo de origem. |
 
 Esses fluxos devem compartilhar IDs tipados, autorização por espaço pessoal, auditoria e procedência. Um vínculo facilita navegar e consultar; nunca concede acesso, substitui a regra do módulo de origem ou torna registros dependentes de uma integração externa.
 

@@ -6,14 +6,14 @@ type: domain-plan
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, domínio
-related: planejamento-2-0, modelo-de-dados, notificacoes, veiculos, diario, migrations, ia-e-memoria, modulos-e-integracoes
-source_refs: https://support.apple.com/guide/iphone/iphc37be2016/27/ios, https://support.apple.com/guide/iphone/iph3d1110d4/27/ios, https://developers.google.com/workspace/calendar/api/v3/reference/events
-updated: 2026-11-07
+related: planejamento-2-0, modelo-de-dados, notificacoes, veiculos, diario, migrations, ia-e-memoria, chat-central, modulos-e-integracoes
+source_refs: https://support.apple.com/guide/iphone/iphc37be2016/27/ios, https://support.apple.com/guide/iphone/iph3d1110d4/27/ios, https://developers.google.com/workspace/calendar/api/v3/reference/events, https://sabre.io/dav/caldav/
+updated: 2026-12-03
 ---
 
 ## Contrato
 
-Compromissos guardam início/fim, fuso original e sinal de dia inteiro. Tarefas guardam estado, prazo opcional, prioridade opcional e vínculo a um registro. Checklist é uma sequência de itens com conclusão e autoria; não confundir tarefa concluída com um fato financeiro pago.
+Compromissos guardam início/fim, fuso original, sinal de dia inteiro, recorrência, **ID estável** (`ics_uid`) e **revisão monotônica** por evento. Tarefas guardam estado, prazo opcional, prioridade opcional e vínculo a um registro. Checklist é uma sequência de itens com conclusão e autoria; não confundir tarefa concluída com um fato financeiro pago.
 
 Lembretes pertencem a um alvo e têm ocorrência identificável. Na entrega inicial, suportar data/horário e regras simples de repetição. Regras de manutenção por km usam o domínio de veículos; agenda apenas apresenta o resultado.
 
@@ -23,38 +23,36 @@ Preservar âncora e fuso da série. Editar uma ocorrência não modifica todas; 
 
 Uma tarefa pode estar vinculada a diário, veículo, pessoa ou compra. O vínculo leva ao registro original. Mostrar pendências consolidadas na home sem exigir que cada módulo gere avisos idênticos.
 
-## Comandos de agenda por linguagem natural
+## Comandos de agenda por linguagem natural e chat central
 
-Como proposta para o 2.0, a pessoa pode escrever “dia 2 de novembro às 14h tenho dentista” e pedir para criar, editar, cancelar ou excluir um compromisso. A função de IA é interpretar a solicitação e devolver uma operação tipada para a agenda; ela não recebe acesso direto ao banco nem pode executar ações fora desse conjunto.
+O usuário pode escrever “dia 2 de novembro às 14h tenho dentista” pelo formulário de agenda ou diretamente no [Chat central](doc:chat-central) para criar, editar, cancelar ou excluir um compromisso. A IA interpreta a solicitação e devolve uma proposta tipada para a agenda; ela nunca acessa o banco diretamente nem executa ações fora das ferramentas allowlisted do módulo.
 
-Para criar, interpretar datas no fuso do espaço e resolver ano ausente pela próxima ocorrência futura; mostrar sempre a data completa. Não inventar duração ou local. O James pode salvar automaticamente criações inequívocas se essa preferência estiver habilitada, oferecendo desfazer. Quando houver ambiguidade — como duas ocorrências de “dentista” — apresentar as opções e pedir que a pessoa escolha.
+Para criar, interpretar datas no fuso do espaço e resolver ano ausente pela próxima ocorrência futura; mostrar sempre a data completa. Não inventar duração ou local. Criação inequívoca pode usar política de confiança delegada (opt-in revogável), oferecendo desfazer e auditoria. Quando houver ambiguidade — como duas ocorrências de “dentista” — apresentar as opções e pedir que a pessoa escolha.
 
 Para editar ou excluir, localizar apenas eventos do espaço autorizado, mostrar qual evento será alterado e apresentar as mudanças propostas. Exigir confirmação antes da gravação; usar exclusão reversível e registrar a ação na auditoria. Cancelar mantém o evento no histórico com estado `cancelled`; excluir o move para a lixeira. A proposta expira ou fica desatualizada se a revisão do evento mudar antes da confirmação.
 
 Falha ou desativação da IA não bloqueia a agenda manual. Título, data, horário, fuso, duração, local e recorrência continuam editáveis no formulário convencional. Enviar ao provedor somente a solicitação e o contexto mínimo necessários, após autorização da função de agenda.
 
-## Calendários externos: iPhone e Google
+## Calendários externos: CalDAV desde cedo, Google depois e `.ics` como fallback
 
-O James mantém sua própria agenda como fonte de verdade. “Calendário do iPhone” é o aplicativo que pode mostrar contas iCloud, Google e CalDAV; não existe uma API web do iOS que o site Laravel possa chamar diretamente. O iPhone permite adicionar uma conta CalDAV e assinar um calendário externo `.ics` somente para leitura.
+O James mantém sua própria agenda como **fonte da verdade**, com início/fim, fuso original, dia inteiro, recorrência, ID estável e revisão por evento. “Calendário do iPhone” é o aplicativo que exibe contas iCloud, Google e CalDAV; não existe uma API web do iOS que o site Laravel possa chamar diretamente, e o James não terá app iOS nem integração com EventKit.
 
-| Caminho | O que oferece | Limite principal |
-| --- | --- | --- |
-| Arquivo `.ics` por evento | Abrir/importar um evento pontual no Calendário do iPhone. | Importação avulsa; alterações posteriores no James não acompanham o evento. |
-| Feed `.ics` por URL secreta | Ver e receber atualizações da agenda James no iPhone por assinatura. | Leitura unidirecional; alterações feitas no iPhone não retornam ao James. Qualquer pessoa que obtenha a URL pode ler o feed até a revogação. |
-| Conta CalDAV do James | Adicionar o próprio James em Ajustes > Apps > Calendário > Contas de Calendário e editar/sincronizar eventos pelo app Calendário do iPhone. | A agenda aparece como uma conta separada ao lado do iCloud. Exige implementar e manter o protocolo CalDAV, autenticação, concorrência e compatibilidade dos clientes. |
-| Google Calendar API | Conectar um calendário Google por OAuth para criar, atualizar, remover e sincronizar eventos. | Requer consentimento OAuth, escopos mínimos, armazenamento seguro de credenciais e resolução de conflitos. |
+| Caminho | Papel no plano | O que oferece | Limite principal |
+| --- | --- | --- | --- |
+| **Conta CalDAV do James** | **Primeira integração bidirecional (Fase 07, junto da agenda local)** | Protocolo aberto e gratuito, com biblioteca pronta em PHP (`sabre/dav`). Adicionável no iPhone em *Ajustes > Calendário* para ver, criar, editar e sincronizar eventos nos dois sentidos. | Aparece como conta própria ao lado do iCloud. Exige validar autenticação, concorrência (ETag/revisão), tombstones e compatibilidade de clientes no protótipo. |
+| **Feed `.ics` por URL secreta** | **Fallback somente leitura (Fase 07)** | Assinatura simples para quem só quer visualizar a agenda do James no iPhone ou outro cliente. | **Somente leitura:** alterações feitas no iPhone **não** retornam ao James. Qualquer pessoa com a URL pode ler o feed até a revogação. |
+| **Importação de `.ics`** | **Captura pontual (Fase 07)** | Importar eventos ou agendas `.ics` avulsos para o James com prévia e validação. | Importação pontual; sem sincronização contínua com o arquivo de origem. |
+| **Google Calendar (OAuth gratuito)** | **Segunda integração bidirecional (Fase 15, depois do CalDAV)** | Conectar calendário Google por OAuth gratuito com sincronização bidirecional. | Exige definir IDs estáveis, revisão, idempotência, exclusões, resolução de conflitos, escopo mínimo e revogação antes de implementar. |
 
-O feed `.ics` escolhido para a primeira integração não escreve no calendário iCloud nem traz alterações do iPhone de volta ao James. Para sincronização bidirecional, avaliar uma conta CalDAV hospedada pelo James e Google Calendar por OAuth; definir IDs estáveis, revisão, idempotência, exclusões e conflitos antes de escolher. O James não terá app iOS nem acesso direto à conta iCloud.
+O produto funciona integralmente sem nenhuma dessas integrações. Todas exigem ativação explícita, credenciais protegidas e revogação imediata.
 
-Fases propostas: agenda local e comandos de IA; feed `.ics` por URL secreta, somente leitura, como primeira integração; depois comparar CalDAV e Google via OAuth para o fluxo que realmente for necessário. O produto funciona sem todos eles.
-
-Referências oficiais: [adicionar conta CalDAV no iPhone](https://support.apple.com/guide/iphone/iphc37be2016/27/ios), [assinar calendário `.ics` no iPhone](https://support.apple.com/guide/iphone/iph3d1110d4/27/ios) e [operações de eventos da API Google Calendar](https://developers.google.com/workspace/calendar/api/v3/reference/events).
+Referências oficiais: [adicionar conta CalDAV no iPhone](https://support.apple.com/guide/iphone/iphc37be2016/27/ios), [assinar calendário `.ics` no iPhone](https://support.apple.com/guide/iphone/iph3d1110d4/27/ios), [sabre/dav CalDAV](https://sabre.io/dav/caldav/) e [operações de eventos da API Google Calendar](https://developers.google.com/workspace/calendar/api/v3/reference/events).
 
 ## Limites iniciais
 
-Não planejar colaboração entre usuários ou convites a terceiros. Sincronização bidirecional com CalDAV/Google é posterior à consistência da agenda local e à definição de conflitos, calendário padrão, privacidade e recuperação de falhas.
+Não planejar colaboração entre usuários, convites a terceiros ou app iOS próprio. O servidor CalDAV passa por protótipo na Fase 07 para validar concorrência, recorrências e exclusões em clientes reais (iPhone); o Google Calendar OAuth entra após o CalDAV, com regras de conflito e revogação fechadas antes da implementação.
 
-O calendário pode oferecer uma camada visual de feriados nacionais e estaduais consultados por ano/UF. A fonte BrasilAPI não cobre todos os feriados municipais; não apresentar a lista como calendário legal completo nem deslocar vencimentos, tarefas ou compromissos automaticamente. Se a consulta estiver indisponível, os eventos pessoais continuam funcionando.
+O calendário oferece uma camada visual opcional de feriados nacionais e estaduais consultados por ano/UF via BrasilAPI. A fonte BrasilAPI não cobre todos os feriados municipais; não apresentar a lista como calendário legal completo nem deslocar vencimentos, tarefas ou compromissos automaticamente. Se a consulta estiver indisponível, os eventos pessoais continuam funcionando.
 
 ## Datas, atualização e lembretes
 

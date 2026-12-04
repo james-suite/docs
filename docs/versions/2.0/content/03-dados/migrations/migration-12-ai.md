@@ -6,24 +6,24 @@ type: migration-reference
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, dados
-related: planejamento-2-0, migrations, modelo-de-dados, enums, ia-e-memoria, assistente-pessoal-rag, agenda-tarefas, financas, componentes-tecnicos
-source_refs: https://platform.openai.com/docs/guides/embeddings, https://github.com/pgvector/pgvector
-updated: 2026-11-08
+related: planejamento-2-0, migrations, modelo-de-dados, enums, ia-e-memoria, chat-central, assistente-pessoal-rag, agenda-tarefas, financas, componentes-tecnicos
+source_refs: https://platform.openai.com/docs/guides/embeddings, https://github.com/pgvector/pgvector, https://github.com/CopilotKit/OpenBot
+updated: 2026-12-03
 ---
 
 ## `ai_connections`
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `scope, owner_user_id, provider_code, model` | AiConnectionScope; dono obrigatório somente em conexão pessoal. |
-| `secret_ciphertext ou secret_reference` | Segredo criptografado pessoal ou referência ao cofre/ambiente da instalação; nunca ambos. |
+| `scope, owner_user_id, provider_code, base_url, model` | AiConnectionScope (`local`, `personal`, `instance`); dono obrigatório em conexão pessoal (`personal` / BYOK). Padrão local via Ollama (endpoint compatível com OpenAI) no próprio servidor, com `base_url` validado administrativamente para evitar SSRF. |
+| `secret_ciphertext ou secret_reference` | Segredo criptografado pessoal ou referência ao cofre/ambiente da instalação; dispensável quando o Ollama local não exigir chave; nunca ambos preenchidos simultaneamente. |
 | `disabled_at, verified_at` | Situação operacional sem expor a chave. |
 
 ## `ai_user_settings`
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `user_id, connection_id, enabled, classification_mode, policy_revision` | Seleção explícita de conexão; ClassificationMode com padrão Suggest e revisão da preferência para autoria da automação. |
+| `user_id, connection_id, enabled, classification_mode, policy_revision` | Seleção explícita de conexão e modelos diretamente pela interface (modelo padrão e sobrescrita opcional por tarefa em `task_model_overrides` ou tabela filha); ClassificationMode com padrão Suggest e revisão da preferência para autoria da automação. |
 | `feature_permissions, budget_limit_minor, budget_currency` | Consentimentos separados para `tag_classification`, `fiscal_extraction` e, se aprovadas, `calendar_command` e `transaction_draft`; orçamento aplicável por função/conexão. Futuramente, `assistant_answer`, `memory_indexing` e `assistant_action` recebem consentimentos separados. Cada função começa desativada até autorização explícita. |
 
 ## `ai_runs`
@@ -75,13 +75,21 @@ TransactionDraft nunca cria `fiscal_documents`. Não exigir itens quando a pesso
 | `user_id, connection_id, starts_at, ends_at` | Janela de orçamento. user_id preenchido identifica limite pessoal e user_id nulo identifica limite global da instalação. Índices únicos parciais por user/connection/início e por connection/início global. Término posterior ao início. |
 | `limit_minor, reserved_minor, spent_minor, currency` | Valores exatos; reserva/acerto sob bloqueio. Uso desconhecido mantém reserva até reconciliação ou decisão explícita. |
 
-## Extensão opcional futura: Assistente pessoal do James
+## Chat central, aprovação/confiança e memória (Fases 02, 07 e 15)
 
-Estas tabelas são propostas para uma fase posterior à IA inicial. Criar após aprovar fontes, consentimento, retenção, provedor e critérios de qualidade. A base textual usa Scout/Meilisearch, e as consultas estruturadas usam SQL. A escolha do backend semântico segue [Assistente pessoal e RAG](doc:assistente-pessoal-rag). Se a opção aprovada for PostgreSQL, usar a extensão `vector`/pgvector, com HNSW somente após medir volume, latência e cobertura. Dimensão `N` e modelo são definidos ao escolher o provedor/modelo.
+Os contratos de conversa, propostas tipadas, políticas de confiança e memória em três camadas entram na fundação (Fase 02) e são ativados progressivamente no [Chat central](doc:chat-central) (Fase 07), na IA inicial completa (Fase 10) e no [RAG somente leitura](doc:assistente-pessoal-rag) (Fase 15). A base textual usa Scout/Meilisearch e as consultas estruturadas usam SQL/Actions. A escolha do backend semântico (Meilisearch semântico vs. PostgreSQL/`pgvector`) permanece pendente de avaliação antes da Fase 15.
 
 ### `ai_conversations` e `ai_messages`
 
-Conversas pertencem ao mesmo `user_id`/`space_id`. Mensagens guardam papel, conteúdo visível, instante e referência opcional ao `ai_run_id`; estado de retenção e arquivamento ficam explícitos. Não persistir chain-of-thought, credenciais, prompts internos completos ou payloads brutos de ferramentas. Retenção de conversas tem política própria e não segue a retenção vitalícia do Activity Log.
+Conversas pertencem ao mesmo `user_id`/`space_id` e operam exclusivamente pela interface web do James. Mensagens guardam papel, conteúdo visível, citações validadas, instante e referência opcional ao `ai_run_id`; estado de retenção e arquivamento ficam explícitos. Não persistir chain-of-thought, credenciais, prompts internos completos ou payloads brutos de ferramentas. Retenção de conversas tem política própria e não segue a retenção vitalícia do Activity Log.
+
+### `tool_trust_policies` — camada de aprovação e confiança (proposta)
+
+Registra a política explícita do usuário por ferramenta (`tool_code`) e, quando aplicável, por escopo ou destinatário (`recipient_key` / `party_id`), com nível (`confirm_always`, `trusted_opt_in`, `blocked`), `policy_revision`, `granted_at`, `revoked_at` e `expires_at` opcional. Ferramentas críticas (efetivar pagamento/transferência, exclusão definitiva, alteração de credenciais/permissões) permanecem bloqueadas para execução automática. Revogação tem efeito imediato e invalida propostas pendentes incompatíveis.
+
+### `confirmed_memories` — memória confirmada (proposta)
+
+Preferências e fatos pessoais visíveis, editáveis, confirmáveis e apagáveis pelo usuário (`space_id`, `user_id`, `status` entre `candidate` e `confirmed`, `content`, `source_record_id` opcional, `valid_until` opcional, `confirmed_at`, `deleted_at`). Inferências do modelo nascem sempre como `candidate` até confirmação explícita.
 
 ### `ai_memory_sources`
 

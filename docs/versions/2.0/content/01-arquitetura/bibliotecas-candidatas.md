@@ -6,9 +6,9 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento
-related: componentes-tecnicos, modelo-de-dados, migracao-2-0, portabilidade-backup, notificacoes, agenda-tarefas, documentos-arquivos, ia-e-memoria, assistente-pessoal-rag
-source_refs: https://github.com/brick/money, https://github.com/laravel-notification-channels/webpush, https://sabre.io/vobject/, https://opis.io/json-schema/2.x/, https://laravel.com/docs/13.x/scout
-updated: 2026-11-08
+related: componentes-tecnicos, modelo-de-dados, migracao-2-0, portabilidade-backup, notificacoes, agenda-tarefas, documentos-arquivos, ia-e-memoria, chat-central, assistente-pessoal-rag
+source_refs: https://github.com/brick/money, https://github.com/laravel-notification-channels/webpush, https://sabre.io/vobject/, https://sabre.io/dav/, https://opis.io/json-schema/2.x/, https://laravel.com/docs/13.x/scout, https://laravel.com/docs/13.x/ai-sdk
+updated: 2026-12-03
 ---
 
 ## Critério de seleção
@@ -52,7 +52,8 @@ Os protótipos financeiros usam exemplos de desconto parcial, pagamentos mistos,
 
 | Biblioteca e licença | Aplicação proposta | Integração necessária e fonte |
 | --- | --- | --- |
-| `sabre/vobject` — BSD-3-Clause | Gerar e validar o feed privado `.ics`, com eventos, fusos e regras de recorrência. | Fixar UID estável, revisão e tratamento de exceções. A biblioteca cobre parte das regras de recorrência, exigindo testes dos casos aceitos e expansão limitada por período. O endpoint aplica o token revogável planejado. [VObject](https://sabre.io/vobject/), [recorrência](https://sabre.io/vobject/recurrence/), [licença](https://github.com/sabre-io/vobject/blob/master/composer.json). |
+| `sabre/dav` — BSD-3-Clause | Servidor CalDAV hospedado pelo James (junto da agenda local), permitindo adicionar a conta CalDAV no iPhone (Ajustes > Calendário) com sincronização bidirecional. | Implementar backend próprio sobre `calendar_events`/`calendar_series` com autenticação por usuário, ETag/revisão para concorrência, tombstones para exclusões e validação em clientes reais (iOS/macOS). [sabre/dav](https://sabre.io/dav/), [CalDAV](https://sabre.io/dav/caldav/). |
+| `sabre/vobject` — BSD-3-Clause | Gerar, importar e validar arquivos `.ics` e o feed privado `.ics` de fallback somente leitura, com eventos, fusos e regras de recorrência. | Fixar UID estável, revisão e tratamento de exceções. A biblioteca cobre parte das regras de recorrência, exigindo testes dos casos aceitos e expansão limitada por período. O endpoint aplica o token revogável planejado. [VObject](https://sabre.io/vobject/), [recorrência](https://sabre.io/vobject/recurrence/), [licença](https://github.com/sabre-io/vobject/blob/master/composer.json). |
 | FullCalendar Standard — MIT | Interface visual de agenda, integrada ao formulário de evento do James. | Usar os plugins gratuitos. Criar/adaptar o componente Livewire/Alpine que gerencia a instância JavaScript e envia alterações às Actions autorizadas. Conferir plugins e nomes dos pacotes na versão adotada. [FullCalendar](https://fullcalendar.io/docs), [licenciamento](https://fullcalendar.io/license). |
 | `leaflet` — BSD-2-Clause | Exibir lugares, check-ins pelo site e localização associada aos registros e à auditoria. | Configurar provedor de tiles, atribuição e regras de uso. Coordenadas exibidas respeitam autorização, precisão e retenção. Revalidar a versão estável, pois a linha 2 está em beta na data da pesquisa. [Leaflet](https://leafletjs.com/), [licença](https://github.com/Leaflet/Leaflet/blob/main/LICENSE). |
 | PDF.js, distribuído como `pdfjs-dist` — Apache-2.0 | Preview de PDFs dentro da biblioteca de documentos e dos anexos contextuais. | Servir os bytes por rota privada autorizada e controlar o ciclo de vida do viewer. Avaliar o custo do viewer conforme a experiência necessária. [PDF.js](https://github.com/mozilla/pdf.js). |
@@ -62,10 +63,10 @@ Os protótipos financeiros usam exemplos de desconto parcial, pagamentos mistos,
 
 | Candidato | Aplicação proposta | Condição e fonte |
 | --- | --- | --- |
-| `laravel/ai` — MIT | SDK para os provedores de IA, saídas estruturadas e, na evolução futura, embeddings e ferramentas. | Começar nas tarefas já delimitadas, classificação de tags específicas e fallback fiscal revisável. Credenciais por usuário/instalação, orçamento e validação continuam no contrato do James. A licença do SDK e o custo do provedor têm tratamentos próprios. [Laravel AI SDK](https://laravel.com/docs/13.x/ai-sdk), [licença](https://github.com/laravel/ai). |
-| `laravel/scout` — MIT, com Meilisearch, integração já declarada no SGE | Base confirmada para busca textual dos módulos e seletores pesquisáveis. | Reaproveitar a integração do SGE com escopo pessoal, indexação em fila e documentos mínimos. A evolução semântica terá avaliação própria na fase de RAG. [Scout/Meilisearch](https://laravel.com/docs/13.x/scout#meilisearch), [licença do Scout](https://github.com/laravel/scout). |
+| `laravel/ai` — MIT | Harness do agente dentro do Laravel: agentes e ferramentas como classes PHP (`description`/`schema`/`handle`), loop de ferramentas gerenciado pelo SDK, saída estruturada, streaming e suporte a provedores (Ollama/OpenAI-compatible como padrão local e BYOK opcional). | Não dá controle automático sobre todo o Laravel nem acesso direto ao banco: cada ferramenta precisa ser criada, descrita, validada e autorizada explicitamente via Actions/Policies. Credenciais por usuário/instalação, orçamento, camada de aprovação/confiança e auditoria continuam no contrato do James. [Laravel AI SDK](https://laravel.com/docs/13.x/ai-sdk), [licença](https://github.com/laravel/ai). |
+| `laravel/scout` — MIT, com Meilisearch, integração já declarada no SGE | Base confirmada para busca textual dos módulos, seletores pesquisáveis e camada textual da busca híbrida do chat/RAG. | Reaproveitar a integração do SGE com escopo pessoal, indexação em fila e documentos mínimos. A evolução semântica terá avaliação própria na fase de RAG. [Scout/Meilisearch](https://laravel.com/docs/13.x/scout#meilisearch), [licença do Scout](https://github.com/laravel/scout). |
 
-O plano de memória, fontes e permissões continua em [Assistente pessoal e RAG](doc:assistente-pessoal-rag). A busca textual usa Scout com Meilisearch. SDK, embeddings e recuperação semântica entram conforme a sequência de capacidades e são avaliados com dados e perguntas representativos do James.
+Os contratos de memória, fontes, aprovação e permissões estão em [IA e provedores](doc:ia-e-memoria), [Chat central](doc:chat-central) e [Assistente pessoal e RAG](doc:assistente-pessoal-rag). A busca textual usa Scout com Meilisearch. O Laravel AI SDK entra no protótipo do chat central e das funções de IA, enquanto embeddings e recuperação semântica entram na fase de RAG, avaliados com dados e perguntas representativos do James.
 
 ## Decisão de adoção
 

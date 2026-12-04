@@ -6,9 +6,9 @@ type: enum-reference
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, dados
-related: planejamento-2-0, enums, migrations, ia-e-memoria, assistente-pessoal-rag, agenda-tarefas, financas
+related: planejamento-2-0, enums, migrations, ia-e-memoria, chat-central, assistente-pessoal-rag, agenda-tarefas, financas
 source_refs:
-updated: 2026-11-01
+updated: 2026-12-03
 ---
 
 ## Contrato proposto
@@ -20,16 +20,15 @@ updated: 2026-11-01
 | `CalendarCommand` | `calendar_command` | Interpretar um pedido explícito de agenda e preparar uma operação tipada de compromisso, sujeita à autorização da função e às confirmações do domínio |
 | `TransactionDraft` | `transaction_draft` | Interpretar uma descrição natural sem documento fiscal e criar um rascunho financeiro para revisão, sem efetivar pagamentos |
 
-### Cases candidatos para fase futura do assistente
+| `AssistantAnswer` | `assistant_answer` | Responder pergunta no [Chat central](doc:chat-central) com ferramentas allowlisted, evidências de fontes autorizadas, citações validadas e abstenção sem evidência |
+| `AssistantActionProposal` | `assistant_action_proposal` | Preparar proposta tipada de escrita por ferramenta permitida, sujeita à camada de aprovação/confiança e às Actions/Policies do domínio |
 
-Não fazem parte da enum inicial nem devem ser persistidos antes da fase de [Assistente pessoal e RAG](doc:assistente-pessoal-rag):
+### Cases adicionais para a fase de RAG (Fase 15)
 
 | Case candidato | Valor persistido | Significado |
 | --- | --- | --- |
-| `AssistantAnswer` | `assistant_answer` | Responder pergunta com evidências de fontes autorizadas e referências ao registro. |
-| `MemoryIndexing` | `memory_indexing` | Gerar/atualizar trechos e embeddings derivados para fontes que a pessoa incluiu. |
-| `AssistantActionProposal` | `assistant_action_proposal` | Preparar proposta tipada por ferramenta permitida, sem efetivá-la. |
+| `MemoryIndexing` | `memory_indexing` | Gerar/atualizar trechos, resumos e embeddings derivados para fontes que a pessoa autorizou, com rastreio de versão do modelo e do chunker. |
 
 ## Regras e transições
 
-TagClassification e FiscalExtraction são as funções definidas. CalendarCommand e TransactionDraft são propostas adicionais em avaliação e exigem permissões separadas. TransactionDraft só cria estado Draft em `financial_transactions`; não escolhe nem efetiva pagamento, não cria documento fiscal e não altera categorias. A enum inicial não habilita chat geral, extração de fatos pessoais nem ações autônomas fora dos comandos tipados. As cases candidatas de assistente só entram após aprovar os respectivos contratos, controles e avaliações. FiscalExtraction só processa a nota vinculada à execução, sob permissão e orçamento próprios; não confirma compra, pagador ou pagamento.
+Os contratos de IA entram na fundação (Fase 02) e o [Chat central](doc:chat-central) mínimo entra na Fase 07 com `AssistantAnswer` e `AssistantActionProposal` (leitura primeiro, escrita só via proposta). `TagClassification`, `FiscalExtraction`, `CalendarCommand` e `TransactionDraft` completam a IA inicial (Fase 10), e `MemoryIndexing` acompanha a fase de [RAG somente leitura](doc:assistente-pessoal-rag) (Fase 15). Nenhuma tarefa autoriza escrita direta no banco, SQL arbitrário ou efetivação automática de pagamentos; toda função exige permissão explícita e pode permanecer desligada sem afetar o uso manual.
