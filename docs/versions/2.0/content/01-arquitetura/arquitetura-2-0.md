@@ -29,11 +29,12 @@ A instalação opera com um único usuário proprietário. A tabela `users` perm
 
 Contato, empresa e participante de rateio pertencem ao catálogo do próprio usuário. Não vincular contas reais automaticamente por e-mail/documento. Dividir despesas com parcela própria zero funciona dentro do próprio histórico.
 
-## Conta inicial e primeiro acesso
+## Conta inicial, primeiro acesso e perfil pessoal
 
-Prever um seeder específico de instalação para criar o usuário inicial e seu espaço pessoal em uma transação. Receber credenciais pela configuração protegida da instalação, usar o hasher do Laravel e manter senhas fora do código, dos logs e dos dados de exemplo. O seeder cria somente quando a instalação ainda está vazia. Reexecutar preserva a conta, suas credenciais e seus dados. Execuções concorrentes devem ser serializadas por um bloqueio de instalação.
+O sistema inicia com o banco **vazio (`users = 0`)**, sem seeder prévio de usuário:
 
-No primeiro login, solicitar revisão de nome/e-mail e definição de senha pessoal antes de liberar os módulos. Registrar a conclusão em `onboarding_completed_at` e aplicar a restrição também nas ações do servidor. A troca de e-mail segue a verificação escolhida no starter kit. Recuperação de acesso e edição de perfil continuam disponíveis depois da configuração inicial.
+- **Setup único (`/setup`):** enquanto não existir nenhuma conta cadastrada, qualquer acesso redireciona para a tela única de criação de conta solicitando **Nome, E-mail e Senha**. O cadastro roda em transação com lock atômico de instalação (`Cache::lock` + verificação `User::count() === 0`) e **desabilita `/setup` permanentemente** após criar o usuário proprietário; a partir daí existe apenas `/login`.
+- **Perfil pessoal completo nas Configurações:** o usuário pode preencher e manter dados pessoais relevantes (como **CPF, RG, data de nascimento, telefone, endereço, chave Pix** e identificadores úteis) em seu perfil. Campos sensíveis usam criptografia em repouso e contam com chave explícita de permissão para decidir se o [Chat central](doc:chat-central) pode consultá-los.
 
 O mecanismo de bootstrap mantém a cardinalidade inicial na aplicação. O banco conserva PKs e FKs convencionais, permitindo várias linhas em `users` e espaços pessoais independentes. Nunca inferir propriedade por `users.first()` ou por um ID fixo.
 
@@ -54,6 +55,13 @@ Fundação comum: identidade/escopo, arquivos privados, auditoria, tags, unidade
 - Princípio de fronteira da IA: o modelo nunca escreve direto no banco, nunca soma valores financeiros, nunca executa SQL e nunca chama ferramentas fora da allowlist da tarefa. Ele só propõe; o domínio valida e executa via Actions e Policies. Provedor padrão local via Ollama (endpoint compatível com OpenAI), com BYOK pessoal e chave da instalação opcionais, sempre sem fallback silencioso.
 - O [Assistente pessoal e RAG](doc:assistente-pessoal-rag) evolui sobre os mesmos contratos e ferramentas do chat central: busca híbrida somente leitura e depois expansão progressiva de ferramentas de escrita por módulo, sem alterar a fonte factual nem o gate do primeiro lançamento migrável.
 - Diário e check-ins enriquecem a memória pessoal por registros no site; a localização é capturada somente em ações iniciadas pela pessoa, conforme a preferência e a permissão do navegador. Não há check-in automático ou monitoramento contínuo.
+- **Fronteira Servidor (James) vs. PC local:** o James concentra o ERP pessoal, agenda, e-mail relevante (como avisos da faculdade) e rotinas 24/7 no servidor. Tarefas locais de código, terminal, arquivos do computador e notificações de desenvolvimento (como GitHub) permanecem no PC do usuário (ex.: [OpenBot](https://github.com/nightly-labs/openbot)), conectando-se ao James por um **endpoint MCP Streamable HTTP (`/mcp`) autenticado via Bearer Token (Laravel Sanctum por escopo)** — dispensando a criação e manutenção de uma API REST paralela.
+
+## Segurança e Criptografia Pós-Quântica (PQC)
+
+- **Dados em repouso (banco e backups):** campos sensíveis do perfil (CPF, RG), chaves BYOK, tokens OAuth e arquivos/backups criptografados adotam cifras autenticadas (AEAD) de **256 bits** (`AES-256-GCM` ou `XChaCha20-Poly1305`) com derivação `Argon2id` / `HKDF-SHA-512` — padrão considerado resistente a ataques quânticos (segurança efetiva de ~128 bits contra o algoritmo de Grover).
+- **Em trânsito (TLS):** exigir **TLS 1.3 com troca de chaves híbrida pós-quântica (`X25519MLKEM768` — NIST FIPS 203)** no proxy reverso do servidor (Nginx/Caddy com OpenSSL 3.5+) e no túnel de acesso (como Tailscale), mitigando captura antecipada (*harvest now, decrypt later*).
+- **Envelope e assinaturas assimétricas:** quando houver encapsulamento de chaves de backup ou assinaturas verificáveis, adotar esquema híbrido (**ML-KEM-768 + X25519** e **ML-DSA** — FIPS 203/204), validando em 2027 o suporte nativo do PHP/OpenSSL ou uso de utilitário/FFI dedicado.
 
 ## Gates de modelagem
 

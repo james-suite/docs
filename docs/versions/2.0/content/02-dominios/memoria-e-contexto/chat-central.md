@@ -20,9 +20,12 @@ O desenho combina duas referências técnicas principais:
 - **[OpenBot](https://github.com/CopilotKit/OpenBot) (MIT, self-hosted):** referência de UX e segurança para conversa com streaming, protocolo orientado a eventos/UI (AG-UI) e um **gateway explícito de aprovação e auditoria** antes de qualquer ação com efeito.
 - **[Laravel AI SDK](https://laravel.com/docs/13.x/ai-sdk) (MIT, em avaliação):** candidato a harness do agente dentro do próprio monólito Laravel, modelando agentes e ferramentas como classes PHP (`description`, `schema`, `handle`) com loop de ferramentas gerenciado pelo SDK, saída estruturada e streaming.
 
-## Experiência de conversa e propostas
+## Experiência de conversa, Side Chats e propostas
 
-- **Conversa contínua:** histórico persistente por usuário/espaço (`ai_conversations` e `ai_messages`), retomável entre sessões, com política de retenção própria (separada da auditoria vitalícia).
+- **Chat Central único e contínuo:** histórico persistente por usuário/espaço (`ai_conversations` e `ai_messages`), sem lista descartável de "novas conversas". O fio principal acompanha o dia a dia com retenção própria (separada da auditoria vitalícia).
+- **Side Chats sob demanda (por assunto):** o usuário pode abrir **Side Chats** dedicados a tópicos com começo, meio e fim (ex.: `# Viagem Serra 2026`, `# Revisão 60 mil km`, `# TCC / Semestre`, `# IR 2026`), definindo o **escopo de módulos**, **instruções fixas opcionais do tópico** e se o fio **compartilha memória com o Chat Central** ou opera **isolado**. Ao concluir o assunto, o Side Chat pode ser arquivado ou excluído sem poluir o Chat Central (promovendo apenas o resumo útil para a memória confirmada, se desejado).
+- **Fila FIFO persistente por fio:** inspirado no [OpenBot (Nightly Labs)](https://github.com/nightly-labs/openbot), mensagens e rotinas disparadas em sequência entram numa fila persistida por fio (`queued`, `running`, `paused`, `cancelled`), permitindo **pausar, retomar ou cancelar** execuções em andamento e sobreviver a reinícios do worker sem conflito de concorrência.
+- **Manejo de contexto e proteção contra amnésia:** janela deslizante para mensagens recentes com monitor de uso da janela e compactação progressiva do histórico antigo em bloco recolhível revisável. Antes de compactar ou arquivar um Side Chat, roda uma etapa de **extração (`retain`)** de fatos/preferências candidatas para a memória confirmada, evitando que decisões importantes se percam no resumo.
 - **Streaming e transparência:** respostas exibidas progressivamente, com indicação clara das ferramentas consultadas, fontes clicáveis (validando existência e permissão antes de renderizar) e abstenção explícita quando não houver evidência suficiente.
 - **Propostas de ação revisáveis:** toda escrita sugerida pelo modelo gera uma proposta tipada exibida no fluxo da conversa com ações diretas de **confirmar**, **editar** (inclusive abrindo o formulário do módulo quando necessário) ou **descartar**.
 - **Mesmo backend dos módulos:** o chat nunca mantém regras paralelas nem acessa o banco diretamente. Cada leitura consulta serviços/queries autorizados do domínio, e cada escrita executa exclusivamente as Actions e Policies do módulo dono do dado, com idempotência, verificação de revisão e desfazer quando aplicável.
@@ -56,6 +59,21 @@ Em vez de exibir um cartão de aprovação genérico idêntico para toda e qualq
 | **Bloqueado para execução automática** | Nunca elegível para confiança delegada: exige sempre ação explícita do usuário no domínio. | Efetivar pagamento/transferência, exclusão definitiva de dados/documentos, alteração de credenciais/permissões e envio de mensagens a destinatários não aprovados. |
 
 Cada confirmação ou execução sob política de confiança registra no log de auditoria: usuário, `ai_run_id`, ferramenta, alvo e revisão esperada, política aplicada (confirmação humana vs. `policy_revision` delegada), destinatário quando houver, chave de idempotência e resultado sanitizado. Revogar uma confiança tem efeito imediato e invalida propostas pendentes incompatíveis.
+
+## Rotinas agendadas: determinísticas vs. assistidas por IA
+
+Inspirado em fluxos de automação pessoal (como Muse.ai), o James separa rotinas periódicas em duas categorias para economizar tokens e manter previsibilidade:
+
+| Tipo de agendamento | Como executa | Exemplos no James |
+| --- | --- | --- |
+| **Determinístico (sem IA)** | 100% código PHP no Laravel Scheduler (`0` tokens), usando regras, datas, SQL e parsers locais. | Lembrete de fatura/vencimento, manutenção por km/data, sincronização CalDAV/Google Calendar, importação/conciliação por regra fixa. |
+| **Híbrido / Assistido por IA** | Código filtra e reduz o lote primeiro (remetentes, labels, não lidos, período); o modelo só roda quando houver necessidade de classificar relevância ou sintetizar. | **Triagem periódica de Gmail** (ex.: verificar avisos importantes da **faculdade** e gerar alerta resumido), resumo semanal de gastos/pendências. |
+
+- **Regras declarativas (JSON tipado, nunca PHP dinâmico):** quando o usuário pede um filtro específico em linguagem natural (ex.: *"todo dia às 8h, olha o Gmail não lido de `@ufsm.br` ou com 'prova'/'matrícula', ignora newsletters e só resume se achar algo"*), a IA gera uma **proposta de regra em JSON validado por schema** (`AND`/`OR`/`NOT`, remetente/domínio, regex segura, tags, valores, janela de tempo e deduplicação) — **nunca código PHP gerado ou executado via `eval()`**. Após aprovação do usuário, o motor fixo em PHP executa a regra com `0` tokens e só aciona IA nos itens filtrados quando o passo opcional de síntese/classificação estiver ativo; a rotina também fica listada e editável pela UI.
+- **Skills modulares sob demanda (`managed-skills` / `SKILL.md`):** inspirado no padrão `resources/managed-skills/` do [OpenBot (Nightly Labs)](https://github.com/nightly-labs/openbot), instruções específicas de cada módulo e do motor de filtros ficam em arquivos `SKILL.md` curtos com metadados leves, carregados no contexto apenas quando o roteador identificar relação com a tarefa atual.
+- **Ponte com o PC via MCP (`/mcp`):** clientes no computador do usuário (como OpenBot, Claude ou Gemini) conectam-se diretamente ao endpoint **MCP Streamable HTTP** do James autenticado com Bearer Token (Sanctum) por escopo, usando as mesmas ferramentas allowlisted e Policies do domínio — sem exigir uma API REST paralela.
+- **Limites de segurança:** toda rotina agendada possui frequência configurável, orçamento máximo de tokens quando usar IA, registro em auditoria e **nunca executa ação financeira ou destrutiva automaticamente** — no máximo publica um aviso na central de [Notificações](doc:notificacoes) ou cria uma proposta pendente no Chat Central.
+- **O que fica fora:** notificações de código/repositórios (como **GitHub**) permanecem fora do James (no PC do usuário / OpenBot), salvo se chegarem indiretamente por regra de filtro no Gmail.
 
 ## Canal único: navegador (web)
 

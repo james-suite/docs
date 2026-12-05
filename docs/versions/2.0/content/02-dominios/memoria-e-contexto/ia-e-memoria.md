@@ -33,7 +33,7 @@ O James 2.0 traz os contratos de IA, contexto e memória para a fundação (Fase
 
 Trazer estes contratos para a Fase 02 evita retrabalho quando o chat central, a IA inicial completa e o RAG forem ativados:
 
-- **Fontes autorizadas por módulo:** cada módulo declara o que pode ser consultado/indexado; o usuário liga ou desliga fontes (diário íntimo, saúde, finanças e coordenadas exigem consentimento explícito).
+- **Fontes autorizadas por módulo:** cada módulo declara o que pode ser consultado/indexado; o usuário liga ou desliga fontes (diário íntimo, saúde, finanças, coordenadas e **dados sensíveis do perfil pessoal** como CPF/RG exigem consentimento explícito).
 - **Propostas tipadas de ação:** toda escrita assistida nasce como proposta estruturada com alvo, revisão esperada e esquema validado no servidor.
 - **Confirmação proporcional ao efeito:** leitura autorizada roda na allowlist; escrita exige revisão/confirmação por padrão, com suporte a políticas explícitas de confiança por ferramenta e destinatário no [Chat central](doc:chat-central).
 - **Idempotência e desfazer:** toda execução e aplicação usa chave idempotente e verificação de revisão para não duplicar registros nem aplicar mudanças obsoletas; operações aplicáveis oferecem desfazer rastreável.
@@ -51,9 +51,9 @@ O James separa três camadas com contratos e ciclos de vida distintos:
 
 Antes de montar qualquer prompt, o backend aplica um pipeline determinístico de contexto:
 
-1. **Roteador explícito:** classifica a entrada em **busca textual**, **consulta numérica**, **ação** ou **não suportado** (evitando enviar consultas simples ou não permitidas ao modelo sem necessidade).
+1. **Roteador explícito e Skills sob demanda (`SKILL.md`):** classifica a entrada em **busca textual**, **consulta numérica**, **ação** ou **não suportado** (evitando enviar consultas simples ou não permitidas ao modelo sem necessidade). Seguindo o padrão `managed-skills` (como em [OpenBot (Nightly Labs)](https://github.com/nightly-labs/openbot)), mantém apenas um catálogo mínimo (nome + descrição curta) de *skills* por domínio (`financas`, `agenda`, `veiculos`, `gmail-triagem`, `agendamentos-filtros` etc.) e carrega o `SKILL.md` completo e suas ferramentas **somente** quando relevantes para a solicitação atual.
 2. **Recuperação híbrida:** combina **SQL/Actions** para valores, saldos e relações tipadas; **busca textual** (Scout/Meilisearch) para termos exatos; e **busca vetorial** (na Fase 15 de RAG) para significado em texto livre.
-3. **Orçamento de contexto por tarefa:** impõe limites explícitos de fontes, quantidade de trechos, janela de período e tamanho máximo de contexto, filtrados por `space_id` e permissões no servidor.
+3. **Orçamento, compactação e retenção (`retain`):** impõe limites explícitos de fontes, quantidade de trechos, janela de período e tamanho máximo de contexto, filtrados por `space_id` e permissões no servidor. No Chat Central contínuo, aplica **janela deslizante** nas mensagens recentes, monitor de uso da janela e **compactação progressiva** do histórico antigo — precedida por extração (`retain`) de fatos/preferências candidatas para a memória confirmada (evitando "amnésia de compactação"), mantendo Side Chats isolados quando configurado.
 4. **Validação de citações e abstenção:** toda referência retornada pelo modelo é validada contra os registros autorizados antes de ser exibida. Sem evidência suficiente, a resposta declara claramente que não encontrou dados — sem completar lacunas com palpite.
 
 ## Provedores gratuitos e self-hosted
