@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, exportação
 related: migracao-2-0, migration-20-imports, compatibilidade-legado, documentos-arquivos, tags, financas
 source_refs:
-updated: 2026-11-14
+updated: 2026-12-07
 ---
 
 ## Escopos e entrega
@@ -50,7 +50,9 @@ Todos os PDFs compartilham um layout editorial consistente com a marca e o logo 
 
 ## Backup integral e restauração
 
-Planejar cópia consistente de todo o banco e dos bytes de armazenamento, inclusive documentos, versões, avatares e demais coleções. Preservar versão do aplicativo, schema, dependências e configuração para reconstruir o ambiente. Cofre/chaves de criptografia são necessários para recuperar credenciais cifradas. Guardá-los com backup cifrado e acesso exclusivo do operador.
+Planejar cópia consistente de todo o banco e dos bytes de armazenamento, inclusive documentos, versões, avatares e demais coleções. Preservar versão do aplicativo, schema, dependências e configuração para reconstruir o ambiente. Cofre/chaves de criptografia são necessários para recuperar credenciais cifradas; quando selados no servidor via `systemd-creds`/TPM, manter uma **chave de recuperação offline com checksum** guardada fora do servidor (ex.: gerenciador de senhas externo) para sobreviver à falha de hardware.
+
+Cada pacote de backup inclui manifesto canônico, *logical fingerprint* (SHA-256 de schema e registros relevantes) e criptografia autenticada (AEAD/HMAC). **Backup não testado não é considerado concluído:** a própria rotina de backup deve verificar assinatura/integridade e executar teste periódico de restauração em ambiente temporário isolado, comparando o fingerprint antes de confirmar sucesso. Para defesa em profundidade, enviar cópias externas com dupla criptografia (ex.: repositório Restic/Borg criptografado em destino remoto ou NAS independente).
 
 O procedimento é administrativo e recupera a instalação inteira. Antes de reabrir o serviço restaurado, validar contagens, hashes, relações, saldos, arquivos e escopo de usuários. Suspender entregas externas e automações durante a restauração, reconciliar tarefas já realizadas e invalidar sessões conforme a política de recuperação.
 
