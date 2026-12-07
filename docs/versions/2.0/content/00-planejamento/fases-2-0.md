@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento
 related: modelo-de-dados, migrations, enums, componentes-tecnicos, compatibilidade-legado, decisoes-e-pendencias, chat-central, assistente-pessoal-rag, saude-treinos, migration-19-health
 source_refs:
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 ## Ordem proposta
@@ -24,7 +24,7 @@ updated: 2026-12-03
 - [ ] **08 — Comunicação:** central de atenção, preferências individuais, outbox e tentativas, Web Push (PWA iOS/Android e desktop), e-mail, resumos e lembretes que acompanham o domínio (sem canais dedicados como Telegram/ntfy). [Notificações](doc:notificacoes).
 - [ ] **09 — Migração real:** backport do exportador por navegador no 1.x, pacote consistente, upload no 2.0, prévia para a própria conta e reconciliação. Automatizar os cenários de [compatibilidade](doc:compatibilidade-legado). Cumpre integralmente o gate do primeiro lançamento migrável.
 - [ ] **10 — IA inicial completa:** classificação de transações e itens com tags específicas (criando tags ausentes na mesma operação autorizada, com proveniência, auditoria e desfazer), fallback `FiscalExtraction` apenas quando XML/QR/leitor determinístico da UF não atender, `CalendarCommand` e `TransactionDraft` (sempre Draft, sem efetivar pagamento), além da camada de aprovação/confiança por ferramenta e destinatário registrada e revogável. Sem classificação automática de categorias e sem acesso direto do modelo ao banco. [IA e provedores](doc:ia-e-memoria) e [Chat central](doc:chat-central).
-- [ ] **11 — Veículos e organização:** cadastro independente de bem patrimonial, abastecimento preenchido pela nota e ligado ao item financeiro, pagador explícito, serviços com datas reais, diário genérico, odômetro, checklists, tarefas e projeções de manutenção na agenda sem avisos duplicados; acoplar ferramentas de leitura/proposta de veículos e documentos ao chat central. [Veículos](doc:veiculos) e [agenda](doc:agenda-tarefas).
+- [ ] **11 — Veículos e organização:** cadastro independente de bem patrimonial, abastecimento preenchido pela nota e ligado ao item financeiro, pagador explícito, serviços com datas reais, diário genérico, odômetro, checklists, tarefas, **listas de compras (lista principal e listas separadas)** e projeções de manutenção na agenda sem avisos duplicados; acoplar ferramentas de leitura/proposta de veículos e documentos ao chat central, garantindo **acesso contínuo** do chat central às listas de compras. [Veículos](doc:veiculos), [agenda e tarefas](doc:agenda-tarefas) e [Chat central](doc:chat-central).
 - [ ] **12 — Diário e lugares:** vários diários com notas/revisões, cadastro de lugares e check-in responsivo no próprio site (localização opcional solicitada pela pessoa); acoplar ferramentas de leitura/proposta de diário e lugares ao chat central. [Diário](doc:diario) e [lugares](doc:lugares-checkins).
 - [ ] **13 — Patrimônio e saúde/treinos:** valores e unidades reproduzíveis, sem duplicação financeira; módulos podem ter releases próprios. Começar com registros manuais e a estrutura local de treinos. [Patrimônio](doc:patrimonio) e [saúde](doc:saude-treinos).
 - [ ] **13A — Importação manual do Apple Saúde, se validada:** inspecionar um arquivo XML real, confirmar cobertura e tamanho e, se útil, implementar importação pelo navegador com prévia, deduplicação e exclusão segura do arquivo. Sem app iOS, HealthKit, endpoint móvel ou sincronização. [Contrato de saúde](doc:migration-19-health).

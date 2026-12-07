@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, módulos
 related: planejamento-2-0, escopo-2-0, arquitetura-2-0, financas, acertos, pessoas-empresas, agenda-tarefas, veiculos, patrimonio, produtos-precos, lugares-checkins, diario, saude-treinos, migration-19-health, documentos-arquivos, chat-central, assistente-pessoal-rag
 source_refs: https://support.apple.com/en-euro/guide/iphone/iph5ede58c3d/ios
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 ## Como avaliar uma nova área
@@ -34,6 +34,7 @@ As propostas abaixo são **candidatas de descoberta**, não fazem parte automati
 | Registros e localização | Qualquer módulo → auditoria e contexto geográfico | Uma ação iniciada no site pode ter uma posição capturada conforme a preferência. A posição do salvamento, o endereço fiscal, o lugar e o check-in são fatos diferentes. |
 | Diário e histórico | Diário ↔ eventos de outros módulos | A entrada mantém sua narrativa; links para consultas, viagens, serviços ou compromissos não copiam nem reescrevem os registros de origem. |
 | Tarefas e eventos | Domínios → tarefas/agenda → notificações | Um lembrete organiza o próximo passo. Concluir a tarefa não registra abastecimento, serviço, treino, pagamento ou consulta médica como realizado; uma ação explícita pode criar o evento real a partir da tarefa. |
+| Listas de compras | Organização (listas de compras) ↔ produtos/lugares ↔ finanças ↔ chat central | Uma lista principal e listas separadas organizam o que falta comprar (com vínculo opcional a `Product`, `Place` ou evento). Marcar um item como comprado na lista **não** cria transação financeira nem altera saldo; o fato financeiro continua vindo da nota ou lançamento em Finanças. Com [Produtos e preços](doc:produtos-precos), permite estimar custo/melhor loja, sugerir baixa após conferência de NFC-e e sugerir reposição por cadência observada (tudo em código determinístico). O [Chat central](doc:chat-central) mantém acesso contínuo às ferramentas das listas. |
 | Saúde e treinos | Exportação XML do Apple Saúde → saúde/treinos | Avaliar importação manual pelo navegador. Sem app iOS, consulta HealthKit e sincronização automática não fazem parte do plano; cobertura de amostras e rotas precisa ser validada com um arquivo real. |
 | Documentos | Biblioteca documental ↔ anexos de finanças, acertos, bens, veículos, diário, agenda e pessoas | Um documento tem um original e pode ser ligado a vários registros. O upload feito dentro de um módulo também aparece na biblioteca; remover uma ligação não apaga o documento nem as demais ligações. |
 | Tags, contatos e filtros | Todos os módulos → busca e relatórios | Tags específicas classificam contexto. Contato, empresa, veículo, produto, lugar e evento são dimensões tipadas; podem aparecer como chips/filtros e agrupar gráficos sem serem cadastrados como tags. |
@@ -56,9 +57,10 @@ Na ficha do contato ou empresa, mostrar consumo atribuído, quem pagou ao fornec
 - **Ficha de pessoa/empresa:** linha do tempo de compras, serviços prestados, cotas de consumo, pagamentos feitos, valores a receber/pagar e anexos. Cada seção identifica o papel da contraparte; filtro por Party pode ser combinado com tags específicas sem converter o cadastro em tag.
 - **Custo real de um veículo:** somar compras/serviços ligados ao veículo e comparar combustível, km, peças, mão de obra e datas. Distinguir custo comprado, serviço realizado, valor pago por mim e parcela dividida com contatos.
 - **Histórico de produto e estabelecimento:** unir descrições locais da loja, identificadores, nota fiscal, preço por unidade e filial. A tela do produto mostra diferenças e cobertura; o cadastro comercial permanece ligado à empresa/lugar.
-- **O que preciso fazer em seguida:** cruzar tarefa, recorrência, fatura, obrigação a pagar e manutenção prevista numa central de atenção. Cada item oferece ação no domínio correspondente e muda de estado apenas quando esse domínio confirma o resultado.
+- **O que preciso fazer em seguida (briefing do dia/semana):** cruzar tarefa, recorrência, fatura, obrigação a pagar, manutenção prevista e pendências da lista de compras numa central de atenção e no briefing determinístico do [Chat central](doc:chat-central). Cada item oferece ação no domínio correspondente e muda de estado apenas quando esse domínio confirma o resultado.
+- **Vigilância financeira e simulações:** detectar variações relevantes em assinaturas/recorrências ou cobranças duplicadas e simular impacto determinístico de novas compras parceladas nas faturas futuras dos cartões sem gravar dados.
 - **Linha do tempo pessoal:** diário pode apontar para evento de agenda, check-in, serviço, treino ou transação; filtros por data/lugar mostram registros relacionados sem fundi-los numa narrativa automática.
-- **Arquivo pessoal:** buscar um comprovante, escritura, certidão, contrato, nota ou garantia por nome, tipo, data, titular, emissor, validade, tags específicas e registros relacionados.
+- **Arquivo pessoal e guardião de garantias:** buscar um comprovante, escritura, certidão, contrato, nota ou garantia por nome, tipo, data, titular, emissor, validade, tags específicas e registros relacionados, respondendo rapidamente prazos de validade e cobertura de garantias ligadas a compras, bens ou veículos.
 - **Saúde e rotina:** observações e treinos importados podem ser vistos junto de diário e agenda no mesmo período, mantendo origem, unidade e precisão. Importação ou proximidade temporal não prova causalidade entre treino, sono, humor ou despesa.
 
 Essas consultas devem ser protótipos de leitura sobre os registros existentes antes de receber tabelas ou um módulo novo. Para qualquer gráfico, definir o fato contado, o papel do vínculo, a moeda e a janela de tempo; nunca somar consumo, dívida e movimento de caixa numa métrica única.

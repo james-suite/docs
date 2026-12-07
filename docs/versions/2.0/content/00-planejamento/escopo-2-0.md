@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento
 related: financas, tags, veiculos, diario, documentos-arquivos, migrations, enums, decisoes-e-pendencias, chat-central, assistente-pessoal-rag, modulos-e-integracoes, saude-treinos
 source_refs:
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 ## Núcleo que deve migrar
@@ -23,7 +23,7 @@ Melhorias centrais: vários pagamentos por transação, pagamentos de fatura ind
 | --- | --- |
 | [Veículos](doc:veiculos) | Cadastro independente de patrimônio, abastecimento preenchido por nota fiscal, custos ligados a itens financeiros, serviço com data real, diário genérico, odômetro e checklist. |
 | [Produtos e preços](doc:produtos-precos) | Catálogo pessoal por código/apresentação, preços normalizados vindos de compras e comparação por lugar; cesta “Minha inflação” como evolução posterior. |
-| [Agenda e tarefas](doc:agenda-tarefas) | Compromissos, checklists, pendências, lembretes, importação `.ics`, feriados opcionais via BrasilAPI e projeções ligadas à origem (sem avisos duplicados). Sincronização bidirecional por conta **CalDAV** hospedada pelo James desde cedo (adicionável no iPhone); feed `.ics` somente leitura como fallback; Google Calendar por OAuth gratuito como segunda integração bidirecional depois do CalDAV. Funciona integralmente sem conectores. |
+| [Agenda e tarefas](doc:agenda-tarefas) | Compromissos, checklists, **listas de compras (lista principal e listas separadas)**, pendências, lembretes, importação `.ics`, feriados opcionais via BrasilAPI e projeções ligadas à origem (sem avisos duplicados). Sincronização bidirecional por conta **CalDAV** hospedada pelo James desde cedo (adicionável no iPhone); feed `.ics` somente leitura como fallback; Google Calendar por OAuth gratuito como segunda integração bidirecional depois do CalDAV. Funciona integralmente sem conectores. |
 | [Diário](doc:diario) | Texto, revisões, anexos e contexto da vida; conecta fatos reais e preserva narrativa original. |
 | [Documentos e arquivos](doc:documentos-arquivos) | Biblioteca pessoal sobre o mesmo documento usado como anexo em transações, acertos, bens, veículos e diário; versões e prazos, com OCR em fase posterior. |
 | [Lugares e check-ins](doc:lugares-checkins) | Check-in manual no site, com posição opcional obtida pelo navegador após ação e permissão. |

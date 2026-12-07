@@ -6,9 +6,9 @@ type: domain-plan
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, domínio, IA
-related: ia-e-memoria, assistente-pessoal-rag, arquitetura-2-0, componentes-tecnicos, referencias-open-source, fases-2-0, decisoes-e-pendencias, financas, cartoes, agenda-tarefas, veiculos, diario, lugares-checkins, documentos-arquivos, notificacoes
+related: ia-e-memoria, assistente-pessoal-rag, arquitetura-2-0, componentes-tecnicos, referencias-open-source, fases-2-0, decisoes-e-pendencias, financas, cartoes, acertos, produtos-precos, agenda-tarefas, veiculos, diario, lugares-checkins, documentos-arquivos, notificacoes
 source_refs: https://github.com/CopilotKit/OpenBot, https://laravel.com/docs/13.x/ai-sdk
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 ## Papel no produto
@@ -39,13 +39,39 @@ As ferramentas entram de forma incremental: **leitura primeiro** (cálculos dete
 | Módulo | Ferramentas iniciais de leitura | Ferramentas de escrita (somente via proposta) |
 | --- | --- | --- |
 | [Finanças](doc:financas) | Consultar saldos de contas, resumo de gastos/receitas por período/categoria/tag/pessoa (calculado no domínio), listar transações recentes e detalhar transação. | Criar rascunho de transação sem nota (`TransactionDraft`, sempre `Draft`, sem efetivar pagamento), propor classificação de tags específicas (`TagClassification`). Nunca efetiva pagamento ou transferência sem fluxo financeiro explícito. |
-| [Cartões](doc:cartoes) | Consultar fatura aberta/fechada, limite comprometido, parcelas futuras e resumo por cartão. | Sem escrita direta inicial; consultas apoiam lembretes e revisão no editor financeiro. |
-| [Agenda e tarefas](doc:agenda-tarefas) | Buscar compromissos por período/termo, listar tarefas pendentes e verificar disponibilidade. | Criar, editar, cancelar ou excluir compromisso (`CalendarCommand`) e criar/atualizar tarefa, sempre com alvo validado, revisão e confirmação proporcional ao efeito. |
+| [Cartões](doc:cartoes) | Consultar fatura aberta/fechada, limite comprometido, parcelas futuras, resumo por cartão, alertas determinísticos de variação/duplicidade e **simulação "e se" de novas parcelas** sobre faturas futuras (somente leitura). | Sem escrita direta inicial; consultas apoiam lembretes, simulações e revisão no editor financeiro. |
+| [Acertos](doc:acertos) | Consultar obrigações abertas por pessoa (*"quanto X me deve e do que é?"*) e origem das despesas compartilhadas, sem misturar consumo com fluxo de caixa. | Preparar `TransactionDraft` já com rateio pré-preenchido por participantes para revisão explícita; nunca efetiva liquidação ou movimentação de caixa automaticamente. |
+| [Produtos e preços](doc:produtos-precos) | Consultar histórico de preço por produto/estabelecimento, melhor lugar recente, estimativa de custo de uma lista de compras e cadência observada de reposição de itens recorrentes. | Sem escrita direta no catálogo; apoia sugestões de reposição na lista de compras e baixa assistida de itens após conferência de NFC-e. |
+| [Agenda e tarefas](doc:agenda-tarefas) | Buscar compromissos por período/termo, listar tarefas pendentes, verificar disponibilidade e **consultar listas de compras (padrão e separadas) com itens pendentes**. | Criar, editar, cancelar ou excluir compromisso (`CalendarCommand`), criar/atualizar tarefa e **gerenciar listas de compras** (criar lista separada, adicionar/atualizar/marcar itens, arquivar lista), sempre com alvo validado, revisão e confirmação proporcional ao efeito. |
 | [Veículos](doc:veiculos) | Consultar último odômetro, histórico de abastecimentos/serviços, consumo médio e manutenções previstas. | Propor lançamento de odômetro, tarefa de manutenção ou rascunho de evento de serviço para revisão. |
 | [Diário](doc:diario) | Buscar entradas em diários explicitamente autorizados (por texto/período e, na Fase 15, busca híbrida) com citações. | Propor rascunho de entrada ou vínculo a registro existente; nunca reescreve uma entrada original já salva. |
 | [Lugares e check-ins](doc:lugares-checkins) | Consultar lugares cadastrados e histórico de visitas/check-ins por período. | Propor cadastro de lugar ou rascunho de visita; nunca cria check-in automático nem captura localização em segundo plano. |
 | [Documentos e arquivos](doc:documentos-arquivos) | Localizar documentos por título, tipo, emissor, validade, tags e registros vinculados. | Propor atualização de metadados, validade ou vínculo documental; nunca apaga arquivo nem envia documento sensível a provedor externo sem autorização explícita. |
 | [Notificações](doc:notificacoes) | Listar pendências da central de atenção e lembretes próximos. | Propor criação/adiamento de lembrete ou rascunho de e-mail, sempre sujeito à aprovação/confiança por destinatário. |
+
+### Acesso contínuo às listas de compras
+
+As ferramentas de **listas de compras** (leitura de listas ativas e itens pendentes, criação de listas separadas, adição/edição/marcação de itens e arquivamento de lista concluída) integram o **conjunto base sempre ativo** do Chat Central (e dos Side Chats que compartilham o espaço), respeitando `space_id`, Policies e o desligamento opcional da IA:
+
+- **Disponível em qualquer conversa:** o usuário não precisa trocar de tela nem ativar módulo especial para pedir *"coloca leite e café na lista de compras"*, *"cria uma lista separada pra farmácia com dipirona"*, *"o que falta comprar?"* ou *"marca o arroz como comprado"*.
+- **Consulta enxuta:** as ferramentas devolvem apenas listas ativas (lista padrão + listas separadas não arquivadas) e contagens/itens pendentes em formato compacto, sem carregar histórico antigo nem catálogo completo de produtos.
+- **Proporcionalidade e não duplicação financeira:** leitura é autorizada sem clique; inclusão/marcação de itens segue proposta tipada (elegível para **confiança delegada opt-in**, por ser reversível e sem impacto financeiro); exclusão definitiva de lista exige confirmação explícita. Marcar item como comprado nunca cria lançamento em [Finanças](doc:financas).
+
+## Capacidades do assistente pessoal (fluxos compostos)
+
+Sobre as ferramentas dos módulos — mantendo o princípio de **código determinístico primeiro** e **escrita apenas via propostas tipadas** — o Chat Central suporta fluxos práticos de assistente pessoal que cruzam domínios sem duplicar fatos:
+
+1. **Captura única multi-módulo ("Inbox inteligente"):** uma única frase pode misturar assuntos (ex.: *"gastei 85 na farmácia, coloca sabão na lista de compras e amanhã às 14h tenho dentista"*) e gerar **múltiplas propostas tipadas independentes** na mesma resposta (`TransactionDraft` + item na lista de compras + `CalendarCommand`), cada uma com confirmação, edição ou descarte separados.
+2. **Briefing do dia e fechamento da semana (0 tokens no cálculo):** consultas determinísticas agregam compromissos, tarefas vencendo, faturas/contas próximas, acertos abertos, manutenções de veículo por km/data e pendências da lista de compras; o LLM só entra se o usuário pedir síntese em linguagem natural ou plano de ação.
+3. **Inteligência entre listas de compras e Produtos/Preços:**
+   - *Estimativa e melhor lugar:* cruzar a lista de compras com [Produtos e preços](doc:produtos-precos) para estimar o total com base em compras recentes e indicar onde cada item esteve mais em conta.
+   - *Baixa assistida após NFC-e:* ao revisar/importar uma nota fiscal em [Finanças](doc:financas), identificar itens pendentes na lista de compras e propor marcá-los como comprados com um clique.
+   - *Reposição por cadência observada:* calcular em código o intervalo médio entre compras de itens recorrentes (ex.: café, ração, filtro) e sugerir inclusão na lista padrão quando estiver perto do prazo.
+4. **Side Chats orientados a preparação:** ao abrir um Side Chat para um assunto com começo, meio e fim (ex.: `# Viagem Serra` ou `# Revisão 60 mil km`), propor de forma coordenada uma **lista de compras separada**, um **checklist** (de template ou baseado em histórico parecido) e **compromissos/lembretes** na agenda.
+5. **Vigilância financeira e simulação rápida ("e se"):** código determinístico detecta variações relevantes em assinaturas/recorrências e cobranças potencialmente duplicadas, além de simular o impacto de novas compras parceladas nas faturas futuras dos [Cartões](doc:cartoes) sem alterar nenhum registro.
+6. **Acertos em linguagem natural:** responder rapidamente *"quanto a Ana me deve hoje e do que é?"* consultando obrigações e origens em [Acertos](doc:acertos), e montar `TransactionDraft` com rateio pré-preenchido a partir de frases como *"paguei R$ 150 da pizza e divide igual comigo, Ana e Bruno"*.
+7. **Guardião de documentos, garantias e vencimentos:** responder consultas como *"ainda está na garantia?"*, *"quando vence minha CNH/passaporte/seguro?"* ou *"qual foi o último comprovante do IPVA?"*, abrindo diretamente o documento vinculado em [Documentos e arquivos](doc:documentos-arquivos).
+8. **Notas soltas → Diário + registro estruturado:** transformar relatos do chat (ex.: *"hoje troquei o óleo no posto Y com 62.400 km e o atendimento foi ótimo"*) em propostas combinadas — rascunho de entrada no [Diário](doc:diario) + atualização de odômetro/serviço em [Veículos](doc:veiculos) (ou vínculo com [Lugares e check-ins](doc:lugares-checkins)) — preservando a narrativa original e a fonte de verdade de cada módulo.
 
 ## Camada de aprovação e confiança — proposta
 
@@ -55,7 +81,7 @@ Em vez de exibir um cartão de aprovação genérico idêntico para toda e qualq
 | --- | --- | --- |
 | **Leitura autorizada** | Executa dentro da allowlist da tarefa, filtrada por `space_id` e permissões de fonte; sem pedir clique prévio. | Consultar saldo, listar faturas, buscar compromissos ou entradas de diário liberadas. |
 | **Escrita com confirmação obrigatória (padrão)** | Gera proposta tipada com prévia dos campos/alvos afetados e exige clique explícito em confirmar/editar/descartar. | Alterar/cancelar/excluir evento, salvar rascunho financeiro, criar/editar registros, enviar e-mail ou mensagem externa. |
-| **Confiança delegada (opt-in revogável)** | Política explícita configurada pelo usuário para uma ferramenta específica (e, quando aplicável, para um destinatário/escopo específico), com registro da versão da política e desfazer disponível. | Exemplos em avaliação: criação inequívoca de evento na agenda pessoal ou aplicação automática de tags específicas (`AutomaticTags`). |
+| **Confiança delegada (opt-in revogável)** | Política explícita configurada pelo usuário para uma ferramenta específica (e, quando aplicável, para um destinatário/escopo específico), com registro da versão da política e desfazer disponível. | Exemplos em avaliação: criação inequívoca de evento na agenda pessoal, aplicação automática de tags específicas (`AutomaticTags`) ou **adicionar/marcar itens em listas de compras**. |
 | **Bloqueado para execução automática** | Nunca elegível para confiança delegada: exige sempre ação explícita do usuário no domínio. | Efetivar pagamento/transferência, exclusão definitiva de dados/documentos, alteração de credenciais/permissões e envio de mensagens a destinatários não aprovados. |
 
 Cada confirmação ou execução sob política de confiança registra no log de auditoria: usuário, `ai_run_id`, ferramenta, alvo e revisão esperada, política aplicada (confirmação humana vs. `policy_revision` delegada), destinatário quando houver, chave de idempotência e resultado sanitizado. Revogar uma confiança tem efeito imediato e invalida propostas pendentes incompatíveis.

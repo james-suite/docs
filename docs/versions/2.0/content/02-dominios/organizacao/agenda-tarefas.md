@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, notificacoes, veiculos, diario, migrations, ia-e-memoria, chat-central, modulos-e-integracoes
 source_refs: https://support.apple.com/guide/iphone/iphc37be2016/27/ios, https://support.apple.com/guide/iphone/iph3d1110d4/27/ios, https://developers.google.com/workspace/calendar/api/v3/reference/events, https://sabre.io/dav/caldav/
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 ## Contrato
@@ -51,6 +51,15 @@ Referências oficiais: [adicionar conta CalDAV no iPhone](https://support.apple.
 ## Limites iniciais
 
 Não planejar colaboração entre usuários, convites a terceiros ou app iOS próprio. O servidor CalDAV passa por protótipo na Fase 07 para validar concorrência, recorrências e exclusões em clientes reais (iPhone); o Google Calendar OAuth entra após o CalDAV, com regras de conflito e revogação fechadas antes da implementação.
+
+## Listas de compras (lista principal e listas separadas)
+
+O módulo inclui **listas de compras** integradas à organização pessoal, operando integralmente de forma manual no navegador (desktop e celular) mesmo sem IA:
+
+- **Lista principal e listas separadas:** cada espaço possui uma **lista padrão** fixa para o dia a dia e pode criar **listas separadas** por loja, ocasião, projeto ou viagem (ex.: *Mercado*, *Farmácia*, *Casa/Ferragens*, *Churrasco*), com opção de arquivar listas pontuais após a conclusão.
+- **Itens simples e vínculos opcionais:** um item aceita texto livre (sem obrigar cadastro prévio no catálogo), quantidade e unidade opcionais, observação, ordenação e estado (`pending`, `bought`, `cancelled`). Opcionalmente, pode referenciar um `Product` de [Produtos e preços](doc:produtos-precos) ou um estabelecimento (`Place`/`Party`).
+- **Sem efeito financeiro automático:** marcar um item como comprado na lista apenas atualiza a organização da compra — **nunca** cria transação financeira, pagamento nem alteração de saldo. O registro financeiro continua vindo da nota fiscal ou lançamento em [Finanças](doc:financas).
+- **Acesso contínuo no Chat central:** as ferramentas de listas de compras ficam sempre disponíveis no conjunto base do [Chat central](doc:chat-central), permitindo consultar o que falta comprar, adicionar itens na lista padrão ou gerenciar listas separadas por linguagem natural a qualquer momento.
 
 O calendário oferece uma camada visual opcional de feriados nacionais e estaduais consultados por ano/UF via BrasilAPI. A fonte BrasilAPI não cobre todos os feriados municipais; não apresentar a lista como calendário legal completo nem deslocar vencimentos, tarefas ou compromissos automaticamente. Se a consulta estiver indisponível, os eventos pessoais continuam funcionando.
 

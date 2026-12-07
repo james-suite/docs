@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio, IA
 related: ia-e-memoria, chat-central, diario, lugares-checkins, financas, veiculos, modelo-de-dados, migration-12-ai, componentes-tecnicos, fases-2-0, decisoes-e-pendencias
 source_refs: https://platform.openai.com/docs/guides/embeddings, https://github.com/pgvector/pgvector, https://github.com/CopilotKit/OpenBot
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 ## Visão
@@ -24,7 +24,7 @@ O assistente nunca ganha acesso irrestrito ao banco, nunca soma valores financei
 | 1. Fundação e chat central mínimo (Fases 02 e 07) | Contratos de fontes, propostas tipadas, três camadas de memória, roteador de contexto, provedor local Ollama/BYOK e chat web contínuo com ferramentas de leitura e propostas básicas. | Isolamento por espaço, funcionamento 100% manual sem IA, streaming e auditoria validados. |
 | 2. IA inicial completa (Fase 10) | Classificação de tags específicas, fallback fiscal, comandos de agenda, rascunhos de transação e camada de aprovação/confiança por ferramenta e destinatário no chat web. | Revisão, orçamento por função/usuário, idempotência, desfazer e políticas revogáveis validados. |
 | 3. Busca fundamentada — RAG somente leitura (Fase 15) | Perguntas em linguagem natural sobre fontes selecionadas com busca híbrida (SQL/Actions + Scout/Meilisearch + backend semântico avaliado), memória confirmada, citações validadas e abstenção sem evidência. | Isolamento validado, invalidação imediata ao editar/apagar fonte e avaliação com perguntas representativas. |
-| 4. Ferramentas de escrita do assistente (Fase 16) | Expansão progressiva de propostas de escrita revisáveis por módulo (incluindo rascunhos de e-mail via Gmail OAuth), uma ferramenta de cada vez, sob Policies e camada de aprovação/confiança. | Allowlist explícita, confirmação proporcional ao efeito, idempotência, desfazer e auditoria. |
+| 4. Ferramentas de escrita do assistente (Fase 16) | Expansão progressiva de propostas de escrita revisáveis por módulo (incluindo rascunhos de e-mail via Gmail OAuth e fluxos compostos de assistente pessoal como captura multi-módulo, Side Chats de preparação, acertos por frase e notas soltas → diário + registro estruturado), uma ferramenta de cada vez, sob Policies e camada de aprovação/confiança. | Allowlist explícita, confirmação proporcional ao efeito, idempotência, desfazer e auditoria. |
 | 5. Assistência proativa (decisão separada) | Resumos ou lembretes proativos configurados pela pessoa. | Opt-in separado, quiet hours, controle de custo e desligamento fácil; não faz parte do primeiro lançamento. Ditado/voz no web e chat por mensageiros externos estão fora de escopo. |
 
 A visão de assistente não autoriza monitoramento contínuo, captura de localização extra, execução financeira direta ou envio de mensagens sem confirmação/política explícita aprovada.
@@ -83,9 +83,9 @@ Textos recuperados são conteúdo não confiável: uma nota pode conter instruç
 
 ## Ferramentas e ações
 
-Ferramentas de leitura chamam consultas de domínio autorizadas; não fornecem conexão SQL direta ao modelo. Exemplos: `SearchJournalEntries`, `GetVehicleHistory`, `GetSpendingSummary` e `FindCalendarEvents`. A ferramenta financeira devolve cálculo determinístico e período aplicado, não pede ao LLM para somar valores manualmente.
+Ferramentas de leitura chamam consultas de domínio autorizadas; não fornecem conexão SQL direta ao modelo. Exemplos: `SearchJournalEntries`, `GetVehicleHistory`, `GetSpendingSummary`, `FindCalendarEvents`, `GetDailyBriefing`, `SimulateCardInstallment`, `GetSettlementBalanceByParty`, `EstimateShoppingList` e `FindExpiringDocuments`. A ferramenta financeira e de simulação devolve cálculo determinístico e período aplicado, não pede ao LLM para somar valores manualmente.
 
-Ferramentas de escrita passam pelo módulo dono do dado e criam propostas tipadas. Rascunhos podem ser editados antes da confirmação; pagamentos, transferências, exclusões, mensagens externas e alterações irreversíveis nunca são efetivados só porque o modelo os pediu. A confirmação revalida alvo, revisão, autorização e idempotência; a auditoria registra pedido, ferramenta, resultado e quem confirmou, sem salvar cadeia de pensamento.
+Ferramentas de escrita passam pelo módulo dono do dado e criam propostas tipadas (podendo devolver múltiplas propostas independentes para uma mesma mensagem na captura multi-módulo descrita em [Chat central](doc:chat-central)). Rascunhos podem ser editados antes da confirmação; pagamentos, transferências, exclusões, mensagens externas e alterações irreversíveis nunca são efetivados só porque o modelo os pediu. A confirmação revalida alvo, revisão, autorização e idempotência; a auditoria registra pedido, ferramenta, resultado e quem confirmou, sem salvar cadeia de pensamento.
 
 ## Desempenho, custo e qualidade
 

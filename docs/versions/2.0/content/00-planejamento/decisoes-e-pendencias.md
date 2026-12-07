@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento
 related: planejamento-2-0, modelo-de-dados, fases-2-0, migracao-2-0, chat-central, assistente-pessoal-rag, saude-treinos, migration-19-health
 source_refs:
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 ## Confirmado pelo usuário
@@ -49,6 +49,7 @@ updated: 2026-12-03
 - Investimentos devem usar dados e integrações gratuitas. Propor posições por ativo, quantidade e custo, com atualização de cotações, alternativa manual/importação e integração financeira sem dupla contagem, conforme [Patrimônio e bens](doc:patrimonio).
 - Quero guardar documentos pessoais como comprovantes, escrituras e certidões. Uploads feitos nos outros módulos devem ser localizáveis numa área de documentos; fotos entram como anexos quando necessário, sem tornar galeria de fotos o objetivo.
 - A versão 2.0 deve ser totalmente operável somente via teclado no desktop, adotando o padrão híbrido de atalhos (Command Palette em `Ctrl/Cmd+K`, sequências `G` + inicial do nome exibido da tela, teclas contextuais fora de inputs e base WAI-ARIA), conforme [UI e UX](doc:ui-ux-2-0).
+- **Listas de compras com acesso contínuo no chat central:** suportar uma lista principal/padrão de compras e **listas separadas** (por loja, contexto ou evento, ex.: mercado, farmácia, churrasco, viagem), com funcionamento manual completo sem IA e **acesso sempre disponível no [Chat central](doc:chat-central)** (ferramentas base de leitura e proposta para adicionar, marcar e organizar itens sem precisar ativar módulo a cada conversa). Marcar item como comprado não cria transação financeira automática.
 
 O histórico deve permitir propor reversão somente dos campos alterados em uma edição, inclusive seleção por linha, preservando outros atributos atuais. Prévia, conflitos posteriores, autorização e encaminhamento a correções financeiras seguem [Auditoria e histórico](doc:auditoria-2-0).
 
@@ -69,6 +70,7 @@ Os recursos nativos com uso concreto estão mapeados em [Ecossistema Laravel](do
 | Provedor local (Ollama) padrão + BYOK pessoal + chave da instalação opcional | Reduz barreira de custo e privacidade mantendo o sistema gratuito e self-hosted; BYOK separa custos/quotas por usuário e chave da instalação exige orçamento por usuário, sempre sem fallback silencioso. |
 | Laravel AI SDK como harness de agente | Avaliar agentes e ferramentas como classes PHP (`description`/`schema`/`handle`), saída estruturada e streaming dentro do Laravel; cada ferramenta é criada, descrita, validada e autorizada explicitamente (não dá controle automático sobre o Laravel nem acesso ao banco). |
 | Chat central e camada de aprovação/confiança | Conversa contínua com histórico persistente, streaming, propostas revisáveis e aprovação/confiança por ferramenta e destinatário (inspirada no gateway de aprovação e auditoria do OpenBot), registrada e revogável; validar UX e granularidade no protótipo. |
+| Fluxos compostos de assistente pessoal | Captura única multi-módulo (várias propostas independentes na mesma frase), briefing determinístico do dia/semana, inteligência entre listas de compras e produtos/preços/NFC-e, Side Chats orientados a preparação, vigilância de assinaturas e simulação "e se" de parcelas, acertos por linguagem natural, guardião de documentos/garantias e notas soltas → diário + registro estruturado, sempre com cálculos determinísticos em código e escrita via proposta revisável ([Chat central](doc:chat-central)). |
 | Três camadas de memória e roteador de contexto | Separar fonte factual (registros tipados), índice derivado (trechos/resumos/embeddings reconstruíveis) e memória confirmada (editável/apagável pelo usuário), com roteador explícito, busca híbrida, validação de citações e abstenção sem evidência. |
 | Comandos de agenda por linguagem natural | Interpretar pedidos explícitos para criar/editar/cancelar/excluir eventos; considerar auto-salvar criações inequívocas com opt-in, exigir confirmação para alterar/excluir e manter desfazer/auditoria. Integra-se às mesmas ferramentas do [Chat central](doc:chat-central). |
 | Transação simples por linguagem natural | Preparar compra sem nota como FinancialTransaction Draft; revisar dados e itens antes de confirmar; não escolher categoria, pagador ou conta nem efetivar pagamento. Confirmar a identidade de produto com escopo de empresa/estabelecimento. |
