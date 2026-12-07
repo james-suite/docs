@@ -101,6 +101,16 @@ Inspirado em fluxos de automação pessoal (como Muse.ai), o James separa rotina
 - **Limites de segurança:** toda rotina agendada possui frequência configurável, orçamento máximo de tokens quando usar IA, registro em auditoria e **nunca executa ação financeira ou destrutiva automaticamente** — no máximo publica um aviso na central de [Notificações](doc:notificacoes) ou cria uma proposta pendente no Chat Central.
 - **O que fica fora:** notificações de código/repositórios (como **GitHub**) permanecem fora do James (no PC do usuário / OpenBot), salvo se chegarem indiretamente por regra de filtro no Gmail.
 
+### Credenciais opacas para login em background (*Blind Credential Injection*) — proposta
+
+Para permitir que o agente ou rotinas agendadas consultem portais externos em background (ex.: portal da faculdade, baixar 2ª via de fatura/boleto, portal de serviços/convênio) **sem jamais expor senhas ao LLM**:
+
+- **Zero-knowledge para o modelo:** a credencial fica criptografada no servidor (fora de prompts, histórico, auditoria, logs e exportações; com opção futura de apontar para cofre externo como Vaultwarden/Bitwarden). O agente enxerga apenas um handle opaco (`credential_id`, rótulo e `allowed_domains`) e **não possui ferramenta para ler a senha**.
+- **Injeção controlada pelo backend:** o agente chama uma ferramenta determinística de autenticação (ex.: `AuthenticateWithCredential(credential_id)`). O backend (cliente HTTP ou browser headless isolado) valida *Policy*, aprovação/rotina autorizada e **domain pinning estrito** (só injeta usuário/senha se a URL/origem bater exatamente com `allowed_domains`; redirecionamentos para outro domínio abortam o preenchimento).
+- **Redaction automática e sessões isoladas:** cookies, headers `Authorization`, campos `input[type="password"]` e ocorrências do segredo são removidos de qualquer texto, DOM, screenshot ou log antes de voltar ao LLM. Cada credencial opera em contexto/sessão isolada e revogável.
+- **Pausa em 2FA/CAPTCHA e bloqueio de bancos:** se o portal exigir 2FA/OTP, CAPTCHA ou verificação humana, a execução em background **pausa** e notifica o usuário para concluir manualmente — o agente nunca tenta burlar CAPTCHA ou proteções anti-bot. Credenciais bancárias ou ações financeiras/destrutivas ficam bloqueadas para automação em background.
+- **Auditoria sem segredos:** todo uso registra `credential_id`, domínio de destino, rotina/`ai_run_id`, instante e resultado (`succeeded`, `blocked_domain_mismatch`, `paused_for_2fa_or_captcha`, `failed`) em `credential_usage_logs` ([Migration 12](doc:migration-12-ai)).
+
 ## Canal único: navegador (web)
 
 O chat central opera **exclusivamente pela interface web do James** (Livewire/Flux UI), com streaming, histórico persistente, citações clicáveis, propostas interativas e painel de políticas de confiança.

@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio, IA
 related: planejamento-2-0, modelo-de-dados, financas, produtos-precos, tags, agenda-tarefas, diario, lugares-checkins, notificacoes, chat-central, assistente-pessoal-rag, migrations, enums
 source_refs: https://laravel.com/docs/13.x/ai-sdk, https://github.com/CopilotKit/OpenBot
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 ## Princípio central: na fundação, mas opcional por desenho
@@ -62,7 +62,7 @@ Antes de montar qualquer prompt, o backend aplica um pipeline determinístico de
 - **Opção — Chave pessoal do usuário (BYOK):** conexão própria para provedor externo compatível, mantendo cobrança e quota separadas por usuário.
 - **Opção — Chave da instalação:** oferecida pelo administrador da instalação apenas quando explicitamente habilitada e sempre acompanhada de orçamento por usuário.
 - **Configuração pela interface:** provedor, modelo padrão, modelo específico por função/tarefa (ex.: chat, classificação de tags, fallback fiscal, embeddings na Fase 15), chave pessoal (BYOK), orçamento e teste de conexão podem ser configurados e trocados diretamente pela interface do James, sem precisar editar arquivos de ambiente no servidor a cada ajuste.
-- **Segurança de credenciais:** chaves pessoais ficam criptografadas no servidor, mascaradas na UI e fora de exportações, auditoria e logs. A chave de criptografia integra o procedimento de backup/recuperação da instalação (não equivale a criptografia ponta a ponta contra o administrador do servidor).
+- **Segurança de credenciais:** chaves pessoais ficam criptografadas no servidor, mascaradas na UI e fora de exportações, auditoria e logs. A chave de criptografia integra o procedimento de backup/recuperação da instalação (não equivale a criptografia ponta a ponta contra o administrador do servidor). O mesmo princípio estende-se à proposta de **credenciais opacas (*Blind Credential Injection*)** para login em portais externos em background: o LLM nunca recebe senhas/tokens (apenas um `credential_id` e `allowed_domains`), o backend aplica *domain pinning* estrito e *redaction* automática nas saídas, pausa em 2FA/CAPTCHA e mantém credenciais bancárias bloqueadas para automação ([Chat central](doc:chat-central) e [Migration 12](doc:migration-12-ai)).
 - **Sem fallback silencioso:** falha, indisponibilidade ou quota excedida nunca trocam automaticamente de provedor, chave ou modelo em segundo plano. Endpoints locais/customizados passam por validação administrativa para impedir SSRF contra serviços internos não autorizados.
 
 ## Harness do agente: Laravel AI SDK (em avaliação)

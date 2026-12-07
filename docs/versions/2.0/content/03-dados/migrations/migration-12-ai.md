@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, dados
 related: planejamento-2-0, migrations, modelo-de-dados, enums, ia-e-memoria, chat-central, assistente-pessoal-rag, agenda-tarefas, financas, componentes-tecnicos
 source_refs: https://platform.openai.com/docs/guides/embeddings, https://github.com/pgvector/pgvector, https://github.com/CopilotKit/OpenBot
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 
 ## `ai_connections`
@@ -100,6 +100,12 @@ Uma linha por Record/revisão e perfil de indexação: `space_id`, `record_id`, 
 Uma linha por trecho com `space_id`, `memory_source_id`, `chunk_index`, snapshot mínimo de texto recuperável, `embedding_model`, dimensão, versão do chunker, hash e contagem de tokens. UNIQUE por fonte/revisão/perfil/trecho. O embedding fica no backend semântico aprovado, ligado à identidade/revisão do chunk. Se PostgreSQL/pgvector for escolhido, acrescentar `embedding vector(N)` nesse contrato. Texto, vetores e metadados derivados são dados privados e sensíveis, com referência à fonte para abrir, corrigir, invalidar e apagar. Consultas revalidam o Record autorizado e usam os dados tipados como fonte factual.
 
 O mesmo conjunto/index usa uma dimensão/modelo compatíveis; troca de modelo cria uma versão de perfil e reindexação, sem misturar vetores incompatíveis. Filtro de `space_id`, fontes selecionadas e Policies vem do servidor e é aplicado antes da montagem do contexto. RLS/consulta escopada garante confidencialidade; índice ANN não é controle de autorização. Com filtros em índices aproximados, medir cobertura contra busca exata e ajustar a consulta/particionamento se necessário.
+
+### `external_credentials` e `credential_usage_logs` — credenciais opacas para automação em background (proposta)
+
+- **`external_credentials`:** armazena credenciais de portais externos usadas em rotinas/ações em background com isolamento zero-knowledge em relação ao LLM: `id`, `space_id`, `owner_user_id`, `label` (ex.: *"Portal UFSM"*), `auth_type` (`form_login`, `basic_auth`, `bearer_token`, `cookie_session`), `allowed_domains` (lista explícita de domínios/origens permitidos para *domain pinning* estrito), `secret_ciphertext` ou `secret_reference` (cofre externo futuro como Vaultwarden/Bitwarden; nunca ambos), `risk_tier` (portais bancários/financeiros bloqueados para automação em background), `enabled`, `revoked_at` e `last_used_at`.
+- **`credential_usage_logs`:** auditoria sem segredos de cada autenticação executada pelo backend (`credential_id`, `ai_run_id` ou `routine_id`, `target_domain`, `status` entre `succeeded`, `blocked_domain_mismatch`, `paused_for_2fa_or_captcha`, `failed`, `executed_at`).
+- **Invariante de opacidade:** nenhuma ferramenta de IA lê `secret_ciphertext`. O modelo recebe apenas `credential_id`, `label` e `allowed_domains`, e solicita a autenticação controlada pelo backend; saídas de navegador/HTTP passam por *redaction* automática (cookies, headers `Authorization`, campos de senha e ocorrências do segredo) antes de retornar ao contexto do LLM. Credenciais ficam fora de exportações, prompts, histórico do chat e logs técnicos.
 
 ### `assistant_action_proposals` (se a camada genérica for aprovada)
 
