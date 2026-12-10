@@ -7,8 +7,8 @@ status: proposed
 visibility: public
 tags: james/2.0, planejamento
 related: tags, cartoes, acertos, notificacoes, veiculos, produtos-precos, migracao-2-0, componentes-tecnicos, chat-central, assistente-pessoal-rag
-source_refs: https://tuffui.com/components, https://github.com/last-refuge/overlook, https://easyui.site/components, https://github.com/sge-suite/sge/blob/master/resources/views/components/sector/%E2%9A%A1command-palette.blade.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteItems.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteSearch.php, https://github.com/sge-suite/sge/blob/master/resources/js/keyboard-navigation.js, https://github.com/sge-suite/sge/blob/master/resources/views/components/keyboard-shortcuts-modal.blade.php
-updated: 2026-12-03
+source_refs: https://tuffui.com/components, https://github.com/last-refuge/overlook, https://easyui.site/components, https://github.com/sge-suite/sge/blob/master/resources/views/components/sector/%E2%9A%A1command-palette.blade.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteItems.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteSearch.php, https://github.com/sge-suite/sge/blob/master/resources/js/keyboard-navigation.js, https://github.com/sge-suite/sge/blob/master/resources/views/components/keyboard-shortcuts-modal.blade.php, https://stitch.google.com/projects/4366870569694186776
+updated: 2026-12-10
 ---
 
 ## Linguagem do produto
@@ -208,5 +208,7 @@ ImportWizard oferece conversão inicial e envio opcional de arquivo preparado po
 Mostrar dados financeiros originais, resultado esperado e diferenças justificadas em painéis próprios. A troca de arquivo ou edição do plano atualiza sua revisão, revalida dependências e pede novo aceite. Durante a publicação, o progresso acompanha somente a revisão já confirmada.
 
 ## Prototipação
+
+O protótipo de design do James 2.0 é mantido no Google Stitch: [projeto 4366870569694186776](https://stitch.google.com/projects/4366870569694186776). Ele é a referência visual e de navegação para telas, componentes e jornadas durante a prototipação; onde houver conflito de estilo, o padrão Flux UI e as regras de teclado e acessibilidade descritas neste documento prevalecem.
 
 Antes de congelar o schema, prototipar compra mista, fatura parcial, rateio sem parcela própria e importação com divergência. A interface deve explicar a diferença entre gasto, caixa, passivo e crédito de terceiros sem exigir conhecimento contábil.
