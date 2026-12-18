@@ -56,18 +56,6 @@ O SGE implementa um modal de busca rápida ([`command-palette.blade.php`](https:
 
 As referências abaixo servem para explorar hierarquia, composição, visualização de dados e interação. Não definem requisitos, textos, métricas, identidade visual nem dependências do James. A identidade visual continua sendo Flux UI; cada padrão deve ser refeito nesse estilo e validado nas jornadas dos módulos.
 
-### Dashboard financeiro encontrado no X
-
-![Captura de um dashboard financeiro compartilhada pelo usuário como referência visual](asset:references/dashboard-financeiro-x.png)
-
-A captura pode inspirar a hierarquia da tela inicial: navegação persistente, resumo do mês, leitura rápida de entradas e saídas, gráficos e informações úteis de cartões e contas. Reavaliar densidade, prioridade dos dados e adaptação para celular com os dados e fluxos reais do James. Os nomes, valores, marcas, cores e indicadores mostrados pertencem à captura e não são decisões para o produto. O permalink da publicação original não foi informado.
-
-### Dashboard financeiro Visor
-
-![Captura de um dashboard financeiro Visor compartilhada pelo usuário como referência visual](asset:references/dashboard-financeiro-visor.png)
-
-Esta captura complementa a referência anterior com ideias para orçamento mensal e limite diário, distribuição de gastos, resultado parcial comparado ao mês anterior, investimentos, recorrências, faturas, reserva de emergência e metas. No James, cada cartão deve existir apenas quando houver dados e regra de cálculo definidos pelo módulo correspondente; percentuais, previsões, pontuações, limites e exemplos desta imagem não são requisitos. Aplicar a composição e hierarquia ao padrão Flux UI.
-
 ### Overlook — referência para e-mails
 
 [Overlook](https://github.com/last-refuge/overlook), consultado em 15 de novembro de 2026, é um cliente Linux em Rust/GPUI com licença MIT. Seu README descreve uma experiência Gmail com três painéis, rascunhos persistentes e fila de saída durável. Os padrões abaixo podem orientar o futuro módulo de e-mails do James.
