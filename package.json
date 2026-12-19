@@ -4,6 +4,6 @@
     "build": "aurelius build --site docs"
   },
   "devDependencies": {
-    "@avw/aurelius": "git+https://github.com/ArthurWillers/Aurelius.git#v0.6.0"
+    "@avw/aurelius": "github:ArthurWillers/Aurelius#semver:*"
   }
 }
