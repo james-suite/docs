@@ -119,18 +119,18 @@ Para executar comandos Artisan, use o prefixo `sail`:
 **Data:** 12 de Junho de 2026
 
 **Contexto:**
-Com o desenvolvimento do módulo CRM e planejamento para os módulos de Finanças, surgiu a necessidade de gerenciar arquivos anexos, como fotos de perfil (avatares) de contatos, recibos e documentos financeiros. Historicamente, isso envolveria a criação de colunas específicas de caminhos (paths) em múltiplas tabelas, levando à duplicação de lógica de *upload* e inconsistência na gestão de arquivos do sistema. Era imperativo encontrar uma solução unificada e robusta para anexar arquivos a qualquer modelo do Eloquent.
+Com o desenvolvimento do módulo CRM e o planejamento dos módulos de Finanças, surgiu a necessidade de gerenciar arquivos anexos, como fotos de perfil (avatares) de contatos, recibos e documentos financeiros. Criar colunas de caminho em várias tabelas duplicaria a lógica de *upload* e dificultaria o controle. Precisávamos de uma única forma de anexar arquivos a qualquer modelo do Eloquent.
 
 **Decisão:**
-Foi decidido adotar o pacote `spatie/laravel-medialibrary`. Esta biblioteca permite associar arquivos a modelos do Eloquent de forma elegante através de relacionamentos polimórficos, implementando a interface `HasMedia` e o *trait* `InteractsWithMedia`. Isso centraliza a gestão de *media* em uma única estrutura de banco de dados polimórfica, facilitando a expansão futura.
+Foi decidido adotar o pacote `spatie/laravel-medialibrary`. Ele associa arquivos a modelos do Eloquent com relacionamentos polimórficos, implementando a interface `HasMedia` e o *trait* `InteractsWithMedia`. Assim, toda a gestão de *media* fica em uma única estrutura de banco de dados.
 
-**Segurança e Privacidade (Crucial):**
-Sendo o James um "Life OS" focado na privacidade rigorosa e em um ambiente "Single User", **é estritamente proibido salvar dados pessoais ou anexos de contatos no disco público (`public`)**. O vazamento de dados do círculo social do usuário ou de documentos financeiros é inaceitável.
+**Segurança e privacidade:**
+Como o James é um "Life OS" para uso pessoal ("Single User"), **é proibido salvar dados pessoais ou anexos de contatos no disco público (`public`)**.
 
-Para garantir 100% de privacidade:
-- O pacote foi configurado globalmente através da variável de ambiente no arquivo `.env` (`MEDIA_DISK=private`), forçando a utilização do disco privado do servidor.
-- Nenhum arquivo será acessível diretamente através de uma URL estática da web.
-- As imagens, avatares e documentos serão servidos de forma dinâmica e exclusivamente através de rotas dedicadas no Laravel, as quais estão estritamente protegidas pelo *middleware* de autenticação (`auth`). Apenas o próprio usuário logado no sistema poderá visualizar estes recursos.
+Para manter os arquivos privados:
+- O pacote foi configurado globalmente no `.env` (`MEDIA_DISK=private`), forçando o uso do disco privado do servidor.
+- Nenhum arquivo fica acessível por URL estática da web.
+- Imagens, avatares e documentos são servidos apenas por rotas dedicadas no Laravel, protegidas pelo *middleware* `auth`. Só o usuário logado consegue ver esses recursos.
 
 ## 007 — Padronização de Data, Moeda e Locale
 
@@ -147,7 +147,7 @@ Para garantir 100% de privacidade:
 **Data:** 13 de Junho de 2026
 
 **Contexto:**
-O módulo originalmente chamado "CRM" passava uma ideia muito corporativa e complexa, que não condiz com a proposta de um ERP pessoal simplificado (Life OS). Além disso, contatos do dia a dia não se enquadram em um funil de clientes.
+O módulo originalmente chamado "CRM" passava uma ideia corporativa que não combina com um ERP pessoal simples (Life OS). Contatos do dia a dia não entram em um funil de clientes.
 
 **Decisão:**
 O módulo foi renomeado de "CRM" para "Contatos". A essência e arquitetura do módulo permanecem as mesmas: servir como a "Single Source of Truth" (SSOT) para pessoas e relacionamentos, usando entidades puramente passivas e sem acesso ao sistema.
@@ -170,7 +170,7 @@ Adoção de Markdown puro no banco de dados para os campos de anotações (ex: c
 O James possui múltiplos módulos com campos de texto livre (nome, notas, descrições, etc.) que precisam de busca eficiente e sem acentuação.
 
 **Decisão:**
-- Extensões unaccent e pg_trgm habilitadas via migration inicial, garantindo que rodem antes de qualquer outra migration
+- Extensões `unaccent` e `pg_trgm` habilitadas na migration inicial, para rodar antes de qualquer outra migration
 - Trait Searchable criado em app/Traits/Searchable.php com escopo search() que aceita um termo e uma ou mais colunas
 - Busca via unaccent() + ILIKE para matching sem acento
 - Ordenação por relevância via similarity() do pg_trgm
@@ -194,7 +194,7 @@ A configuração `FORCE_MEDIA_LIBRARY_LAZY_LOADING` foi definida explicitamente 
 Isso força a biblioteca a usar lazy loading implícito natural, permitindo que o Laravel intercepte e lance a exceção `LazyLoadingViolationException` caso o relacionamento `media` não seja carregado previamente via Eager Loading.
 
 **Observações:**
-- Esta configuração garante que qualquer lista ou loop envolvendo avatares/documentos alerte o desenvolvedor sobre o N+1.
+- Esta configuração faz qualquer lista ou loop com avatares ou documentos avisar sobre o N+1.
 - Deve-se sempre usar `->with('media')` nas queries do Eloquent quando iterar sobre múltiplos models com arquivos vinculados.
 
 ## 012 — Reorganização e Namespaces de Componentes Blade
@@ -221,7 +221,7 @@ Foi decidido extrair essas lógicas para componentes Blade altamente reutilizáv
 - `form-markdown-editor`: Isola a integração e inicialização do editor visual (EasyMDE) para campos de texto rico.
 - `form-key-value-repeater`: Componente para gerenciamento dinâmico (adicionar/remover/editar) de pares de chave e valor (ex: múltiplos e-mails e telefones salvos em JSON).
 
-Essa abstração limpou massivamente as views (reduzindo centenas de linhas na criação de contatos), melhorou a legibilidade e pavimentou a reutilização imediata para os futuros módulos do sistema.
+Essa abstração encurtou bastante as views (centenas de linhas a menos na criação de contatos), facilitou a leitura e deixou os componentes prontos para reuso nos próximos módulos.
 
 ## 014 — Biblioteca Gráfica (Apache ECharts)
 
@@ -234,7 +234,7 @@ Para a visualização de dados financeiros (Evolução Patrimonial, Fluxo de Cai
 Adoção do **Apache ECharts** como biblioteca padrão para visualização de dados no James.
 
 **Observações:**
-O ECharts suporta nativamente o Diagrama de Sankey (crucial para o fluxo de caixa), possui renderização ultrarrápida via Canvas e SVG, e sua integração é feita via JavaScript Vanilla (o que se alinha perfeitamente com a stack do projeto em Laravel + Alpine.js). Ele será utilizado para todos os gráficos analíticos complexos do painel de finanças.
+O ECharts tem suporte nativo ao Diagrama de Sankey (necessário para o fluxo de caixa), renderiza rápido em Canvas e SVG e se integra via JavaScript Vanilla, o que combina com a stack Laravel + Alpine.js. Ele vai renderizar todos os gráficos analíticos do painel de finanças.
 
 ## 015 — Separação de Contexto de Dados em Relatórios (Drill-down)
 
@@ -254,14 +254,14 @@ Optamos por manter uma separação clara entre as coleções de dados: uma exclu
 Na tela principal (Dashboard), no gráfico "Top Despesas (30 Dias)", as compras feitas em cartão de crédito não estavam sendo registradas caso a fatura ainda estivesse aberta ou pendente, já que a busca padronizava olhar apenas para despesas efetivadas (`is_posted = true`).
 
 **Decisão:**
-Adotamos explicitamente o **Regime de Competência** para a visualização de gastos em dashboards de análise. Foi alterada a consulta para abranger despesas efetivadas ou qualquer compra pertencente a um cartão de crédito (`financial_credit_card_invoice_id IS NOT NULL`). Dessa forma, compras em crédito refletem na inteligência de gastos do usuário na exata data em que foram realizadas, garantindo maior fidelidade ao hábito de consumo do período atual, sem a defasagem temporal de se aguardar o pagamento da fatura.
+Adotamos o **Regime de Competência** para exibir gastos nos dashboards de análise. A consulta passou a incluir despesas efetivadas ou qualquer compra em cartão de crédito (`financial_credit_card_invoice_id IS NOT NULL`). Com isso, compras no crédito entram nos gastos na data em que foram feitas, sem esperar o pagamento da fatura.
 
 ## 017 — Escopo da Interface Mobile
 
 **Data:** 13 de Julho de 2026
 
 **Contexto:**
-O sistema possui dashboards, relatórios e visualizações complexas que são difíceis de operar em telas pequenas. Para garantir a melhor experiência de uso em dispositivos móveis, é necessário focar no que realmente importa quando o usuário está em movimento.
+O sistema tem dashboards, relatórios e gráficos difíceis de operar em telas pequenas. No celular, o uso mais comum é cadastrar, editar ou consultar algo rápido.
 
 **Decisão:**
 A versão mobile do sistema (telas pequenas) terá o escopo reduzido para priorizar o **cadastro/edição de dados** e **visualizações simples**. A interface deve se adequar a esse cenário, ocultando proativamente painéis complexos, relatórios densos ou tabelas muito largas que prejudiquem a usabilidade no celular. A prioridade no mobile é a agilidade na entrada de dados e a leitura rápida de informações essenciais.
@@ -284,7 +284,7 @@ Os botões de "Voltar" e "Cancelar" devem ter um comportamento relativo à tela 
 Com o crescimento e a adição de novos módulos, notou-se uma divergência visual e estrutural em formulários, disposição de botões de ação e, principalmente, nos modais de confirmação (como exclusão e restauração de registros). Isso prejudica a experiência do usuário, que precisa reaprender os padrões a cada nova tela, e aumenta a dificuldade de manutenção.
 
 **Decisão:**
-Foi estabelecida uma política de padronização estrita de layout. Modais de ação destrutiva (excluir/restaurar) deverão usar textos e layouts idênticos através de componentes genéricos centralizados. O layout de formulários e a posição dos botões de ação (Salvar, Cancelar, Voltar) devem seguir um padrão único em todo o sistema. Para atingir esse objetivo, devemos criar e extrair ativamente componentes Blade (`x-ui.*`, `x-form.*`, etc.) e partials genéricos, eliminando código HTML duplicado e garantindo uniformidade visual.
+Estabelecemos um padrão único de layout. Modais destrutivos (excluir/restaurar) usam textos e estrutura iguais em componentes centralizados. A posição dos botões de ação (Salvar, Cancelar, Voltar) e o layout de formulários seguem o mesmo formato no sistema inteiro, extraindo componentes Blade (`x-ui.*`, `x-form.*`, etc.) e partials para evitar HTML duplicado.
 
 ## 020 — Skill de Convenções do Projeto (/project-conventions)
 
@@ -294,37 +294,37 @@ Foi estabelecida uma política de padronização estrita de layout. Modais de a�
 Para manter o rigor e a padronização no desenvolvimento do projeto, precisávamos de uma forma automatizada e centralizada de garantir que as decisões de arquitetura, estilos (Tailwind) e componentes (Blade/Alpine) fossem sempre respeitadas pelas inteligências artificiais e desenvolvedores atuando no código.
 
 **Decisão:**
-Foi criada a skill estruturada `.agents/skills/project-conventions/SKILL.md`. Essa documentação atua como a fonte de verdade absoluta e deve ser lida ativamente (via o comando `/project-conventions` ou gatilhos de contexto) antes e durante a criação ou refatoração de views. Ela documenta regras rígidas como a proibição de valores arbitrários no Tailwind, ordem estrita de atributos do AlpineJS e uso mandatório de componentes Blade específicos, garantindo consistência sem depender apenas da memória de contexto.
+Foi criada a skill `.agents/skills/project-conventions/SKILL.md`, que concentra essas regras e deve ser lida (via `/project-conventions` ou gatilhos de contexto) antes e durante a criação ou refatoração de views. Ela proíbe valores arbitrários no Tailwind, define a ordem de atributos do AlpineJS e indica quais componentes Blade usar, sem depender só da memória de contexto.
 
 ## 021 — Módulo de Auditoria com Spatie Activitylog
 
 **Data:** 18 de Julho de 2026
 
 **Contexto:**
-Em um ERP pessoal que agrega finanças, contatos e dívidas, é fundamental ter total transparência sobre o histórico de modificações, permitindo auditar o que mudou, quando mudou e identificar eventuais erros operacionais ou mutações automáticas do sistema.
+Em um ERP pessoal que reúne finanças, contatos e dívidas, precisamos ver o histórico de mudanças: o que mudou, quando mudou e se a alteração veio de erro manual ou rotina automática.
 
 **Decisão:**
-Adoção da biblioteca `spatie/laravel-activitylog` (v5+) em todas as Models de negócio principais. O sistema registra os eventos de ciclo de vida (`created`, `updated`, `deleted`, `restored`, `forceDeleted`) salvando o diff exato (`old` vs `attributes`). Além disso, foi criada a interface visual em `/audit` com suporte a tradução de atributos, formatação de valores e diferenciação visual entre o usuário autenticado e ações disparadas pelo "Sistema / Rotina Automática" (`causer_id = null`).
+Adoção da biblioteca `spatie/laravel-activitylog` (v5+) em todas as Models de negócio principais. O sistema registra os eventos de ciclo de vida (`created`, `updated`, `deleted`, `restored`, `forceDeleted`) salvando o diff exato (`old` vs `attributes`). A interface em `/audit` traduz atributos, formata valores e separa ações do usuário autenticado de rotinas automáticas ("Sistema / Rotina Automática", `causer_id = null`).
 
 ## 022 — Sistema de Notificações Multi-canal e Bot do Telegram
 
 **Data:** 16 de Agosto de 2026
 
 **Contexto:**
-Determinados eventos no James (como fechamento de faturas de cartão de crédito, lembretes de despesas recorrentes e liquidações de acertos) exigem proatividade para que o usuário não precise verificar o sistema manualmente todos os dias. Além disso, notificações internas no banco de dados não alcançam o usuário quando ele está longe do computador.
+Eventos como fechamento de faturas, lembretes de despesas recorrentes e liquidações de acertos precisam avisar o usuário sem que ele cheque o sistema todo dia. Notificações salvas só no banco não chegam quando ele está longe do computador.
 
 **Decisão:**
-Criação de um pipeline unificado de notificações centrado na classe `GeneralNotification` e no enum `NotificationLevel` (`Info`, `Success`, `Warning`, `Danger`). O sistema sempre grava a notificação internamente (alimentando o painel `/notifications` e o contador na sidebar) e, opcionalmente, espelha a mensagem de forma transparente para o canal do **Telegram** (`notification-channels/telegram`) e **E-mail**. Foi implementado tratamento para evitar falhas com links locais (localhost) e garantir entrega segura (*fail-gracefully*) caso chaves de API não estejam configuradas.
+Criação de um pipeline unificado de notificações centrado na classe `GeneralNotification` e no enum `NotificationLevel` (`Info`, `Success`, `Warning`, `Danger`). O sistema sempre grava a notificação internamente (alimentando `/notifications` e o contador na sidebar) e, se configurado, envia também pelo **Telegram** (`notification-channels/telegram`) e por **E-mail**. Há tratamento para evitar erro com links locais (`localhost`) e falhar de forma segura (*fail-gracefully*) quando faltam chaves de API.
 
 ## 023 — Padronização de Status com Enums Nativos do PHP (`TransactionStatus` e `InvoiceStatus`)
 
 **Data:** 14 de Agosto de 2026
 
 **Contexto:**
-O controle de efetivação de transações financeiras era feito através de uma flag booleana (`is_posted`), o que limitava a expressividade do modelo para estados intermediários (como rascunhos de conciliação ou lançamentos parciais). Da mesma forma, o status das faturas de cartão de crédito dependia de verificações manuais de datas e valores espalhadas pelo código.
+O controle de efetivação de transações financeiras usava uma flag booleana (`is_posted`), o que impedia estados intermediários (como rascunhos de conciliação ou lançamentos parciais). O status das faturas de cartão também dependia de checagens manuais de datas e valores espalhadas pelo código.
 
 **Decisão:**
-Adoção de Enums tipados do PHP (`App\Enums\TransactionStatus` com `Draft`, `Pending`, `Posted` e `App\Enums\InvoiceStatus` com `Paid`, `PartiallyPaid`, `Open`, `Overdue`, `Closed`). A coluna `is_posted` foi migrada e substituída por `status` na tabela `financial_transactions`. Os enums encapsulam métodos utilitários de UI (`label()` e `color()`), centralizando regras visuais e garantindo *type-safety* nas queries e nos serviços.
+Adoção de Enums tipados do PHP (`App\Enums\TransactionStatus` com `Draft`, `Pending`, `Posted` e `App\Enums\InvoiceStatus` com `Paid`, `PartiallyPaid`, `Open`, `Overdue`, `Closed`). A coluna `is_posted` foi substituída por `status` em `financial_transactions`. Os enums trazem métodos de UI (`label()` e `color()`), centralizam regras visuais e dão *type-safety* às queries e serviços.
 
 ## 024 — Centralização da Fatura Corrente no Modelo de Cartão de Crédito
 

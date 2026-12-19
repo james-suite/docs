@@ -12,7 +12,7 @@ source_refs: https://github.com/james-suite/james/blob/master/app/Models/Financi
 
 ## Visão Geral
 
-As **Tags Financeiras** substituem o conceito clássico e engessado de "Categorias". Elas oferecem liberdade para classificar transações ou itens de transação sob múltiplas perspectivas sem a necessidade de árvores complexas de "Categoria > Subcategoria".
+As **Tags Financeiras** substituem o conceito de "Categorias". Elas deixam classificar transações ou itens sob várias perspectivas, sem precisar de árvores de "Categoria > Subcategoria".
 
 ## Tabela: `financial_tags`
 
@@ -28,7 +28,7 @@ As **Tags Financeiras** substituem o conceito clássico e engessado de "Categori
 
 ## Tabela Auxiliar: `financial_taggables` (Polimórfica)
 
-Para garantir flexibilidade, a relação é polimórfica através da tabela `financial_taggables`:
+A relação é polimórfica na tabela `financial_taggables`:
 - Diretamente em uma **Transação Completa** (`financial_transactions`).
 - Apenas em um **Item da Transação** (`financial_transaction_items`), ideal para separar impostos, juros e produtos de uma única Nota Fiscal.
 - Possui a coluna booleana `is_primary` para definir qual tag resume a transação nos gráficos de Sankey e Fluxo de Caixa.
@@ -41,6 +41,6 @@ Para garantir flexibilidade, a relação é polimórfica através da tabela `fin
 
 - **Exclusão Definitiva (Hard Deletes):** Tags não possuem Lixeira (soft deletes). A exclusão é estritamente bloqueada caso a tag já esteja associada a alguma transação ou item. Se ela estiver livre, é deletada definitivamente.
 - **Tags de Sistema Protegidas:** As tags estruturais (ex: *Transferência*, *Reembolso*, *Juros*, *Saldo Inicial*, *Pagamento Parcial*) são semeadas pelo sistema com `is_protected = true`. O usuário não pode deletá-las nem renomeá-las.
-- **Ecossistema Expandido de Ícones (Blade Icons):** O sistema suporta ícones das bibliotecas Heroicons (`heroicon-o-*`), Tabler Icons (`tabler-*`) e Phosphor Icons (`phosphor-*`), validados dinamicamente através da regra `ValidIcon`.
+- **Ícones (Blade Icons):** O sistema aceita ícones de Heroicons (`heroicon-o-*`), Tabler Icons (`tabler-*`) e Phosphor Icons (`phosphor-*`), validados pela regra `ValidIcon`.
 - **Seeder Flexível:** Ao configurar o ambiente inicial, tags comuns (como *Alimentação*, *Mercado*, *Transporte*, *Moradia*) são criadas desprotegidas via `FinancialTagSeeder`, permitindo personalização livre.
-- **Seleção Avançada e Criação Inline:** A tela dedicada de tags disponibiliza um seletor visual de cores e busca rápida de ícones com renderização instantânea via Ajax. Além disso, o componente `tags-selector` permite **criar novas tags diretamente dentro do modal** (via `POST /financial/tags` em JSON), escolhendo nome e cor sem abrir nova aba — a tag criada já entra selecionada e é sincronizada automaticamente com outros seletores abertos na mesma página.
+- **Seleção Avançada e Criação Inline:** A tela dedicada de tags tem seletor visual de cores e busca rápida de ícones via Ajax. O componente `tags-selector` também deixa **criar novas tags dentro do modal** (via `POST /financial/tags` em JSON), escolhendo nome e cor sem abrir nova aba. A tag criada já entra selecionada e aparece nos outros seletores abertos na página.

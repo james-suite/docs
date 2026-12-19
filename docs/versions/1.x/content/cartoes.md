@@ -12,7 +12,7 @@ source_refs: https://github.com/james-suite/james/blob/master/app/Models/Financi
 
 ## Visão Geral
 
-O módulo de **Cartões de Crédito** gerencia limites, datas de vencimento/fechamento e o ciclo de vida das faturas (invoices). Um cartão está sempre vinculado a uma [Conta Financeira](doc:contas-financeiras) de onde o dinheiro sairá quando a fatura for paga. O módulo possui inteligência de dias úteis para mover automaticamente datas que caiam em finais de semana ou feriados nacionais.
+O módulo de **Cartões de Crédito** gerencia limites, datas de vencimento/fechamento e o ciclo de vida das faturas (invoices). Cada cartão fica ligado a uma [Conta Financeira](doc:contas-financeiras), de onde sai o dinheiro no pagamento. Datas que caem em fim de semana ou feriado nacional são ajustadas para dia útil.
 
 ## Tabelas
 
@@ -50,7 +50,7 @@ O módulo de **Cartões de Crédito** gerencia limites, datas de vencimento/fech
 
 ### Ciclo de Vida e Status da Fatura (`InvoiceStatus`)
 
-O estado da fatura é computado dinamicamente através do Enum `App\Enums\InvoiceStatus`:
+O estado da fatura é calculado pelo Enum `App\Enums\InvoiceStatus`:
 
 | Status | Case | Cor | Descrição |
 | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ Quando o pagamento total é confirmado:
 
 ### Exportação da Fatura em PDF
 
-Cada fatura pode ser exportada em um demonstrativo PDF formatado e pronto para compartilhamento através da rota `GET /financial/cards/{card}/invoices/{invoice}/export` (botão **Exportar PDF** na tela da fatura), gerado via `barryvdh/laravel-dompdf` em papel A4 retrato com o padrão de nome `fatura-{slug-do-cartao}-{YYYY-MM}.pdf`.
+Cada fatura pode ser exportada em PDF pela rota `GET /financial/cards/{card}/invoices/{invoice}/export` (botão **Exportar PDF** na tela da fatura), gerada via `barryvdh/laravel-dompdf` em A4 retrato com nome `fatura-{slug-do-cartao}-{YYYY-MM}.pdf`.
 
 O documento segue um layout claro e minimalista, incluindo:
 - Cabeçalho limpo com o logo do James, data/hora de geração, competência da fatura, nome do cartão, datas de fechamento/vencimento e situação (`InvoiceStatus`).
@@ -100,4 +100,4 @@ O documento segue um layout claro e minimalista, incluindo:
 
 Cartões encerrados podem ser arquivados (`PATCH /financial/cards/{card}/archive`) e reativados (`PATCH /financial/cards/{card}/unarchive`). Antes de arquivar, um modal exibe avisos caso existam faturas em aberto ou recorrências vinculadas. Cartões arquivados saem da listagem ativa e dos seletores de novas compras, mas continuam acessíveis pelo filtro de arquivados preservando faturas e histórico.
 
-Cartões não podem ser excluídos permanentemente (`forceDelete`) se possuírem faturas ou transações ativas, garantindo a rastreabilidade contábil.
+Cartões com faturas ou transações ativas não podem ser excluídos permanentemente (`forceDelete`), para preservar o histórico contábil.

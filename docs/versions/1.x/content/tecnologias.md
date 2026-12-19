@@ -10,7 +10,7 @@ related: visao-geral, arquitetura, decisoes, primeiros-passos
 source_refs: https://github.com/james-suite/james/blob/master/composer.json, https://github.com/james-suite/james/blob/master/package.json, https://github.com/james-suite/james/blob/master/compose.yaml
 ---
 
-O James é construído sobre uma fundação moderna, robusta e focada em simplicidade operacional. A escolha de cada ferramenta foi pensada para maximizar a produtividade, a privacidade e a consistência visual.
+O James usa uma stack focada em simplicidade operacional, privacidade e consistência visual.
 
 ### Back-end e Infraestrutura
 - **Linguagem / Framework**: PHP 8.5 com **Laravel 13**.
@@ -22,11 +22,11 @@ O James é construído sobre uma fundação moderna, robusta e focada em simplic
   - [Laravel Pint](https://laravel.com/docs/pint) (Padronização e formatação automática de código)
   
 ### Front-end e UI
-- **Páginas e Estrutura**: Blade Components altamente modularizados (registrados anonimamente via `Blade::anonymousComponentPath`, sem aliases como `ui.` ou `form.`).
+- **Páginas e Estrutura**: Blade Components modularizados (registrados anonimamente via `Blade::anonymousComponentPath`, sem aliases como `ui.` ou `form.`).
 - **Estilização**: **TailwindCSS (v4)** utilizando classes utilitárias semânticas e cores padronizadas da escala.
 - **Interatividade Leve**: [Alpine.js](https://alpinejs.dev/) (v3) gerencia a reatividade no cliente (modais, tooltips, dropdowns, validações e manipulação interativa de listas).
 - **Visualização Gráfica**: [Apache ECharts](https://echarts.apache.org/) integrado via Vanilla JavaScript para renderizar visualizações complexas (Diagrama de Sankey de fluxo de caixa, evolução cumulativa de saldo e donuts por categoria).
-- **Ícones**: Ecossistema [Blade Icons](https://github.com/blade-ui-kit/blade-icons) com suporte nativo a:
+- **Ícones**: [Blade Icons](https://github.com/blade-ui-kit/blade-icons) com suporte nativo a:
   - Heroicons (`<x-heroicon-o-...>`) como padrão do sistema
   - Tabler Icons (`<x-tabler-...>`) e Phosphor Icons (`<x-phosphor-...>`) para seleção dinâmica de tags financeiras.
 
@@ -36,7 +36,7 @@ O James é construído sobre uma fundação moderna, robusta e focada em simplic
 - **Sistema de Notificações Multi-canal**:
   - **[Telegram Notification Channel](http://laravel-notification-channels.com/telegram/)**: Integração com a API de bots do Telegram para push notifications de alertas, faturas e relatórios.
 - **Gestão de Imagens e Arquivos**:
-  - **[Spatie Media Library](https://spatie.be/docs/laravel-medialibrary)**: Trata todo o armazenamento polimórfico de avatares e comprovantes no disco privado (`private`), garantindo 100% de sigilo.
+  - **[Spatie Media Library](https://spatie.be/docs/laravel-medialibrary)**: Trata todo o armazenamento polimórfico de avatares e comprovantes no disco privado (`private`).
   - **[Cropper.js](https://fengyuanchen.github.io/cropperjs/)**: Integrado via componente Blade (`form-image-cropper`) e Alpine.js para recorte visual de imagens antes do upload.
 - **Editor Rico (Rich Text)**:
   - **[EasyMDE](https://github.com/Ionaru/easy-markdown-editor)**: Editor visual para anotações e descrições, persistindo os dados como **Markdown puro** no banco.
