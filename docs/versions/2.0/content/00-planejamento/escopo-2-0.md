@@ -38,7 +38,7 @@ As conexões entre os módulos existentes e as ideias de novas áreas — manute
 
 ## Corte do primeiro lançamento
 
-Essas áreas estão planejadas; todas não precisam ser construídas antes da primeira migração real. O primeiro marco utilizável deve preservar o núcleo atual com dados reconciliados. Veículos, diário e captura podem ser entregues nas próximas fatias sem quebrar o contrato de identidade e portabilidade.
+Essas áreas estão planejadas, mas nem todas precisam ser construídas antes da primeira migração real. O primeiro marco utilizável deve preservar o núcleo atual com dados reconciliados. Veículos, diário e captura podem entrar nas próximas fatias sem quebrar o contrato de identidade e portabilidade.
 
 Cada módulo só avança para implementação com campos, estados, ações, autorização, arquivos, auditoria, casos de erro e critérios de aceite definidos. As notas de [migrations](doc:migrations) e [enums](doc:enums) já iniciam esses contratos.
 
@@ -46,7 +46,7 @@ Cada módulo só avança para implementação com campos, estados, ações, auto
 
 Ficam explicitamente fora de escopo do primeiro lançamento: **app iOS próprio**, **sincronização bancária**, **colaboração entre usuários**, **conta conjunta**, **ditado/voz nativo no web** (delegado ao SO/dispositivo) e **chat com IA via Telegram, WhatsApp ou outros mensageiros**. Qualquer importação opcional do Apple Saúde depende de arquivo exportado pela pessoa e enviado no navegador, após validação do formato.
 
-Os contratos de IA, o chat central mínimo (web) e o CalDAV entram cedo no planejamento, mantendo todo cadastro manual funcional sem IA, sem chave e sem integrações externas. Busca semântica (RAG), Google Calendar por OAuth, Gmail por OAuth, expansão de ferramentas de escrita do assistente e ações proativas seguem em fases progressivas, sem quebrar o gate do primeiro lançamento migrável.
+Os contratos de IA, o chat central mínimo (web) e o CalDAV entram cedo no planejamento, mas todo cadastro manual segue funcionando sem eles. Busca semântica (RAG), Google Calendar por OAuth, Gmail por OAuth, expansão de ferramentas de escrita do assistente e ações proativas ficam em fases progressivas, sem bloquear o primeiro lançamento migrável.
 
 ## Portabilidade permanente
 
