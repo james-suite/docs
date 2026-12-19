@@ -53,7 +53,7 @@ Architectures are declarative: describe nodes, zones, and relationships; Aureliu
 
 Use a 4px grid for `x`, `y`, `width`, and `height`; do not overlap nodes. `label` is a short human phrase, `detail` contains the technical data, and `tag` identifies the category. The resulting SVG includes a title and description for screen readers, a legend built only from the types actually used, and an action to copy the vector on the page.
 
-The build produces `markdown/{id}.md`, `api/documents/{id}.json`, `api/graph.json`, `api/search.json`, `api/manifest.json`, JSON schemas, `llms.txt`, and `llms-full.txt`. These files are the preferred interface for agents; `dist/` is never an editing source.
+The build produces `markdown/{id}.md` (without frontmatter), `api/documents/{id}.json` (including metadata and recoverable Markdown `sections`), `api/diagrams/{id}.json`, `api/graph.json`, `api/search.json`, `api/search-index.json` (inverted index mapping normalized terms to documents and sections), `api/manifest.json`, JSON schemas, `llms.txt`, and `llms-full.txt`. These files are the preferred interface for agents; `dist/` is never an editing source.
 
 ## Visual sources
 
