@@ -78,10 +78,7 @@ Essas consultas devem ser protótipos de leitura sobre os registros existentes a
 - **Links / ler depois:** lista enxuta com URL, título, tags, nota e status (lido ou arquivado).
 - **Assinaturas:** visão sobre recorrências de Finanças (total mensal/anual e alertas de renovação). Doações fica só como tag normal.
 - **Janela de aviso e procedimento burocrático multi-passo:** objetos de primeira classe no 2.0 (ex.: avisar antes do prazo de cancelamento; renovação de documento ou transferência em etapas).
-
-### Ficou para depois (fora do 2.0)
-
-- **Casa (diário da casa dedicado):** Patrimônio (com árvore de cômodos e notas datadas) e Tarefas pós-execução cobrem o básico no 2.0. Módulo dedicado só entra se fizer falta depois.
+- **Casa (adendo 21/12/2026):** tela própria sobre a entidade de Patrimônio, sem duplicar modelo. Lista de imóveis (suporta mais de uma casa), cômodos navegáveis em árvore (`parent_id`), notas datadas e tarefas ligadas ao cômodo ou ao imóvel.
 
 ### Rejeitados (não reabrir)
 
