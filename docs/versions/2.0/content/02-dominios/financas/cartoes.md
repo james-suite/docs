@@ -8,12 +8,14 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, financas, migracao-2-0, compatibilidade-legado, migrations, enums
 source_refs: https://github.com/james-suite/james/blob/master/app/Models/FinancialCreditCardInvoice.php, https://github.com/james-suite/james/blob/master/app/Models/FinancialCreditCard.php
-updated: 2026-11-07
+updated: 2026-12-21
 ---
 
 ## Melhorias propostas
 
 Cartão tem instituição emissora opcional, nome, últimos dígitos opcionais, limite, moeda e regras de fechamento/vencimento. Não guardar PAN completo, CVV ou credenciais bancárias. A conta padrão de pagamento é uma sugestão; uma fatura poderá ser paga por várias contas e em várias datas.
+
+**Cartão de terceiro (21/12/2026):** um cartão pode pertencer a outra pessoa (`Party`, ex.: cartão do pai usado em caronas). Ele mantém datas de fechamento e vencimento da fatura (alimentando a previsão de saldo de 90 dias), não polui o limite próprio do usuário e gera automaticamente acerto a pagar para o dono do cartão (além de acertos a receber nos splits com amigos).
 
 A fatura congela suas datas efetivas e sua competência de referência. Alterar as regras do cartão só afeta ciclos futuros ainda não consolidados. Manter a convenção atual de compra no próprio dia do fechamento pertencer à fatura que fecha naquele dia, com possibilidade explícita de ajustar o ciclo real.
 
@@ -33,7 +35,9 @@ Pagamento excedente precisa de destino explícito: crédito do cartão ou rejei�
 
 Modelar plano de parcelas, número, valor, datas previstas e vínculo de cada parcela à fatura. Valor total e soma das parcelas devem coincidir; o arredondamento usa regra determinística. Distinguir compra parcelada de parcelamento/financiamento da fatura, que cria obrigação e encargos próprios.
 
-O plano deve definir o limite comprometido considerando parcelas futuras e créditos, e deixar esse critério visível. Uma compra parcelada não pode ser contada novamente toda vez que uma parcela entra na fatura. Estornos parciais mantêm referência à compra e à parcela; uma devolução comercial posterior ao fechamento pode aparecer em outro ciclo sem apagar o histórico.
+**Limite comprometido (21/12/2026):** soma todas as parcelas futuras não pagas e **exclui** assinaturas/recorrências futuras, espelhando o limite real do banco. O critério fica visível na tela do cartão. Uma compra parcelada não pode ser contada novamente toda vez que uma parcela entra na fatura. Estornos parciais mantêm referência à compra e à parcela; uma devolução comercial posterior ao fechamento pode aparecer em outro ciclo sem apagar o histórico.
+
+**Compra parcelada dividida (21/12/2026):** sem padrão fixo; sempre perguntar no lançamento se o acerto com o amigo nasce como obrigação única ou parcelado mês a mês.
 
 ## Entrega em etapas
 

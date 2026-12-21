@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, financas, cartoes, pessoas-empresas, compatibilidade-legado, migrations, migration-10-settlements, enum-payment-payer-type
 source_refs: https://github.com/james-suite/james/blob/master/app/Services/SettlementGroupService.php, https://github.com/james-suite/james/blob/master/app/Services/SettlementBalanceCalculator.php, https://github.com/james-suite/james/blob/master/app/Http/Requests/StoreSettlementGroupRequest.php
-updated: 2026-11-07
+updated: 2026-12-21
 ---
 
 ## Caso confirmado
@@ -33,6 +33,10 @@ Separar o grupo de despesa, seus participantes, suas cotas de consumo, contribui
 A parte própria é consumo/despesa pessoal; o que foi pago por outras pessoas ou adiantado para elas compõe obrigações, não a parcela de consumo do usuário. Uma despesa apenas organizada não gera lançamento em conta pessoal. Cada integração é explícita e idempotente; editar uma observação não recria transações.
 
 Acertos individuais continuam disponíveis: valor a receber, valor a pagar e liquidações parciais. Uma obrigação pode nascer de um rateio ou ser ligada diretamente à transação que originou o adiantamento/dívida. A contraparte é uma `Party` (pessoa ou organização), não uma tag.
+
+### Carona e grupos variáveis
+
+Em despesas recorrentes com grupo variável (ex.: carona no cartão do pai, paga ao pai no fim do mês), o fluxo oferece sugestão e repetição flexível do último grupo e valor, sem travar a composição dos participantes. Compra parcelada dividida sempre pergunta no lançamento se o acerto é obrigação única ou parcelado mês a mês.
 
 ### Pagamento de acerto não é uma tag nem uma nova despesa
 

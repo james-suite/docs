@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, financas, ia-e-memoria, pessoas-empresas, lugares-checkins, veiculos, migration-21-products, migration-06-transactions
 source_refs: https://ref.gs1.org/standards/genspecs/, https://ref.gs1.org/guidelines/2d-in-retail/
-updated: 2026-11-07
+updated: 2026-12-21
 ---
 
 ## Compras como fonte do histórico
@@ -23,7 +23,11 @@ Guardar a quantidade comprada e sua unidade de medida, além do valor bruto, des
 
 O histórico registra a data fiscal da compra, o preço observado, o produto, a filial/local quando conhecido e a origem da informação. Uma alteração posterior no nome do catálogo não modifica o texto e os valores originais da nota. Correções criam uma revisão rastreável da observação.
 
-Desconto de cabeçalho só entra no preço do produto quando estiver atribuído explicitamente a uma linha ou quando uma regra segura já o reconciliar. Não distribuir automaticamente desconto geral entre vários produtos. Promoções, quantidade, peso e preço por embalagem precisam continuar distinguíveis.
+Desconto global da nota é rateado proporcionalmente direto no valor dos itens na importação (decisão de 21/12/2026), podendo ser ajustado manualmente por unidade durante a conferência. Promoções, quantidade, peso e preço por embalagem precisam continuar distinguíveis.
+
+## Monitor de preços pessoal
+
+O monitor de preços acompanha apenas produtos e nichos escolhidos pelo usuário, de forma determinística e sem compra automática. A IA é usada o mínimo possível nesse acompanhamento.
 
 ## Filial, empresa e lugar
 

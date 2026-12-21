@@ -8,16 +8,46 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, cartoes, acertos, tags, ia-e-memoria, produtos-precos, migrations, enums, veiculos, migration-06-transactions, migration-07-payments, enum-payment-payer-type
 source_refs: https://github.com/james-suite/james/blob/master/app/Models/FinancialTransaction.php, https://github.com/james-suite/james/blob/master/app/Models/FinancialAccount.php, https://brasilapi.com.br/docs
-updated: 2026-11-07
+updated: 2026-12-21
 ---
 
 ## Proposta central
 
 Manter a experiência de registrar uma transação com descrição, data, valor, itens, tags e anexos. Internamente, separar três conceitos: o que aconteceu (`financial_transactions`), como o valor se divide (`financial_transaction_items`) e como foi pago (`financial_payments` e alocações). Uma compra poderá receber vários pagamentos, de várias contas ou instrumentos, em datas diferentes.
 
+O item é a unidade de split e o acerto é derivado. Tag e pessoa são dimensões independentes do mesmo item, sem split de tag por item. Exemplo: 2 salsichão R$ 36 (tag mercado) e 1 Coca R$ 12 (tag bebidas) divididos por 3 geram R$ 16 de consumo próprio, R$ 32 a receber em acertos e R$ 48 pagos na transação.
+
 Tags podem ser associadas ao cabeçalho da transação e, separadamente, aos itens. Transações simples sem itens continuam classificáveis no cabeçalho; em compras detalhadas, tags dos itens descrevem cada linha e as do cabeçalho descrevem a compra como um todo. A interface pode exibir o contexto combinado, mas não copia tags do cabeçalho para linhas nem duplica valores em relatórios.
 
 Exemplo: uma compra de R$ 150 tem um pagamento de R$ 50 por Pix e outro de R$ 100 no cartão. Continua sendo uma compra de R$ 150, com duas alocações. Pagar depois a fatura de R$ 100 movimenta banco e dívida do cartão; não cria outra despesa de R$ 100.
+
+## Repetir transações e estilo pessoal da IA
+
+O usuário conta com um facilitador para repetir lançamentos anteriores ou recorrentes com ajuste rápido de data, valor e participantes. Quando a IA ajuda a lançar ou sugerir, ela consulta o histórico do próprio dono para manter nomes, tags e padrões habituais dele, em vez de usar rótulos genéricos.
+
+## Decisões fechadas (grill-me 21/12/2026)
+
+- **Open Finance / Meu Pluggy fora:** nem como conector opcional. Entrada apenas manual ou por importação de arquivo (OFX, CSV, NFC-e). Sem "Pix detectado".
+- **Classificação manual no lançamento:** acerto com os 4 tipos fechados do James 1; presente é receita comum com tag, sem tocar saldo de pessoa.
+- **Cartão de terceiro:** ligado a uma pessoa, com fechamento e vencimento de fatura (alimenta a previsão de 90 dias), sem poluir o limite próprio e gerando automaticamente acerto a pagar ao dono do cartão (e a receber nos splits com amigos).
+- **Rateio de desconto global:** distribuído proporcionalmente direto no valor dos itens (sem manter campo solto de desconto na transação), com edição rápida do preço unitário na importação/NFC-e.
+- **Compra parcelada dividida:** sem padrão fixo; sempre perguntar no lançamento se o acerto é obrigação única ou parcelado mês a mês.
+- **Empréstimos e financiamentos (SAC e Price):** entram no schema 2.0 separando juros, amortização, saldo devedor e amortização antecipada.
+- **Multi-moeda:** focado em contas em outras moedas (`currency` por conta, padrão `BRL`); compras fora do país seguem podendo ser anotadas já convertidas.
+- **Sugestão-e-confirmação em importados:** na triagem OFX/CSV, sugerir vínculo com acerto em aberto quando houver match, sempre exigindo confirmação humana (nunca baixa automática).
+- **Assinaturas e Doações:** Assinaturas é uma visão sobre recorrências de Finanças (total mensal/anual e alertas de renovação); Doações fica como tag normal.
+
+## Previsão de saldo em 90 dias
+
+A previsão de 90 dias funciona em duas camadas: o código soma o que já está comprometido (recorrências, parcelas e faturas), e a IA estima o restante pelo histórico. A interface nunca apresenta o valor estimado como previsão calculada só por código.
+
+## Correções técnicas brasileiras
+
+- CNPJ alfanumérico em produção (não validar como apenas dígitos).
+- Fator de vencimento do boleto reiniciado (usar regra vigente da Febraban).
+- NFC-e QR v3 conforme NT 2025.001 e Pix BR Code (EMVCo).
+- Viés de centavos no split por item é matemático: registrar regra determinística de arredondamento e quem absorve o centavo residual.
+- Anedotas não comprovadas (como FITID duplicado em banco brasileiro) não viram premissa de arquitetura.
 
 ## Organização da compra e dos instrumentos
 
@@ -43,15 +73,13 @@ O usuário pode capturar uma NFC-e/XML ou imagem e revisar os campos extraídos 
 
 Cada pagamento declara quem pagou: usuário, contato ou desconhecido. Quando o usuário pagou, o instrumento pessoal é obrigatório e o efeito segue a conta ou o cartão selecionado. Quando um contato pagou, o custo pode ficar registrado sem criar débito pessoal; eventual obrigação nasce somente de uma decisão explícita no módulo de [acertos](doc:acertos). Custo do bem, consumo do usuário, contraparte e fluxo da conta são dimensões diferentes.
 
-## Descontos gerais e atribuição parcial
+## Descontos gerais na importação de NFC-e (exemplo fictício)
 
-Guardar o desconto original de cada linha e cada ajuste global da nota com procedência. Durante a revisão, permitir atribuir parte de um desconto global a um ou vários itens, informando valor e motivo. Mostrar o total do ajuste, quanto já foi atribuído e o saldo a distribuir.
+Por decisão de 21/12/2026, o desconto global é distribuído proporcionalmente direto no valor dos itens, sem manter campo solto de desconto na transação. Na importação ou revisão da nota, a pessoa pode editar rapidamente o preço unitário de cada item; o ajuste de centavos segue regra determinística visível.
 
-Exemplo de compra com R$ 150 brutos e R$ 15 de desconto global. Carne de 2 kg custa R$ 80, dois cafés custam R$ 50 e detergente custa R$ 20. A pessoa atribui R$ 10 à carne. O líquido conhecido da carne passa a R$ 70 e R$ 35/kg. Os R$ 5 restantes continuam como desconto global a distribuir. O total da compra permanece R$ 135. A interface informa a pendência de atribuição no preço por produto.
+Exemplo fictício de NFC-e (nenhum dado real de nota, chave, link ou comerciante): "Mercado Exemplo", 3 itens somando R$ 100,00 brutos (Arroz R$ 30,00, Café R$ 50,00, Sabão R$ 20,00), desconto global de R$ 10,00 e múltiplos pagamentos (R$ 40,00 em Pix e R$ 50,00 no cartão). Os R$ 10,00 de desconto são rateados proporcionalmente nos itens (Arroz R$ 27,00, Café R$ 45,00, Sabão R$ 18,00), totalizando R$ 90,00 líquidos, conciliados com os dois pagamentos.
 
-A equação passa a ser total da transação = soma dos líquidos dos itens + acréscimos globais ainda sem atribuição − descontos globais ainda sem atribuição. Uma alocação transfere o efeito do ajuste para a linha. Total da compra e pagamentos permanecem os mesmos. Desconto original de linha já discriminado na nota entra uma única vez.
-
-Uma nota pode ser confirmada financeiramente com ajuste global residual identificado e conciliado. O histórico de produto guarda o preço conhecido e a pendência de cobertura. O indicador Minha inflação considera somente observações com desconto/acréscimo atribuível resolvido. Permitir distribuir o saldo restante em outra revisão e atualizar derivados rastreáveis.
+O desconto original discriminado na própria linha da nota entra uma única vez. O valor histórico do produto usa o preço líquido do item já rateado.
 
 ## Entrada simples sem documento fiscal
 
