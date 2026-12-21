@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento
 related: modelo-de-dados, componentes-tecnicos, enums, migrations, ui-ux-2-0, ia-e-memoria, chat-central, assistente-pessoal-rag, decisoes-e-pendencias
 source_refs:
-updated: 2026-12-07
+updated: 2026-12-21
 ---
 
 ## Direção confirmada
@@ -17,11 +17,19 @@ Laravel com Livewire, Blade, Flux 2 gratuito e o starter kit oficial disponível
 
 O produto mantém os módulos reconhecíveis do James atual e reorganiza a persistência que limita múltiplos pagamentos, cartões e histórico. Código de domínio validado pode inspirar a implementação; a reescrita não é motivo para abandonar regras úteis.
 
-## Implantação no servidor
+## Implantação, instalação, atualização e ciclo de vida
 
-Executar o James diretamente no servidor, com PHP e extensões, servidor HTTP, PostgreSQL, Meilisearch e demais serviços escolhidos instalados e gerenciados pelo sistema operacional. Workers de fila e serviços auxiliares persistentes têm processos supervisionados; o scheduler executa pelo agendador do servidor. Desenvolvimento segue instalação direta, substituindo a escolha anterior de Sail.
+O James 2.0 roda em servidor dedicado com HTTPS obrigatório (Caddy padrão: Let's Encrypt automático para domínio público; `tls internal` ou Tailscale HTTPS para rede local).
 
-Manter código, configuração e dados persistentes identificados para atualização e backup. O procedimento de atualização deve prever dependências, migrations, caches e reinício dos processos persistentes. Integrações podem se comunicar por API ou processo auxiliar conforme a necessidade concreta. A decisão de implantação é operar sem Docker.
+- **Instalação oficial (21/12/2026):** instalador bare-metal em um comando focado em **Debian e Ubuntu LTS**, mais **Docker Compose oficial** para qualquer outro sistema, com volumes documentados para arquivos e modelos. Desinstalação limpa remove o que foi instalado sem deixar lixo no host.
+- **Update em dois canais:** `master` e `release`, com aviso na interface. No bare-metal (sem Docker), o update usa release imutável com symlink, nunca extraindo por cima da versão ativa. Upgrade major fica fora do update normal.
+- **Primeiro uso estilo FitFolio:** uma pergunta por tela, progresso fino, conta e senha depois da prévia e sem tour de coach-mark. Dado pessoal é opcional e pulável; dado sensível (CPF, RG, Pix) fica em tela própria opcional depois da privacidade, com motivo por campo e acesso da IA desligado por padrão. Pix reaproveita o perfil com vários identificadores; perfil e pessoas aceitam vários telefones e e-mails. Animação pixel/dither só entra em login, primeiro uso e empty state, respeitando `prefers-reduced-motion`.
+- **Proteção do primeiro acesso:** token descartável de bootstrap impresso no terminal ao fim da instalação (expira após uso ou tempo; renovável via CLI), liberando o onboarding web com segurança.
+- **Módulos e integrações:** esconder módulo é diferente de desativar e diferente de apagar (`esconder ≠ desativar ≠ apagar`); módulos não-core ocultáveis somem da navegação, feed e ferramentas da IA sem apagar dado. Evitar FK obrigatória entre módulos opcionais. Offline serve para captura, não offline-first.
+- **Conta Google institucional e GPS:** testar e tratar conta Google institucional além do Gmail pessoal (BYO OAuth documentado + degradação limpa se o admin bloquear algum escopo, ex.: `.ics`). GPS é coletado apenas sob demanda em módulos/ações explícitas (Lugares/check-in, Viagens, abastecimento/oficina), nunca em segundo plano, retido junto ao registro e apagável quando o usuário quiser.
+- **Imposto de integração:** toda integração externa apodrece com o tempo; o desenho sempre degrada para o uso manual sem perder dado.
+
+Manter código, configuração e dados persistentes identificados para atualização e backup. O procedimento de atualização prevê dependências, migrations, caches e reinício dos processos persistentes.
 
 ## Instalação pessoal
 
@@ -33,7 +41,7 @@ Contato, empresa e participante de rateio pertencem ao catálogo do próprio usu
 
 O sistema inicia com o banco **vazio (`users = 0`)**, sem seeder prévio de usuário:
 
-- **Setup único (`/setup`):** enquanto não existir nenhuma conta cadastrada, qualquer acesso redireciona para a tela única de criação de conta solicitando **Nome, E-mail e Senha**. O cadastro roda em transação com lock atômico de instalação (`Cache::lock` + verificação `User::count() === 0`) e **desabilita `/setup` permanentemente** após criar o usuário proprietário; a partir daí existe apenas `/login`.
+- **Token de bootstrap e setup único (`/setup`):** ao fim da instalação, um token descartável é impresso no terminal (expira após uso ou tempo; renovável via CLI) para liberar o onboarding web. Enquanto não existir conta, `/setup` roda em transação com lock atômico (`Cache::lock` + `User::count() === 0`) e **se desabilita permanentemente** após criar o usuário proprietário; a partir daí existe apenas `/login`.
 - **Perfil pessoal completo nas Configurações:** o usuário pode preencher e manter dados pessoais relevantes (como **CPF, RG, data de nascimento, telefone, endereço, chave Pix** e identificadores úteis) em seu perfil. Campos sensíveis usam criptografia em repouso e contam com chave explícita de permissão para decidir se o [Chat central](doc:chat-central) pode consultá-los.
 
 O mecanismo de bootstrap mantém a cardinalidade inicial na aplicação. O banco conserva PKs e FKs convencionais, permitindo várias linhas em `users` e espaços pessoais independentes. Nunca inferir propriedade por `users.first()` ou por um ID fixo.
@@ -95,7 +103,7 @@ Number padroniza a apresentação numérica e monetária. Carbon atende datas e 
 
 A matriz em [Componentes técnicos](doc:componentes-tecnicos) registra os candidatos concretos do SGE e do James atual, o modo de reaproveitamento e os limites de cada peça. A regra geral é portar comportamentos com contrato útil e adaptar ao domínio pessoal do James; não importar regras acadêmicas do SGE nem carregar limitações do modelo 1.x. Só extrair uma biblioteca compartilhada quando dois projetos precisarem do mesmo contrato estável e a dependência puder ser mantida e testada sem acoplamento aos domínios.
 
-Adotar Scout com Meilisearch para busca textual e seletores pesquisáveis, aproveitando a integração do SGE. Consultas estruturadas, integridade e cálculos continuam no PostgreSQL/Eloquent. O contrato de escopo e indexação está em [Componentes técnicos](doc:componentes-tecnicos). Os contratos de memória em três camadas (fonte factual, índice derivado e memória confirmada) e o roteador de contexto entram desde a fundação, enquanto a busca semântica vetorial segue avaliada na fase de [RAG](doc:assistente-pessoal-rag).
+**Meilisearch desde a fundação (21/12/2026):** busca textual e semântica usam Meilisearch desde o início do James 2.0. Consultas estruturadas, integridade e cálculos continuam no PostgreSQL/Eloquent. O contrato de escopo e indexação está em [Componentes técnicos](doc:componentes-tecnicos). Os contratos de memória em três camadas (fonte factual, índice derivado e memória confirmada) e o roteador de contexto também entram desde a fundação.
 
 ## Contratos compartilhados de integração
 
