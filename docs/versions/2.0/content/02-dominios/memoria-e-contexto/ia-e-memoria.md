@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio, IA
 related: planejamento-2-0, modelo-de-dados, financas, produtos-precos, tags, agenda-tarefas, diario, lugares-checkins, notificacoes, chat-central, assistente-pessoal-rag, migrations, enums
 source_refs: https://laravel.com/docs/13.x/ai-sdk, https://github.com/CopilotKit/OpenBot
-updated: 2026-12-07
+updated: 2026-12-21
 ---
 
 ## Princípio central: na fundação, mas opcional por desenho
@@ -45,14 +45,20 @@ O James separa três camadas com contratos e ciclos de vida distintos:
 
 1. **Fonte factual:** os registros tipados dos módulos (transações, pagamentos, faturas, eventos, veículos, documentos, entradas de diário, lugares). É sempre a única fonte oficial dos fatos.
 2. **Índice derivado:** trechos, resumos e embeddings reconstruíveis, sempre armazenando fonte (`record_id`), revisão (`source_revision`), modelo e versão do chunker. Editar, arquivar fora do escopo, revogar acesso ou apagar a fonte invalida imediatamente seus trechos, vetores e resumos.
-3. **Memória confirmada:** preferências e fatos pessoais que o usuário visualiza, corrige, confirma e apaga em painel próprio. Qualquer inferência produzida pelo modelo permanece como **candidata** até confirmação explícita; fatos temporais guardam validade e origem.
+3. **Memória confirmada:** preferências e fatos pessoais que o usuário visualiza, corrige, confirma e apaga em painel próprio. A memória nasce só do que o dono escreveu ou validou. Qualquer inferência do modelo fica como candidata até confirmação explícita, e todo fato lembrado carrega validade temporal (quando passou a valer e quando deixou).
+
+### Rotina noturna (sleep) de memória em duas fases
+
+Por decisão de 21/12/2026, a consolidação noturna roda em duas fases:
+- Fase 1 faz apenas higiene não-destrutiva: deduplica cópias exatas, reindexa e marca memórias possivelmente obsoletas como candidatas.
+- Fase 2 concentra edição, fusão semântica e poda, sempre esperando aprovação do dono e sem apagar histórico.
 
 ## Controle de contexto explícito
 
 Antes de montar qualquer prompt, o backend aplica um pipeline determinístico de contexto:
 
 1. **Roteador explícito e Skills sob demanda (`SKILL.md`):** classifica a entrada em **busca textual**, **consulta numérica**, **ação** ou **não suportado** (evitando enviar consultas simples ou não permitidas ao modelo sem necessidade). Seguindo o padrão `managed-skills` (como em [OpenBot (Nightly Labs)](https://github.com/nightly-labs/openbot)), mantém apenas um catálogo mínimo (nome + descrição curta) de *skills* por domínio (`financas`, `agenda`, `veiculos`, `gmail-triagem`, `agendamentos-filtros` etc.) e carrega o `SKILL.md` completo e suas ferramentas **somente** quando relevantes para a solicitação atual.
-2. **Recuperação híbrida:** combina **SQL/Actions** para valores, saldos e relações tipadas; **busca textual** (Scout/Meilisearch) para termos exatos; e **busca vetorial** (na Fase 15 de RAG) para significado em texto livre.
+2. **Recuperação híbrida e camadas de contexto:** antes de acionar RAG, o roteador monta o contexto em camadas em vez de despejar tudo no prompt. O pacote de evidência é limitado e deduplicado, e a busca declara sua completude (quando não varreu tudo). Combina SQL/Actions para valores, saldos e relações tipadas com o **Meilisearch desde a fundação** (busca textual e semântica).
 3. **Orçamento, compactação e retenção (`retain`):** impõe limites explícitos de fontes, quantidade de trechos, janela de período e tamanho máximo de contexto, filtrados por `user_id` e permissões no servidor. No Chat Central contínuo, aplica **janela deslizante** nas mensagens recentes, monitor de uso da janela e **compactação progressiva** do histórico antigo — precedida por extração (`retain`) de fatos/preferências candidatas para a memória confirmada (evitando "amnésia de compactação"), mantendo Side Chats isolados quando configurado.
 4. **Validação de citações e abstenção:** toda referência retornada pelo modelo é validada contra os registros autorizados antes de ser exibida. Sem evidência suficiente, a resposta declara claramente que não encontrou dados — sem completar lacunas com palpite.
 

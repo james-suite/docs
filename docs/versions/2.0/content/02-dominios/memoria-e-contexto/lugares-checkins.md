@@ -8,14 +8,16 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, pessoas-empresas, diario, ia-e-memoria, migrations
 source_refs: https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/getCurrentPosition, https://brasilapi.com.br/docs, https://operations.osmfoundation.org/policies/tiles/, https://www.openstreetmap.org/copyright
-updated: 2026-11-07
+updated: 2026-12-21
 ---
 
 ## Começar por eventos compreensíveis
 
 Separar lugar (places) e visita/check-in (visits). Um lugar pode ser uma empresa/filial, casa ou local livre. A visita registra quando e como a presença foi informada e pode guardar uma posição pontual, com sua precisão, quando disponível. Registrar “estive na oficina” já tem valor sem coordenadas.
 
-Guardar início/fim, fuso observado, precisão quando houver, origem da captura e data de recebimento. Uma compra ou descrição de cartão pode sugerir o local, mas não prova que a pessoa esteve lá. Inferências ficam pendentes de confirmação.
+Guardar início/fim, fuso observado, precisão quando houver, origem da captura e data de recebimento. Toda visita detectada ou inferida por compra nasce como candidata e nunca vira fato silencioso. Um check-in manual também pode gerar candidata a visita vinculada ao lugar.
+
+Ficam fora de escopo captura total contínua, timeline ou GPS em segundo plano e memória que aprende sozinha sem validação do dono.
 
 Um lugar também pode representar um estabelecimento de uma empresa, com identificador de filial e endereço fiscal. Uma nota pode sugerir o posto/mercado exato, mas isso só atualiza a relação da compra com o lugar após correspondência confiável ou revisão. Registrar o endereço do estabelecimento não exige inventar latitude/longitude nem criar uma visita.
 

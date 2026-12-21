@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, lugares-checkins, ia-e-memoria, tags, migrations
 source_refs:
-updated: 2026-11-14
+updated: 2026-12-21
 ---
 
 ## Vários diários
@@ -20,6 +20,8 @@ Arquivar um diário conserva suas entradas e revisões, mantendo consulta histó
 ## Experiência inicial
 
 Permitir texto livre em Markdown, título opcional, data do acontecimento, data de escrita, fuso, tags e vínculos a documentos privados. Uma entrada pode falar de um dia inteiro ou de um instante. Distinguir essa precisão em vez de inventar horário meia-noite para todo registro. Enviar um arquivo pelo diário cria um Document; ele aparece também na biblioteca.
+
+O diário oferece uma inbox sem destino obrigatório e ressurgimento ocasional de notas antigas sem culpa (sem streak, sem meta nem cobrança). Markdown exportável é o formato canônico de saída: o export precisa restaurar também regras, templates e consultas salvas versionados, não só os registros crus.
 
 Vincular pessoas, empresas, lugares, visitas, tarefas, compras e eventos de veículo sem copiar seus dados para dentro do texto. Oferecer captura rápida pelo celular e revisão posterior no desktop. Humor e contexto podem ser catálogos opcionais; não exigir formulários longos para escrever uma nota.
 
