@@ -14,7 +14,7 @@ source_refs: https://github.com/james-suite/james/blob/master/README.md, https:/
 
 O James é um ERP pessoal e auto-hospedado. A proposta é manter uma fonte única de verdade para informações que normalmente ficam espalhadas entre planilhas e aplicações: contatos, finanças e acertos de despesas.
 
-O projeto segue uma filosofia opinativa (*Omakase*): as funcionalidades são priorizadas de acordo com o fluxo de trabalho do próprio projeto. Os módulos futuros listados no [roadmap](doc:roadmap) são planos, não funcionalidades já disponíveis.
+O projeto segue uma filosofia opinativa (*Omakase*): as funcionalidades são priorizadas de acordo com o fluxo de trabalho do próprio projeto. A documentação `1.x` cobre apenas os módulos já implementados; o planejamento de novos módulos fica na [versão 2.0](../../index.html).
 
 ## Escolhas técnicas
 
@@ -29,4 +29,4 @@ Os detalhes e as referências de implementação estão em [Stack e tecnologias]
 
 ## Como ler esta documentação
 
-As páginas distinguem funcionalidades ativas, decisões registradas e planos futuros. O conteúdo técnico aponta para arquivos do repositório da aplicação sempre que uma afirmação depende da implementação.
+Todas as páginas desta versão descrevem funcionalidades já implementadas e decisões registradas. O conteúdo técnico aponta para arquivos do repositório da aplicação sempre que uma afirmação depende da implementação.

@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "framework": {
     "name": "Aurelius",
-    "version": "0.6.0"
+    "version": "1.0.0"
   },
   "brand": {
     "title": "James",
@@ -194,7 +194,7 @@
     "paper2": "#f1eeee",
     "ink": "#2b2b2b",
     "muted": "#4e4e4e",
-    "soft": "#777777",
+    "soft": "#636363",
     "rule": "rgba(43, 43, 43, 0.14)",
     "accent": "#c76a00",
     "accentTint": "rgba(199, 106, 0, 0.16)",
@@ -203,5 +203,22 @@
   "footer": {
     "left": "James · planejamento dos módulos",
     "right": "Fonte para pessoas e agentes · Aurelius"
+  },
+  "types": {
+    "decision": true,
+    "question": true,
+    "proposal": true
+  },
+  "glossary": {
+    "settlement": ["acerto", "acertos", "liquidacao", "liquidação"],
+    "transaction": ["transacao", "transação", "lancamento", "lançamento"],
+    "recurrence": ["recorrencia", "recorrência"],
+    "invoice": ["fatura"],
+    "party": ["pessoa", "empresa", "contato"]
+  },
+  "budget": {
+    "pageMaxTokens": 6000,
+    "sectionMaxTokens": 1500,
+    "siteMaxTokens": 200000
   }
 }

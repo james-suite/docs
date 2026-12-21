@@ -1,7 +1,7 @@
 ---
 id: funcionalidades
 title: Funcionalidades
-description: Mapa dos módulos ativos, das integrações entre eles e dos recursos ainda planejados.
+description: Mapa dos módulos ativos e das integrações entre eles no James 1.x.
 type: overview
 status: observed
 visibility: public
@@ -44,9 +44,7 @@ Models de negócio que usam `LogsActivity` deixam um diff dos campos alterados. 
 
 ## Status da documentação
 
-As páginas marcadas como `observed` descrevem comportamentos encontrados no código atual. Itens do [Roadmap](doc:roadmap) são intenções futuras e não devem ser tratados como funcionalidades disponíveis.
-
-Os módulos planejados incluem veículos e saúde/treinos. Eles permanecem separados do mapa de funcionalidades ativas para evitar expectativa de telas que ainda não existem.
+Todas as páginas da versão `1.x` estão marcadas como `observed` e descrevem apenas funcionalidades já implementadas no código. O planejamento de novos módulos fica na [documentação da versão 2.0](../../index.html).
 
 ## Por onde começar
 

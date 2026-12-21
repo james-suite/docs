@@ -1,16 +1,16 @@
 ---
 id: roadmap
-title: Roadmap
-description: Módulos ativos, planejados e limites conhecidos do James.
-type: planning
-status: proposed
+title: Módulos ativos
+description: Módulos implementados no James 1.x.
+type: overview
+status: observed
 visibility: public
-tags: roadmap, planejamento, produto
+tags: módulos, produto
 related: home, funcionalidades, contribuicao
 source_refs: https://github.com/james-suite/james/blob/master/README.md
 ---
 
-Visão geral dos módulos desenvolvidos e planejados para o James.
+Visão geral dos módulos já implementados no James 1.x.
 
 ## Módulos Ativos
 
@@ -21,9 +21,4 @@ Visão geral dos módulos desenvolvidos e planejados para o James.
 - **Notificações & Telegram**: Pipeline de notificações multi-canal (Database, Telegram Bot e E-mail) com níveis de alerta, metadados estruturados e contador em tempo real.
 - **Auditoria & Logs**: Rastreabilidade completa de alterações em models de negócio (Spatie Activitylog) com visualizador de diffs de valores e identificação de rotinas automáticas.
 
-## Módulos Futuros
-
-- **Veículos**: Inspirado no [Drivvo](https://www.drivvo.com/), com foco em abastecimentos, despesas, manutenções, custos e lembretes.
-- **Calendário & Agenda**: Centralização de eventos, compromissos e lembretes, com integração progressiva aos demais módulos.
-- **Saúde & Treinos**: O módulo de treinos será desenvolvido junto ao módulo de Saúde e inspirado no [openGym](https://opengym.duarte-santos.ch/), contemplando rotinas, exercícios, progressão e histórico de evolução.
-- **Patrimônio**: Cadastro e acompanhamento de bens e evolução patrimonial.
+O planejamento de novos módulos fica exclusivamente na [documentação da versão 2.0](../../index.html).
