@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio, IA
 related: ia-e-memoria, assistente-pessoal-rag, arquitetura-2-0, componentes-tecnicos, referencias-open-source, fases-2-0, decisoes-e-pendencias, financas, cartoes, acertos, produtos-precos, agenda-tarefas, veiculos, diario, lugares-checkins, documentos-arquivos, notificacoes
 source_refs: https://github.com/CopilotKit/OpenBot, https://laravel.com/docs/13.x/ai-sdk
-updated: 2026-12-07
+updated: 2026-12-21
 ---
 
 ## Papel no produto
@@ -23,7 +23,10 @@ O desenho combina duas referências técnicas principais:
 ## Experiência de conversa, Side Chats e propostas
 
 - **Chat Central único e contínuo:** histórico persistente por usuário/espaço (`ai_conversations` e `ai_messages`), sem lista descartável de "novas conversas". O fio principal acompanha o dia a dia com retenção própria (separada da auditoria vitalícia).
-- **Side Chats sob demanda (por assunto):** o usuário pode abrir **Side Chats** dedicados a tópicos com começo, meio e fim (ex.: `# Viagem Serra 2026`, `# Revisão 60 mil km`, `# TCC / Semestre`, `# IR 2026`), definindo o **escopo de módulos**, **instruções fixas opcionais do tópico** e se o fio **compartilha memória com o Chat Central** ou opera **isolado**. Ao concluir o assunto, o Side Chat pode ser arquivado ou excluído sem poluir o Chat Central (promovendo apenas o resumo útil para a memória confirmada, se desejado).
+- **Side Chats como preset funcional sem persona:** o usuário pode abrir Side Chats dedicados a tópicos com começo, meio e fim (ex.: `# Viagem Serra 2026`, `# Revisão 60 mil km`, `# IR 2026`), definindo nome, cor/ícone, módulos/ferramentas permitidos, orçamento, aprovações (`Sempre` / `Só arriscado` / `Nunca`), memória de escopo e rotina opcional. Não há persona separada: o assistente mantém sempre a mesma voz do James. O chat principal orquestra e recebe resumos.
+- **Duas mensagens seguidas:** quando o usuário envia outra mensagem durante uma tarefa em andamento, a interface oferece escolha visível entre interromper, enfileirar ou complementar, sem interrupção acidental por padrão.
+- **Origem visível e templates:** cada mensagem indica se veio de código determinístico ou de IA. Templates de prompt servem apenas para prompts.
+- **Card único de interrupção e ação:** toda decisão humana (aprovação de IA, retomada de rotina, erro ambíguo, memória candidata) usa o mesmo componente padrão de card.
 - **Fila FIFO persistente por fio:** inspirado no [OpenBot (Nightly Labs)](https://github.com/nightly-labs/openbot), mensagens e rotinas disparadas em sequência entram numa fila persistida por fio (`queued`, `running`, `paused`, `cancelled`), permitindo **pausar, retomar ou cancelar** execuções em andamento e sobreviver a reinícios do worker sem conflito de concorrência.
 - **Manejo de contexto e proteção contra amnésia:** janela deslizante para mensagens recentes com monitor de uso da janela e compactação progressiva do histórico antigo em bloco recolhível revisável. Antes de compactar ou arquivar um Side Chat, roda uma etapa de **extração (`retain`)** de fatos/preferências candidatas para a memória confirmada, evitando que decisões importantes se percam no resumo.
 - **Streaming e transparência:** respostas exibidas progressivamente, com indicação clara das ferramentas consultadas, fontes clicáveis (validando existência e permissão antes de renderizar) e abstenção explícita quando não houver evidência suficiente.
@@ -98,7 +101,12 @@ Inspirado em fluxos de automação pessoal (como Muse.ai), o James separa rotina
 - **Regras declarativas (JSON tipado, nunca PHP dinâmico):** quando o usuário pede um filtro específico em linguagem natural (ex.: *"todo dia às 8h, olha o Gmail não lido de `@ufsm.br` ou com 'prova'/'matrícula', ignora newsletters e só resume se achar algo"*), a IA gera uma **proposta de regra em JSON validado por schema** (`AND`/`OR`/`NOT`, remetente/domínio, regex segura, tags, valores, janela de tempo e deduplicação) — **nunca código PHP gerado ou executado via `eval()`**. Após aprovação do usuário, o motor fixo em PHP executa a regra com `0` tokens e só aciona IA nos itens filtrados quando o passo opcional de síntese/classificação estiver ativo; a rotina também fica listada e editável pela UI.
 - **Skills modulares sob demanda (`managed-skills` / `SKILL.md`):** inspirado no padrão `resources/managed-skills/` do [OpenBot (Nightly Labs)](https://github.com/nightly-labs/openbot), instruções específicas de cada módulo e do motor de filtros ficam em arquivos `SKILL.md` curtos com metadados leves, carregados no contexto apenas quando o roteador identificar relação com a tarefa atual. Todos os arquivos `SKILL.md` são versionados e revisados como código próprio (nunca importados cegamente de terceiros), evitando *prompt injection* voluntário e ataques de *supply chain*.
 - **Ponte com o PC via MCP (`/mcp`):** clientes no computador do usuário (como OpenBot, Claude ou Gemini) conectam-se diretamente ao endpoint **MCP Streamable HTTP** do James autenticado com Bearer Token (Sanctum) por escopo, usando as mesmas ferramentas allowlisted e Policies do domínio — sem exigir uma API REST paralela.
-- **Limites de segurança:** toda rotina agendada possui frequência configurável, orçamento máximo de tokens quando usar IA, registro em auditoria e **nunca executa ação financeira ou destrutiva automaticamente** — no máximo publica um aviso na central de [Notificações](doc:notificacoes) ou cria uma proposta pendente no Chat Central.
+- **Orçamento em três moedas e modo código:** o controle de proatividade e uso soma teto de custo/tokens, limite de notificações proativas por dia e limite de execuções. Existe também um modo código de conversa, separado do chat normal, em que a IA responde com código/diff e executa em sandbox.
+- **Agendador durável e rotina independente:** rotinas vivem num agendador persistido no Postgres com card de retomada se o servidor reiniciar ou pausar no meio. Cada rotina é independente do sidechat, funciona até sem IA (código puro) e só aponta onde entregar o resultado (notificação, chat principal ou sidechat).
+- **Briefing matinal:** entregue apenas na tela inicial e via Push no celular (sem envio no WhatsApp), com horário padrão 07h00 configurável.
+- **Perfis de vencimento:** criáveis pelo usuário, com os 4 perfis de fábrica como padrão editável e sobrescrevível por item.
+- **Regras da frente 7 (fechadas em 21/12/2026):** harness de qualificação de modelo (suíte enxuta de casos reais antes de confiar num provedor em rotinas); limite de postagem do dono desligado por padrão (lançamento por rotina só abaixo de teto configurável com auditoria; dinheiro saindo, cancelamento e exclusão sempre pedem confirmação); `shadow-first` para rotina ou regra nova (dry-run até liberação); pergunta de triagem que vira regra determinística com reaplicação retroativa em preview/diff; ação externa ou mutável ambígua nunca retentada sozinha (pausa e pede decisão humana).
+- **Limites de segurança:** toda rotina agendada possui frequência configurável, orçamento máximo, registro em auditoria e respeita a regra dura de que **o James nunca compra nem navega para comprar** (no máximo resume opções e entrega link direto).
 - **O que fica fora:** notificações de código/repositórios (como **GitHub**) permanecem fora do James (no PC do usuário / OpenBot), salvo se chegarem indiretamente por regra de filtro no Gmail.
 
 ### Credenciais opacas para login em background (*Blind Credential Injection*) — proposta
@@ -111,15 +119,29 @@ Para permitir que o agente ou rotinas agendadas consultem portais externos em ba
 - **Pausa em 2FA/CAPTCHA, modo assistido e bloqueio de bancos:** se o portal exigir 2FA/OTP, CAPTCHA ou verificação humana, a execução em background **pausa** e notifica o usuário para concluir manualmente (ou operar em fluxo assistido sem salvar senha, onde o usuário autentica e delega apenas a leitura) — o agente nunca tenta burlar CAPTCHA ou proteções anti-bot. Credenciais bancárias ou ações financeiras/destrutivas ficam bloqueadas para automação em background.
 - **Auditoria sem segredos:** todo uso registra `credential_id`, domínio de destino, rotina/`ai_run_id`, instante e resultado (`succeeded`, `blocked_domain_mismatch`, `paused_for_2fa_or_captcha`, `failed`) em `credential_usage_logs` ([Migration 12](doc:migration-12-ai)).
 
-## Canal único: navegador (web)
+## Canais: navegador, ditado local, MCP e WhatsApp
 
-O chat central opera **exclusivamente pela interface web do James** (Livewire/Flux UI), com streaming, histórico persistente, citações clicáveis, propostas interativas e painel de políticas de confiança.
+O chat central roda na interface web (Livewire/Flux UI), com streaming via Reverb, histórico persistente, citações clicáveis, propostas interativas e painel de políticas de confiança.
 
-- **Sem mensageiros externos para conversa com IA:** não haverá conversa com o modelo via Telegram, WhatsApp ou outros mensageiros. Toda interação com o chat acontece no navegador.
-- **Sem ditado/voz nativo no web:** entrada por voz/ditado fica fora de escopo — o usuário utiliza as ferramentas de ditado do próprio sistema operacional (desktop) ou teclado do celular diretamente no campo de texto.
-- **Notificações permanecem independentes:** alertas e lembretes continuam no módulo de [Notificações](doc:notificacoes), exclusivamente via central interna, Web Push e e-mail.
+- **Ditado por voz sim, TTS não:** modelo local baixado no primeiro uso com consentimento explícito; o texto cai no composer para revisão e nunca envia sozinho. Leitura em voz alta (TTS) fica fora de escopo.
+- **MCP externo (`/mcp`):** clientes externos (ex.: `agy`) podem se conectar como clientes MCP do James. Conversas externas podem ser registradas no chat ou sidechat com proveniência marcada; fato extraído nasce candidato até confirmação; gravar conversa exige escopo de token separado. A autorização de ferramenta no `laravel/mcp` é manual (`shouldRegister()` por ferramenta), com *lethal trifecta* tratada como regra de sessão.
+- **WhatsApp (integração própria, nunca via `/mcp`):** número pessoal geral com volume baixo e espaçado, tudo passando por fila e rate-limit. O driver técnico fica em aberto no planejamento para escolha na implementação (definir apenas interface, fila e rate-limit agora).
+- **Notificações independentes:** alertas seguem no módulo de [Notificações](doc:notificacoes) via central interna, Web Push e e-mail (briefing matinal apenas na tela inicial e Push).
 
-## O que permanece em aberto para validação
+## Navegador headless (Playwright) com cofre no 2.0
 
-- Formato exato de streaming e eventos de proposta na UI Livewire/Flux (avaliando Reverb/Echo vs. streaming HTTP/SSE no protótipo da Fase 07).
-- Granularidade inicial da tabela de confiança (`tool_trust_policies`) por ferramenta, escopo e destinatário, e prazo de expiração das propostas pendentes.
+Por decisão de 21/12/2026, o navegador headless com Playwright e cofre de credenciais opacas entra no 2.0 para operar sites sem API. Vale a regra dura: **o James nunca compra nem navega para comprar**. No máximo resume opções e entrega link direto.
+
+## Armadilhas e notas técnicas de IA
+
+- Ollama: enviar `tools` e `format` na mesma requisição suprime a tool call em silêncio.
+- Embeddings e busca: o SDK de IA do Laravel não cobre embedding/rerank local; busca textual e semântica usam **Meilisearch desde a fundação** (decisão fechada). `bge-m3` é candidato a teste para pt-BR, observando prefixo e truncamento.
+- Chunking por registro tipado, nunca por documento genérico.
+- Classificação de transação pela IA escolhe entre tags existentes, sem criar tag nova automaticamente.
+- Rotina assistida pode ser promovida a rotina determinística em código revisado, sem executar código gerado em tempo de execução.
+- Aplicar egress por tarefa (não só modelo por tarefa) e exibir transparência de recuperação como recurso.
+
+## O que permanece em aberto
+
+- Escolha do driver técnico do WhatsApp na implementação (interface, fila e rate-limit já entram no planejamento).
+- Granularidade inicial da tabela de confiança (`tool_trust_policies`) e prazo de expiração das propostas pendentes.

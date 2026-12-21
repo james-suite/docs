@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio, IA
 related: ia-e-memoria, chat-central, diario, lugares-checkins, financas, veiculos, modelo-de-dados, migration-12-ai, componentes-tecnicos, fases-2-0, decisoes-e-pendencias
 source_refs: https://platform.openai.com/docs/guides/embeddings, https://github.com/pgvector/pgvector, https://github.com/CopilotKit/OpenBot
-updated: 2026-12-07
+updated: 2026-12-21
 ---
 
 ## Visão
@@ -60,7 +60,7 @@ Manter três coisas distinguíveis:
 - **Índice derivado:** trechos, resumos de busca e embeddings reconstruíveis que apontam para fonte e revisão. Embedding é uma lista numérica usada para comparar proximidade semântica; não é um fato novo nem substitui o texto original.
 - **Memória confirmada:** preferências ou fatos pessoais que a pessoa vê, corrige, confirma e apaga. Inferências do modelo ficam como candidatos até essa confirmação; fatos temporais guardam validade e fonte.
 
-A busca textual do James usa Scout com Meilisearch, conforme [Componentes técnicos](doc:componentes-tecnicos), e as consultas estruturadas usam PostgreSQL/Eloquent. Usar essa base como referência na avaliação do RAG. Se a recuperação semântica melhorar as perguntas representativas, avaliar os recursos semânticos do Meilisearch e `pgvector` no PostgreSQL, considerando escopo, custo, revogação e operação. Selecionar um backend por índice semântico. Um índice aproximado como HNSW só entra após medir latência e cobertura. A dimensão do vetor corresponde ao modelo escolhido, com versão do modelo e da divisão em trechos registrada para reindexação.
+A busca textual e semântica do James usa **Meilisearch desde a fundação** (decisão fechada em 21/12/2026), e as consultas estruturadas usam PostgreSQL/Eloquent. Um índice aproximado só entra após medir latência e cobertura. A dimensão do vetor corresponde ao modelo escolhido, com versão do modelo e da divisão em trechos registrada para reindexação.
 
 Contrato lógico futuro, não migration obrigatória do núcleo:
 
@@ -102,7 +102,7 @@ Guardar telemetria mínima: `ai_run_id`, tarefa, conexão/modelo e versões, fon
 
 1. **Fases 02 e 07:** estabelecer os contratos de IA, memória em três camadas, controle de contexto e o [Chat central](doc:chat-central) mínimo na web sobre Ollama/BYOK (sem exigir embeddings nem RAG).
 2. **Fase 10:** concluir as funções de [IA inicial](doc:ia-e-memoria) e ativar a camada de aprovação/confiança por ferramenta e destinatário no chat web (sem mensageiros externos nem ditado/voz no web).
-3. **Fase 15 — RAG somente leitura:** prototipar e entregar busca híbrida (SQL/Actions + Scout/Meilisearch textual + backend semântico avaliado entre Meilisearch semântico e `pgvector`) para os módulos selecionados, com fontes clicáveis, período, memória confirmada e abstenção sem evidência.
-4. **Fase 16 — Ferramentas de escrita do assistente:** expandir propostas de escrita revisáveis por módulo (uma ferramenta de cada vez), com Policies, aprovação/confiança por ferramenta e destinatário, idempotência, desfazer e auditoria. Assistência proativa permanece decisão separada; ditado/voz no web e chat via Telegram/WhatsApp estão descartados.
+3. **Fase 15 — RAG somente leitura:** prototipar e entregar busca híbrida (SQL/Actions e Meilisearch textual/semântico desde a fundação) para os módulos selecionados, com fontes clicáveis, período, memória confirmada e abstenção sem evidência.
+4. **Fase 16 — Ferramentas de escrita do assistente:** expandir propostas de escrita revisáveis por módulo (uma ferramenta de cada vez), com Policies, aprovação/confiança por ferramenta e destinatário, idempotência, desfazer e auditoria. Ditado por voz local entra (cai no composer para revisão); TTS fica fora.
 
-Critérios de qualidade (groundedness, recall, abstenção), escolha do backend semântico, política de retenção de conversas/índice e modelo de embeddings continuam pendentes de validação antes de congelar a Fase 15.
+Critérios de qualidade (groundedness, recall, abstenção), política de retenção de conversas/índice e modelo de embeddings continuam a calibrar antes de congelar a Fase 15.

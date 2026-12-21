@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, integração
 related: arquitetura-2-0, modelo-de-dados, migrations, cenarios-de-validacao, financas, acertos, documentos-arquivos, notificacoes, chat-central, ia-e-memoria, agenda-tarefas, portabilidade-backup
 source_refs:
-updated: 2026-12-03
+updated: 2026-12-21
 ---
 
 ## Dono de cada fato
@@ -59,7 +59,7 @@ Cada tabela vinculável mantém id simples e record_id único. O Model tipado é
 
 Arquivamento preserva valores e relações históricos, e novos seletores aplicam o estado do domínio. Lixeira remove a fonte das consultas correntes e aciona invalidação. Exclusão física percorre referências e a política de retenção aprovada. A decisão de exclusão definitiva da conta continua pendente, incluindo o tratamento de auditoria funcional.
 
-Moeda padrão e fuso do espaço têm uma fonte em spaces, e locale vem de user_preferences. Number, Carbon e a interface reutilizam o contexto regional de [Componentes técnicos](doc:componentes-tecnicos). Fatos preservam moeda, precisão temporal, fuso observado e dados originais relevantes. Alterar preferência afeta apresentação e padrões novos. Conversões de unidade usam catálogo e versão reconhecidos.
+Moeda padrão, fuso e locale ficam em `user_preferences` (sem tabela `spaces`). Number, Carbon e a interface reutilizam o contexto regional de [Componentes técnicos](doc:componentes-tecnicos). Fatos preservam moeda, precisão temporal, fuso observado e dados originais relevantes. Alterar preferência afeta apresentação e padrões novos. Conversões de unidade usam catálogo e versão reconhecidos.
 
 Localização pertence à submissão humana que a capturou. Operações automáticas podem referenciar a causa pelo identificador de correlação, mas seus eventos continuam identificados como sistema. A posição é exibida na ação humana de origem e tem retenção própria.
 
@@ -69,7 +69,7 @@ Relatórios partem do fato na granularidade declarada e aplicam relações com d
 
 Snapshots de exportação fixam linhas e versões de arquivos. Expiração/purge respeita referências mantidas pelo exportador até ele finalizar ou falhar. Exportação inclui relações e revisões necessárias para repetir o cálculo.
 
-URLs externas passam por adaptador com destinos autorizados, limite de redirects, tempo, resposta e tamanho. QR de nota, payload de IA e links importados são entradas a validar. Bloquear acesso a destinos internos/metadados da infraestrutura e revalidar cada redirecionamento. Provedores de IA usam endpoint configurado e autorizado pela instalação (incluindo Ollama local no servidor, sem permitir endpoints arbitrários não validados). Integrações gratuitas externas (CalDAV, Google Calendar OAuth, Gmail OAuth e BrasilAPI) operam com conexão explícita, escopo mínimo, credenciais criptografadas (256-bit AEAD) e revogação imediata; nenhuma delas é requisito para o uso manual. A **triagem periódica de Gmail** (ex.: avisos da faculdade) roda com filtro determinístico prévio antes de acionar IA. Para comunicação com ferramentas no **PC do usuário** (como [OpenBot](https://github.com/nightly-labs/openbot) ou clientes MCP locais), o James expõe um **endpoint MCP Streamable HTTP (`/mcp`) autenticado via Bearer Token (Laravel Sanctum)** com escopos granulares e revogação imediata — dispensando uma API REST paralela; notificações de desenvolvimento (como **GitHub**) ficam fora do escopo do James.
+URLs externas passam por adaptador com destinos autorizados, limite de redirects, tempo, resposta e tamanho. QR de nota, payload de IA e links importados são entradas a validar. Bloquear acesso a destinos internos/metadados da infraestrutura e revalidar cada redirecionamento. Provedores de IA usam endpoint configurado e autorizado pela instalação (incluindo Ollama local no servidor, sem permitir endpoints arbitrários não validados). Integrações gratuitas externas (CalDAV, Google Calendar OAuth, Gmail OAuth e BrasilAPI) operam com conexão explícita, escopo mínimo, credenciais criptografadas (256-bit AEAD) e revogação imediata; nenhuma delas é requisito para o uso manual. A **triagem periódica de Gmail** (ex.: avisos da faculdade) roda com filtro determinístico prévio antes de acionar IA. Para comunicação com ferramentas no PC do usuário (como clientes MCP locais ou `agy`), o James expõe um endpoint MCP Streamable HTTP (`/mcp`) autenticado via Bearer Token (Laravel Sanctum) com escopos granulares, rate limit e revogação imediata, sem API REST paralela. WhatsApp roda como integração própria (nunca via `/mcp`), com interface, fila e rate-limit no planejamento e driver técnico em aberto para a implementação. Notificações de desenvolvimento (como GitHub) ficam fora do escopo do James.
 
 Arquivos XML são processados com entidades externas e DTD desabilitadas, sem acesso de rede pelo parser. Aplicar limites de profundidade, expansão, volume e tempo. ZIPs respeitam o contrato de staging. Pré-visualizações e Markdown usam sanitização própria.
 
