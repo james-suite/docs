@@ -40,7 +40,7 @@ updated: 2026-11-03
 - records guarda identidade/proveniência; dados de finanças, saúde ou diário continuam nas suas tabelas tipadas. Não transformar o sistema em uma tabela universal de atributos.
 - Cada entidade vinculável tem record_id único e corresponde a exatamente um kind. Resolver e auditar essa correspondência; não aceitar FQN ou nome de tabela do cliente.
 - `Document` pode originar vínculos para qualquer Record permitido pelo código. Um RecordLink facilita navegação e não concede acesso ao conteúdo do documento.
-- UNIQUE(space_id, from_record_id, to_record_id, link_type_id); proibir auto-vínculo quando não fizer sentido. Índice inverso para navegar pelos vínculos recebidos.
+- UNIQUE(user_id, from_record_id, to_record_id, link_type_id); proibir auto-vínculo quando não fizer sentido. Índice inverso para navegar pelos vínculos recebidos.
 - Um vínculo não concede acesso nem copia conteúdo. Exclusão/inativação remove derivados e impede resolver conteúdo fora do escopo.
 
 ## Conversão do James 1.x

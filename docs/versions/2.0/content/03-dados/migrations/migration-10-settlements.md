@@ -80,7 +80,7 @@ O pagamento original ao fornecedor fica em `financial_payments` com alocação �
 
 ## Compra parcialmente paga e financiamento das cotas
 
-split_funding_allocations guarda id, space_id, contribution_id, share_id e amount_minor positivo. Contribuição e cota precisam ser do mesmo grupo. UNIQUE(contribution_id, share_id) agrega o par. Cada contribuição confirmada é integralmente atribuída, e a soma financiada de uma cota fica limitada ao seu valor de consumo. Alocações são criadas/revisadas sob bloqueio das contribuições e cotas.
+split_funding_allocations guarda id, user_id, contribution_id, share_id e amount_minor positivo. Contribuição e cota precisam ser do mesmo grupo. UNIQUE(contribution_id, share_id) agrega o par. Cada contribuição confirmada é integralmente atribuída, e a soma financiada de uma cota fica limitada ao seu valor de consumo. Alocações são criadas/revisadas sob bloqueio das contribuições e cotas.
 
 Cotas descrevem todo o consumo, enquanto a matriz de financiamento descreve quem já adiantou cada parcela. O saldo do fornecedor vem da transação e seus pagamentos. O plano de compensação considera contribuição menos consumo já financiado, e cria obrigações entre pessoas somente sobre essa parte. Propor uma distribuição pode usar cotas e centavos remanescentes com desempate estável, apresentando a prévia para confirmação.
 

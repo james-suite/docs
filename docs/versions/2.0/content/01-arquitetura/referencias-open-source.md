@@ -36,4 +36,6 @@ Estudar fluxos, modelos de domínio, estados, importação/exportação e docume
 
 ## Revisão antes de reutilizar código
 
+**Regra de licença (AGPL × GPL-3.0):** código de referência sob AGPL (como Firefly III e MoneyMatter) **não entra** no James (GPL-3.0) sem checagem formal de compatibilidade. Licenças PolyForm Noncommercial (OpenBot) não permitem reutilização de código sem licença comercial.
+
 Confirmar licença no arquivo do projeto e do componente específico, atividade e compatibilidade com a versão planejada. Distinguir biblioteca, serviço executável e referência conceitual. Antes de incorporar código, verificar dependências, privacidade, manutenção, acessibilidade, segurança, custos de operação e aderência aos contratos de propriedade, exportação e auditoria do James. As [bibliotecas candidatas](doc:bibliotecas-candidatas) listam dependências técnicas avaliadas separadamente.

@@ -64,8 +64,8 @@ A busca textual do James usa Scout com Meilisearch, conforme [Componentes técni
 
 Contrato lógico futuro, não migration obrigatória do núcleo:
 
-- `ai_memory_sources`: `space_id`, `record_id`, revisão da fonte, hash do conteúdo indexável, módulo, estado de inclusão/indexação, versão do conversor, modelo de embeddings e `indexed_at`. Chave única pela fonte/revisão/perfil de indexação.
-- `ai_memory_chunks`: `space_id`, `memory_source_id`, número do trecho, snapshot textual mínimo, modelo/dimensão, versão do chunker e contagem aproximada de tokens. O embedding fica no backend semântico aprovado, ligado à identidade/revisão do chunk. A opção PostgreSQL/pgvector usa `vector(N)` e índice vetorial conforme medição. Índices relacionais atendem espaço/fonte/revisão.
+- `ai_memory_sources`: `user_id`, `record_id`, revisão da fonte, hash do conteúdo indexável, módulo, estado de inclusão/indexação, versão do conversor, modelo de embeddings e `indexed_at`. Chave única pela fonte/revisão/perfil de indexação.
+- `ai_memory_chunks`: `user_id`, `memory_source_id`, número do trecho, snapshot textual mínimo, modelo/dimensão, versão do chunker e contagem aproximada de tokens. O embedding fica no backend semântico aprovado, ligado à identidade/revisão do chunk. A opção PostgreSQL/pgvector usa `vector(N)` e índice vetorial conforme medição. Índices relacionais atendem espaço/fonte/revisão.
 - `ai_conversations` e `ai_messages`: conversas visíveis à pessoa e mensagens finais necessárias para retomar a sessão. Retenção própria; prompts internos, segredos e payloads completos de ferramentas não são guardados por padrão.
 - `assistant_action_proposals`: quando ações forem autorizadas, ação/tipo allowlisted, alvo e revisão esperada, parâmetros tipados, expiração, autor da confirmação, estado e chave de idempotência. Não aceitar SQL, nome de tabela ou classe vindo do modelo.
 
@@ -75,7 +75,7 @@ Não indexar tudo por padrão. A pessoa escolhe módulos/fontes permitidos; diá
 
 ## Isolamento e recuperação
 
-Toda busca deriva `space_id` da sessão autenticada no servidor. Nunca confiar em IDs, permissões ou escopo sugeridos pela mensagem ou resposta do modelo. Filtrar fontes autorizadas antes de montar contexto e validar novamente cada referência/Action.
+Toda busca deriva `user_id` da sessão autenticada no servidor. Nunca confiar em IDs, permissões ou escopo sugeridos pela mensagem ou resposta do modelo. Filtrar fontes autorizadas antes de montar contexto e validar novamente cada referência/Action.
 
 Em busca vetorial aproximada, os filtros de espaço/módulo também afetam quantos candidatos são encontrados; recall e isolamento precisam ser medidos. O filtro SQL/RLS é uma barreira de autorização, não uma otimização opcional. Comparar resultados aproximados a busca exata em amostras, ajustar índice ou particionar somente se medições justificarem.
 
@@ -91,7 +91,7 @@ Ferramentas de escrita passam pelo módulo dono do dado e criam propostas tipada
 
 - Automatizar o máximo possível apenas com código determinístico (regras locais, parsers, agregações SQL/Scout e validações) antes de chamar um modelo; disponibilizar o máximo de ferramentas prontas com saídas enxutas para evitar gasto desnecessário de tokens e múltiplas rodadas de agente; escolher o menor fluxo/modelo que atende à tarefa, sem fallback invisível.
 - Indexar em fila após mudanças, apenas a fonte/revisão afetada; agrupar chamadas quando o provedor suportar, e reservar orçamento também para embeddings/reindexações.
-- Cachear somente respostas recuperáveis e ligadas a `space_id`, revisão de fontes, política e versão do modelo; invalidar na mudança de qualquer dependência.
+- Cachear somente respostas recuperáveis e ligadas a `user_id`, revisão de fontes, política e versão do modelo; invalidar na mudança de qualquer dependência.
 - Limitar fontes/trechos/contexto, tempo de execução e gasto por função; permitir desativar IA ou uma fonte sem perder o uso manual do James.
 - Avaliar conjunto de perguntas autorizadas/sintéticas com fontes esperadas: recall das fontes, correção da resposta, suporte das citações, abstenção quando não há evidência, latência, custo e tentativa de acesso cruzado.
 - Comparar busca vetorial/híbrida contra busca textual/SQL e manter a opção mais simples se a melhora não justificar custo, operação e exposição de dados.

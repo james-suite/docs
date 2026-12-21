@@ -83,7 +83,7 @@ As FKs de filiais usam places e place_identifiers do pacote 13. Fontes auxiliare
 
 ## Integridade e comportamento
 
-- Produto, item, observação e lugar pertencem ao mesmo space_id; todas as FKs sensíveis usam chaves compostas.
+- Produto, item, observação e lugar pertencem ao mesmo user_id; todas as FKs sensíveis usam chaves compostas.
 - Uma linha só gera observação após confirmação da compra e da correspondência de produto. ManualEntry pode vir de linha sem nota criada por pessoa ou preparada por IA, após confirmação de produto, valor, quantidade/unidade e lugar conhecido. Repetir extração ou confirmação é idempotente.
 - Atribuição de desconto geral a itens é explícita ou segue regra determinística aprovada; não inferir desconto por produto sem base.
 - Busca por GTIN, nome normalizado, listings e aliases deve ser indexada por espaço; aliases não transformam variantes em um mesmo produto automaticamente.
@@ -107,7 +107,7 @@ As FKs de filiais usam places e place_identifiers do pacote 13. Fontes auxiliare
 
 ## Revisões e seleção para comparações
 
-UNIQUE parcial por (space_id, transaction_item_id) onde superseded_at é nulo garante uma observação corrente. Outra UNIQUE por item/source_revision resolve reprocessamento da mesma revisão. Corrigir produto, quantidade ou ajuste publica a substituta e encerra a anterior na mesma transação. A substituta aponta para a anterior por supersedes_id.
+UNIQUE parcial por (user_id, transaction_item_id) onde superseded_at é nulo garante uma observação corrente. Outra UNIQUE por item/source_revision resolve reprocessamento da mesma revisão. Corrigir produto, quantidade ou ajuste publica a substituta e encerra a anterior na mesma transação. A substituta aponta para a anterior por supersedes_id.
 
 A cesta declara a regra de seleção entre várias observações do mesmo período, estabelecimento e produto. Começar com média ponderada pela quantidade-base das linhas válidas no período. Excluir linhas canceladas, preços sem cobertura e versões substituídas. Informar devoluções e cobertura. A consulta usa um snapshot/revisão de cesta para repetir o cálculo.
 

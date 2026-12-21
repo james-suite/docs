@@ -15,7 +15,7 @@ updated: 2026-11-07
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `user_id, space_id` | Destino fixado no servidor pela conta autenticada; imutável. |
+| `user_id` | Destino fixado no servidor pela conta autenticada; imutável. |
 | `source_instance_id, export_id, format_version, package_sha256` | Identidade de origem, pacote e versão verificáveis. |
 | `status, manifest, validation_report, reconciliation_report` | ImportStatus, prévia e comparações. |
 | `uploaded_media_id, expires_at, confirmed_at, completed_at` | Arquivo privado temporário e marcos. |
@@ -32,14 +32,14 @@ updated: 2026-11-07
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `space_id, source_instance_id, source_table, source_id, output_role, output_index` | Chave única de conversão: uma origem pode produzir documento, pagamento, alocação e parcela. Papéis/índices são estáveis dentro do plano aprovado e versão do conversor. O mapeamento admite fusões, divisões e relações N:N com suas origens identificadas. |
+| `user_id, source_instance_id, source_table, source_id, output_role, output_index` | Chave única de conversão: uma origem pode produzir documento, pagamento, alocação e parcela. Papéis/índices são estáveis dentro do plano aprovado e versão do conversor. O mapeamento admite fusões, divisões e relações N:N com suas origens identificadas. |
 | `target_kind, target_id, import_run_id, source_metadata` | Destino por mapa fechado; várias origens podem apontar ao mesmo destino (transferência consolidada). Metadados seguros preservam datas e precisão relevantes. |
 
 ## `data_exports` no 1.x e 2.0
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `requested_by_user_id, space_id, export_id, format_version, source_instance_id` | Solicitação da própria conta via navegador. Contrato adaptado à identidade do 1.x no backport e ao Space no 2.0. |
+| `requested_by_user_id, export_id, format_version, source_instance_id` | Solicitação da própria conta via navegador. Contrato adaptado à identidade do 1.x no backport e ao Space no 2.0. |
 | `private_path, package_sha256, status, expires_at` | ExportStatus, geração em fila, download autenticado e expiração. |
 | `scope, snapshot_at, manifest, completed_at` | Pacote pessoal completo ou relatório filtrado, snapshot consistente, cobertura e conclusão verificada. Filtros são metadados autorizados do escopo de relatório. |
 
@@ -57,7 +57,7 @@ updated: 2026-11-07
 
 ## Exportação contínua no 2.0
 
-Manter data_exports também no 2.0, com user_id/space_id resolvidos no servidor, export_id, format_version, snapshot_at, scope, filtros permitidos, manifest, status, private_path, package_sha256, completed_at e expires_at. scope distingue pacote pessoal completo e relatório filtrado. A entidade registra falhas e contagens sanitizadas. O mesmo usuário pode consultar andamento e baixar o resultado autorizado.
+Manter data_exports também no 2.0, com user_id/user_id resolvidos no servidor, export_id, format_version, snapshot_at, scope, filtros permitidos, manifest, status, private_path, package_sha256, completed_at e expires_at. scope distingue pacote pessoal completo e relatório filtrado. A entidade registra falhas e contagens sanitizadas. O mesmo usuário pode consultar andamento e baixar o resultado autorizado.
 
 O catálogo de exportadores cobre todos os módulos e suas relações, incluindo arquivados, lixeira e versões ainda retidas. A especificação em [Portabilidade e backup](doc:portabilidade-backup) define a fronteira entre pacote pessoal, relatório e recuperação administrativa da instalação.
 
@@ -95,7 +95,7 @@ Modificar uma entidade preparada invalida sua validação e as dependências afe
 
 Entidades novas do 2.0 podem ser acrescentadas ao grafo preparado, com origem manual, fonte complementar ou hipótese confirmada. Validar o schema e o módulo de destino, mesmo quando a entidade tiver zero correspondências diretas no 1.x. A operação de preparação conserva a autoria desse acréscimo.
 
-Valores reviewed_by_user_id, reviewed_at, decision e space_id recebidos de um arquivo são metadados de origem. A autoridade de aceite é registrada pela sessão autenticada no servidor, vinculada ao hash da prévia.
+Valores reviewed_by_user_id, reviewed_at, decision e user_id recebidos de um arquivo são metadados de origem. A autoridade de aceite é registrada pela sessão autenticada no servidor, vinculada ao hash da prévia.
 
 A interface permite revisar transformações por grupo e confirmar o plano completo em lote, mostrando resumos e exceções financeiras. Uma revisão nova reabre o aceite dos grupos afetados. Propostas rejeitadas continuam identificadas no histórico da preparação.
 

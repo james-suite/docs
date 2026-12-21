@@ -15,7 +15,7 @@ updated: 2026-11-07
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `Estrutura nativa + space_id` | UUID e destinatário nativo; escopo pessoal persistido. |
+| `Estrutura nativa + user_id` | UUID e destinatário nativo; escopo pessoal persistido. |
 | `type_code, payload_version, source_record_id` | Tipo permitido, versão e origem. |
 | `level, payload, occurrence_key` | Mensagem estruturada e deduplicação durável. |
 | `read_at, dismissed_at, snoozed_until` | Estados pessoais de leitura, arquivamento e adiamento. |

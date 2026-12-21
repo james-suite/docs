@@ -15,7 +15,7 @@ updated: 2026-11-07
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `id, space_id, record_id` | PK id simples e record_id único para records com kind Document, no mesmo espaço. FKs para documents usam documents.id. |
+| `id, user_id, record_id` | PK id simples e record_id único para records com kind Document, no mesmo espaço. FKs para documents usam documents.id. |
 | `title, document_type_label` | Título pesquisável; tipo local opcional, sem lista global obrigatória e sem usar tags como tipo. |
 | `document_date, expires_on` | Datas civis opcionais de emissão/assinatura e validade, sem inventar hora. Validade atual é calculada, não copiada em estado mutável. |
 | `issuer_party_id, holder_party_id` | FKs opcionais para Party no mesmo espaço, acrescentadas após Migration 03; só por seleção/confirmação humana. |
@@ -25,7 +25,7 @@ updated: 2026-11-07
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `id, space_id, document_id, version_number` | Dono e numeração crescente de revisão; UNIQUE(document_id, version_number), espaço igual ao documento. |
+| `id, user_id, document_id, version_number` | Dono e numeração crescente de revisão; UNIQUE(document_id, version_number), espaço igual ao documento. |
 | `sha256, origin, uploaded_by_user_id, created_at` | Integridade, origem via [DocumentVersionOrigin](doc:enum-document-version-origin) e autoria/data conhecidas. Hash não implica mesclagem. |
 | Relação com `media` | Um objeto `media` privado pertence a uma versão por relação de Media Library. Metadados físicos vêm desse objeto; conteúdo nunca fica no banco relacional. Cada versão tem um original. |
 
@@ -42,10 +42,10 @@ Para uploads no contexto de uma tela, criar documento/versão e vínculo na mesm
 ## Integridade, índices e comportamento
 
 - Criar `documents` após `records`, `spaces` e `parties`; adicionar FK de emitente/titular quando Party existir. A migration lógica tem dependências 00, 02 e 03.
-- `space_id` é validado em `records`, documento, versão, media e cada ponta do vínculo. Policies protegem biblioteca, busca, seleção, preview e download.
+- `user_id` é validado em `records`, documento, versão, media e cada ponta do vínculo. Policies protegem biblioteca, busca, seleção, preview e download.
 - Um arquivo enviado em lote pelo usuário cria um documento por arquivo. Nunca confiar em `name`, extensão ou `Content-Type` do navegador; validar MIME real, tamanho e arquivos perigosos antes de publicar.
 - O download/preview autoriza o documento no servidor. URLs temporárias podem ser assinadas e curtas; sem endereço público permanente. Preview não abre uma exceção de acesso à versão original.
-- Índices por `(space_id, expires_on)`, `(space_id, document_date)` e campos de busca usados pela biblioteca. Não indexar texto OCR nem criar busca vetorial nesta migration.
+- Índices por `(user_id, expires_on)`, `(user_id, document_date)` e campos de busca usados pela biblioteca. Não indexar texto OCR nem criar busca vetorial nesta migration.
 - Checksum pode detectar byte idêntico dentro da conta para avisar a pessoa. Não fazer deduplicação cross-user, união automática ou deleção da origem.
 - Remover um `record_link` preserva o documento. Exclusão de documento arquivado/em lixeira não cascata para registros de finanças ou bens; definir purge de versões e binários em política própria e auditável.
 - Auditoria guarda metadados mínimos: ids, ação e contexto. Não guardar binários, conteúdo de OCR, números completos de documentos civis, nomes de arquivo íntimos ou texto de certidão em diff/push/log.
@@ -55,7 +55,7 @@ Para uploads no contexto de uma tela, criar documento/versão e vínculo na mesm
 
 Acrescentar published_at e upload_key único por espaço às versões. O download exige versão publicada. O estado pendente pertence à operação de upload e permite retomar a mesma versão após falha.
 
-Um vínculo contextual de consulta pode acompanhar a versão corrente. Um comprovante, contrato usado em operação ou fonte fiscal fixa a versão escolhida. A extensão comum document_link_versions guarda id, space_id, record_link_id único e document_version_id. Validar que a origem do RecordLink é o Document proprietário daquela versão. Todos os módulos usam essa mesma extensão.
+Um vínculo contextual de consulta pode acompanhar a versão corrente. Um comprovante, contrato usado em operação ou fonte fiscal fixa a versão escolhida. A extensão comum document_link_versions guarda id, user_id, record_link_id único e document_version_id. Validar que a origem do RecordLink é o Document proprietário daquela versão. Todos os módulos usam essa mesma extensão.
 
 Adicionar versão nova conserva os vínculos fixos. O download de uma evidência abre os bytes usados na operação, com opção de navegar às versões posteriores. FiscalDocument e suas tentativas de extração fixam source_document_version_id e hash da entrada. Resolver uma extração repetida sempre usa essa referência.
 

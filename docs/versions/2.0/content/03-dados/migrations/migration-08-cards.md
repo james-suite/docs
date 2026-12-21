@@ -58,7 +58,7 @@ updated: 2026-11-07
 
 ## Integridade, índices e comportamento
 
-- UNIQUE(space_id, card_id, cycle_key) e UNIQUE(charge_id, sequence). reference_month é referência de apresentação, permitindo ciclos excepcionais distintos no mesmo mês. Soma das parcelas igual ao débito financiado.
+- UNIQUE(user_id, card_id, cycle_key) e UNIQUE(charge_id, sequence). reference_month é referência de apresentação, permitindo ciclos excepcionais distintos no mesmo mês. Soma das parcelas igual ao débito financiado.
 - Pagamento de fatura debita passivo e credita ativo; não reproduz a compra como despesa.
 - Créditos de devolução têm valor e ciclo explícitos; devolução parcial não cancela toda a dívida nem reabre cobrança da compra.
 - Fechamento e liquidação são dimensões distintas. Atraso depende de vencimento e saldo. Crédito excedente tem destino próprio ou é recusado; nunca desaparecer o excesso.
@@ -67,7 +67,7 @@ updated: 2026-11-07
 
 ## Funding parcial e unicidade
 
-UNIQUE(space_id, payment_id) em card_charges garante um cartão por pagamento. Seu amount_minor corresponde ao pagamento financiado e à soma de suas alocações. Uma compra com dois cartões usa dois pagamentos e dois charges. A soma das parcelas corresponde somente ao valor financiado por cada charge.
+UNIQUE(user_id, payment_id) em card_charges garante um cartão por pagamento. Seu amount_minor corresponde ao pagamento financiado e à soma de suas alocações. Uma compra com dois cartões usa dois pagamentos e dois charges. A soma das parcelas corresponde somente ao valor financiado por cada charge.
 
 Arquivamento conserva parcelas futuras e permite pagar faturas e processar correções vinculadas. O fluxo de entrada histórica valida purchased_on anterior ao arquivamento e registra a exceção.
 

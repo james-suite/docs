@@ -29,7 +29,7 @@ updated: 2026-12-03
 
 ## Integridade, índices e comportamento
 
-- UNIQUE(space_id, series_id, original_occurrence_key) quando série presente.
+- UNIQUE(user_id, series_id, original_occurrence_key) quando série presente.
 - Dia inteiro usa intervalo de datas com início inclusivo e fim exclusivo. Um evento de um dia termina na data seguinte. Eventos com hora preservam timezone mesmo fora de série. Fim explícito deve ser posterior ao início. Duração desconhecida mantém ends_at nulo e é apresentada como tal.
 - Editar esta ocorrência e próximas ocorrências são operações diferentes; preservar histórico e lembretes.
 - Feriados nacionais/estaduais consultados pela BrasilAPI são uma camada de leitura/cache, não `calendar_events` pessoais; a integração é contextual, não altera vencimentos e não promete feriados municipais.
@@ -46,7 +46,7 @@ Como alternativa simples para quem só quer assinar e visualizar a agenda, o Jam
 
 | Tabela | Campos e invariantes |
 | --- | --- |
-| `calendar_feed_tokens` | `space_id, owner_user_id, name, token_hash, expires_at, revoked_at, last_accessed_at`. UNIQUE(token_hash); segredo aleatório de alta entropia mostrado uma vez e armazenado somente como hash. Usuário pode revogar/rotacionar cada feed e ver último acesso. |
+| `calendar_feed_tokens` | `owner_user_id, name, token_hash, expires_at, revoked_at, last_accessed_at`. UNIQUE(token_hash); segredo aleatório de alta entropia mostrado uma vez e armazenado somente como hash. Usuário pode revogar/rotacionar cada feed e ver último acesso. |
 
 URL do feed funciona como credencial, não como uma sessão autenticada do James: exigir HTTPS, limitar a dados do dono/espaço, usar respostas privadas sem cache compartilhado, remover o token de logs e referenciadores, permitir expiração e revogação imediata. A emissão do link requer aviso de que qualquer pessoa com a URL poderá ler os eventos até sua revogação.
 
@@ -58,7 +58,7 @@ Tabelas para sincronização bidirecional (CalDAV e Google Calendar):
 
 | Tabela candidata | Campos e invariantes |
 | --- | --- |
-| `calendar_connections` | `space_id, owner_user_id, provider_code, transport, external_calendar_id, status, credential_reference, selected_as_default, last_synced_at`. Credencial OAuth/CalDAV é criptografada/referenciada; não persistir senha Apple/Google em claro. Uma conta pode ter mais de um calendário. |
+| `calendar_connections` | `owner_user_id, provider_code, transport, external_calendar_id, status, credential_reference, selected_as_default, last_synced_at`. Credencial OAuth/CalDAV é criptografada/referenciada; não persistir senha Apple/Google em claro. Uma conta pode ter mais de um calendário. |
 | `calendar_event_external_links` | `connection_id, calendar_event_id, external_event_id, external_revision, sync_state, last_synced_at`. UNIQUE por evento/conexão e por ID externo/conexão; identidade externa nunca é inferida só pelo título. |
 | `calendar_sync_runs` | `connection_id, direction, idempotency_key, cursor, status, started_at, completed_at, error_code`. Cursors/sync tokens pertencem à conexão e precisam ser atualizados atomicamente com os eventos aceitos. |
 

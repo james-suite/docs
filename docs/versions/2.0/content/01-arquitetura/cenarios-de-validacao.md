@@ -206,7 +206,7 @@ Estes casos são critérios para revisar o plano e, na implementação, criar te
 | Caso | Resultado esperado |
 | --- | --- |
 | Um PDF contém duas notas fiscais distintas e depois recebe nova digitalização. | Cada nota referencia sua origem de versão e identidade fiscal. As extrações anteriores preservam os bytes usados. |
-| Um serviço recebe leitura de odômetro de outro veículo do mesmo usuário. | Validação recusa a referência incompatível mesmo com space_id igual. |
+| Um serviço recebe leitura de odômetro de outro veículo do mesmo usuário. | Validação recusa a referência incompatível mesmo com user_id igual. |
 | Modelo de tarefa é usado com o módulo de veículos desabilitado. | Tarefa e checklist podem ser salvos com o contrato genérico. |
 | Compra de R$ 150 recebe R$ 200 em espécie e devolve R$ 50 de troco. | Pagamento líquido e redução da conta Dinheiro físico são R$ 150. Dados de entregue/troco continuam rastreáveis. |
 | Duas execuções usam a chave geral de IA com limites globais quase esgotados. | Reserva pessoal e global é coordenada sob bloqueio e somente chamadas cobertas são autorizadas. |

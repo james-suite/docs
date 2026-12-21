@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, dados
 related: planejamento-2-0, modelo-de-dados, enums, componentes-tecnicos, fases-2-0, compatibilidade-legado
 source_refs:
-updated: 2026-11-07
+updated: 2026-12-21
 ---
 
 ## Como usar este catálogo
@@ -22,7 +22,7 @@ Os números são identificadores editoriais, não timestamps nem ordem obrigató
 | Pacote | Área | Dependências lógicas |
 | --- | --- | --- |
 | [00 — Base técnica do starter kit](doc:migration-00-base) | Fundação | Starter kit e pacotes escolhidos em 2027 |
-| [01 — Identidade e espaço pessoal](doc:migration-01-spaces) | Fundação | 00 |
+| [01 — Identidade e usuário dono (sem espaços)](doc:migration-01-spaces) | Fundação | 00 |
 | [02 — Registros vinculáveis e proveniência](doc:migration-02-records) | Base transversal | 01 |
 | [03 — Pessoas, empresas e grupos](doc:migration-03-parties) | Pessoas e empresas | 02 |
 | [04 — Tags, categorias e regras locais](doc:migration-04-tags) | Classificação | 02, 03 |

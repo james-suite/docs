@@ -57,4 +57,4 @@ Compra e venda vinculam a operação ao caixa efetivamente movimentado, com taxa
 
 A conversão do 1.x permite transformar contas usadas para MXRF11 ou outras aplicações em posições iniciais. Um saldo legado sozinho fornece somente o valor declarado. Quantidade e custo de aquisição precisam de dados comprováveis ou complemento manual. Identificar campos desconhecidos e preservar o histórico de origem sem fabricar compras ou rendimentos. O plano de migração revisa quais saldos deixam de representar caixa ao passar a representar ativos.
 
-Exportação completa preserva instrumentos, custódias, movimentações, posições iniciais, preços utilizados, ajustes e vínculos financeiros. Todas as entidades pessoais conservam space_id e FKs, seguindo o contrato central. Instrumentos e posições têm identidades estáveis para mudanças de ticker e eventos corporativos.
+Exportação completa preserva instrumentos, custódias, movimentações, posições iniciais, preços utilizados, ajustes e vínculos financeiros. Todas as entidades pessoais conservam user_id e FKs, seguindo o contrato central. Instrumentos e posições têm identidades estáveis para mudanças de ticker e eventos corporativos.

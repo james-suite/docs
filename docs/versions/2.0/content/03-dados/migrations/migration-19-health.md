@@ -52,7 +52,7 @@ Não haverá app iOS, consulta HealthKit, endpoint móvel ou sincronização. S�
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `space_id, uploaded_file_id, file_sha256, parser_version` | Escopo pessoal, referência temporária ao arquivo, hash de conteúdo e versão do parser para auditoria/reprocessamento determinístico. |
+| `user_id, uploaded_file_id, file_sha256, parser_version` | Escopo pessoal, referência temporária ao arquivo, hash de conteúdo e versão do parser para auditoria/reprocessamento determinístico. |
 | `status, started_at, previewed_at, confirmed_at, completed_at, expires_at` | [ImportStatus](doc:enum-import-status) da importação manual; status de erro não deve guardar conteúdo de saúde nem segredos. |
 | `records_seen, inserted_count, skipped_count, rejected_count, sanitized_error` | Resumo do lote para explicar a prévia e o resultado sem guardar o XML completo. |
 
@@ -61,7 +61,7 @@ Se o mesmo hash já foi importado, apresentar o lote anterior e não duplicar re
 ### `workout_sessions` e séries opcionais
 
 - Acrescentar à sessão `HealthDataOrigin`, identificador externo quando presente, nome do app/aparelho, tipo de atividade, início/fim, duração, totais disponíveis (distância e energia), `health_import_batch_id` e fuso de origem quando fornecido.
-- Amostras de frequência cardíaca e outras séries só entram após confirmar que o XML as inclui e que a resolução é útil. Campos candidatos: `space_id, workout_session_id, health_import_batch_id, metric_code, started_at, ended_at, numeric_value, unit, external_sample_id, source_name`. Índice por sessão/tipo/instante e idempotência por amostra.
+- Amostras de frequência cardíaca e outras séries só entram após confirmar que o XML as inclui e que a resolução é útil. Campos candidatos: `user_id, workout_session_id, health_import_batch_id, metric_code, started_at, ended_at, numeric_value, unit, external_sample_id, source_name`. Índice por sessão/tipo/instante e idempotência por amostra.
 - Rota GPS de treino não é garantida pelo contrato público do arquivo. Só planejar armazenamento de geometria/arquivo privado depois de validá-la em amostra real; jamais converter pontos de treino em `Visit` ou `ActivityLocationContext`.
 - Não replicar amostras de séries como medições corporais nem armazenar resolução maior do que as telas realmente usam.
 
@@ -70,7 +70,7 @@ Se o mesmo hash já foi importado, apresentar o lote anterior e não duplicar re
 - Nenhum dado de saúde é enviado à IA sem consentimento específico.
 - Rotina editada não muda sessões antigas; exercícios e unidades preservam referências históricas.
 - Não usar medições como diagnóstico automático nem completar valores ausentes por inferência.
-- Dados importados preservam origem, unidade e identificador/idempotência; sessões manuais e importadas convivem sem sobrescrever umas às outras. FKs do lote incluem `space_id`.
+- Dados importados preservam origem, unidade e identificador/idempotência; sessões manuais e importadas convivem sem sobrescrever umas às outras. FKs do lote incluem `user_id`.
 - A consulta de uma rota de exercício não cria check-in, contexto de auditoria ou localização em registro não relacionado à sessão.
 - A pessoa pode exportar e excluir dados importados; apagar um lote segue os vínculos de proveniência e apresenta observações que também foram confirmadas em outro lote ou revisadas manualmente.
 

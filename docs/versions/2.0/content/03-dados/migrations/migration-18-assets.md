@@ -29,7 +29,7 @@ updated: 2026-11-07
 
 ## Integridade, índices e comportamento
 
-- UNIQUE(space_id, vehicle_id) quando não nulo. Um veículo pode não ser um bem cadastrado; quando é, não pode ser contado duas vezes no patrimônio.
+- UNIQUE(user_id, vehicle_id) quando não nulo. Um veículo pode não ser um bem cadastrado; quando é, não pode ser contado duas vezes no patrimônio.
 - Soma patrimonial informa data/base de avaliação. Investimento financeiro já contado não vira outro bem equivalente.
 - Alterar preço estimado não cria receita/despesa ou lançamento bancário.
 

@@ -62,13 +62,13 @@ O vínculo entre pagamento e journal é opcional quando o pagamento quita um doc
 - Settlement ligado a conta pessoal gera posting contra ativo/passivo de acerto, não contra receita/despesa. Para recebimento, registrar `payer_type=Contact` e conta de destino pessoal; para pagamento, `payer_type=Self` e conta de origem. `payer_party_id` identifica quem enviou o dinheiro e pode diferir da Party das obrigações quitadas, que fica explícita nas alocações do acerto. Um SettlementPayment sem `financial_payment_id` pode representar acerto efetivo fora das contas acompanhadas, sem posting inventado.
 - Tipo Self exige origem pessoal quando o movimento sai da conta do usuário; Contact exige `payer_party_id` e não aponta para conta privada do contato; Unknown mantém a incerteza e não pode gerar lançamento bancário pessoal presumido.
 - Postings efetivados são imutáveis. Soft delete de rascunho não é mecanismo para retirar pagamento do saldo; reversão gera lote inverso. Essa exceção à convenção genérica de SoftDeletes precisa de ADR 2.0.
-- Índices UNIQUE(space_id, idempotency_key), por conta/data e por transaction_id. Requisição repetida com mesma chave e payload diferente é rejeitada.
+- Índices UNIQUE(user_id, idempotency_key), por conta/data e por transaction_id. Requisição repetida com mesma chave e payload diferente é rejeitada.
 
 ## Instrumentos e pagamentos mistos
 
 Cada linha de pagamento representa um valor, pagador, data e instrumento. Uma compra pode combinar dinheiro físico, Pix e crédito, inclusive dois cartões ou duas contas. Vários métodos na mesma compra produzem vários pagamentos alocados ao mesmo transaction_id.
 
-Para compra paga por Self, validar uma origem de fundos por pagamento, conta financeira ou CardCharge. Dinheiro físico usa uma FinancialAccount do tipo Wallet. Débito e Pix usam a conta de ativo escolhida. Um crédito de R$ 180 produz CardCharge de R$ 180, ainda que a compra inteira seja R$ 300. UNIQUE(space_id, payment_id) em card_charges garante um instrumento de crédito por linha de pagamento.
+Para compra paga por Self, validar uma origem de fundos por pagamento, conta financeira ou CardCharge. Dinheiro físico usa uma FinancialAccount do tipo Wallet. Débito e Pix usam a conta de ativo escolhida. Um crédito de R$ 180 produz CardCharge de R$ 180, ainda que a compra inteira seja R$ 300. UNIQUE(user_id, payment_id) em card_charges garante um instrumento de crédito por linha de pagamento.
 
 A soma de alocações efetivas indica o que já foi pago ao fornecedor. Itens e ajustes globais descrevem o valor econômico da compra. O método opcional não escolhe conta, cartão ou handler de lançamentos. Reversão parcial se liga à alocação e ao instrumento originais.
 

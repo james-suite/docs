@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento
 related: financas, tags, veiculos, diario, documentos-arquivos, migrations, enums, decisoes-e-pendencias, chat-central, assistente-pessoal-rag, modulos-e-integracoes, saude-treinos
 source_refs:
-updated: 2026-12-07
+updated: 2026-12-21
 ---
 
 ## Núcleo que deve migrar
@@ -30,23 +30,21 @@ Melhorias centrais: vários pagamentos por transação, pagamentos de fatura ind
 | [Patrimônio](doc:patrimonio) | Bens, avaliações e documentos sem duplicar ativos financeiros ou veículos. |
 | [Saúde e treinos](doc:saude-treinos) | Rotinas, sessões e medições tipadas e privadas; importação manual de arquivo do Apple Saúde pelo navegador é candidata posterior, sujeita à validação do formato. |
 | [IA e provedores](doc:ia-e-memoria) | Contratos de fontes autorizadas, propostas tipadas, confirmação proporcional, idempotência, desfazer, auditoria, retenção e revogação desde a fundação. Padrão self-hosted gratuito via Ollama (endpoint compatível com OpenAI); BYOK pessoal e chave da instalação opcionais. Classificação de tags específicas (criando tags ausentes quando autorizado), fallback fiscal, comandos de agenda e rascunhos por texto. Funciona integralmente sem IA. |
-| [Chat central](doc:chat-central) | Conversa contínua **exclusivamente no navegador** com histórico persistente, streaming, propostas revisáveis (confirmar/editar/descartar) e camada de aprovação/confiança por ferramenta e destinatário. Usa as mesmas ferramentas dos módulos (leitura primeiro, escrita só via proposta), sem acesso direto ao banco. Sem chat via Telegram/WhatsApp e sem ditado/voz no web. Evolui para busca fundamentada em [Assistente pessoal e RAG](doc:assistente-pessoal-rag). |
+| [Chat central](doc:chat-central) | Conversa contínua no navegador com histórico persistente, streaming via Reverb, ditado por voz local opcional (cai no composer, nunca envia sozinho; sem TTS), propostas revisáveis (confirmar/editar/descartar) e camada de aprovação/confiança por ferramenta e destinatário. Usa as mesmas ferramentas dos módulos, sem acesso direto ao banco. WhatsApp entra como integração própria (nunca via `/mcp`), com driver técnico em aberto para a implementação. Evolui para busca fundamentada em [Assistente pessoal e RAG](doc:assistente-pessoal-rag). |
 
 Consultas opcionais da BrasilAPI complementam os formulários de empresa, endereço, instituição financeira, item fiscal, veículo e agenda (incluindo feriados como camada visual). Outras integrações gratuitas seguem o mesmo padrão de conexão explícita, escopo mínimo, credenciais seguras e revogação: Gmail por OAuth (leitura, resumo e rascunho com revisão e confirmação de envio) e entrega de notificações por Web Push e e-mail (sem canais dedicados como Telegram ou ntfy). Nenhuma integração paga ou externa é requisito para o James funcionar; usos e limites estão nos [componentes técnicos](doc:componentes-tecnicos).
 
 As conexões entre os módulos existentes e as ideias de novas áreas — manutenção da casa, viagens e projetos pessoais — estão em [Módulos candidatos e integrações](doc:modulos-e-integracoes). Documentos e arquivos formam um módulo planejado, com sua base de anexos no núcleo; a biblioteca completa e OCR ainda exigem priorização.
 
-## Corte do primeiro lançamento
+## Recorte do 2.0
 
-Essas áreas estão planejadas, mas nem todas precisam ser construídas antes da primeira migração real. O primeiro marco utilizável deve preservar o núcleo atual com dados reconciliados. Veículos, diário e captura podem entrar nas próximas fatias sem quebrar o contrato de identidade e portabilidade.
+Por decisão de 21/12/2026, o marco 2.0 engloba **todos os módulos aprovados juntos** (sem recortar apenas a Camada 1). Cada módulo avança para implementação com campos, estados, ações, autorização, arquivos, auditoria, casos de erro e critérios de aceite definidos. As notas de [migrations](doc:migrations) e [enums](doc:enums) já iniciam esses contratos.
 
-Cada módulo só avança para implementação com campos, estados, ações, autorização, arquivos, auditoria, casos de erro e critérios de aceite definidos. As notas de [migrations](doc:migrations) e [enums](doc:enums) já iniciam esses contratos.
+## Fora de escopo
 
-## Evoluções posteriores e fora de escopo do primeiro lançamento
+Ficam fora de escopo: **app iOS nativo/xtool**, **Open Finance/Meu Pluggy** (nem opcional), **espaços separados (`space_id`)**, **colaboração entre usuários**, **conta conjunta**, **TTS/leitura em voz alta**, **GitHub**, **Instagram**, **redação de relatório de bolsista**, **hábitos**, **freelas**, **estudos**, **pets**, **plantas**, **motor próprio de feriados** e **compras automáticas ou navegação para compra pela IA**. Qualquer importação opcional do Apple Saúde depende de arquivo exportado pela pessoa e enviado no navegador, após validação do formato.
 
-Ficam explicitamente fora de escopo do primeiro lançamento: **app iOS próprio**, **sincronização bancária**, **colaboração entre usuários**, **conta conjunta**, **ditado/voz nativo no web** (delegado ao SO/dispositivo) e **chat com IA via Telegram, WhatsApp ou outros mensageiros**. Qualquer importação opcional do Apple Saúde depende de arquivo exportado pela pessoa e enviado no navegador, após validação do formato.
-
-Os contratos de IA, o chat central mínimo (web) e o CalDAV entram cedo no planejamento, mas todo cadastro manual segue funcionando sem eles. Busca semântica (RAG), Google Calendar por OAuth, Gmail por OAuth, expansão de ferramentas de escrita do assistente e ações proativas ficam em fases progressivas, sem bloquear o primeiro lançamento migrável.
+Os contratos de IA, o chat central (web), Meilisearch desde a fundação e o CalDAV entram no 2.0, mas todo cadastro manual segue funcionando sem IA e sem conectores externos. Site de marketing fica como direção futura, apenas depois do software pronto.
 
 ## Portabilidade permanente
 

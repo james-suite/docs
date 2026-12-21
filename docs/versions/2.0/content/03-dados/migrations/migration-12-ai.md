@@ -30,7 +30,7 @@ updated: 2026-12-07
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `user_id, space_id, connection_id, task, status` | Solicitante e contexto imutáveis. |
+| `user_id, connection_id, task, status` | Solicitante e contexto imutáveis. |
 | `record_id, source_revision, prompt_version, input_hash` | Proveniência para rejeitar resultado antigo. Em TransactionDraft, record_id aponta para a transação recém-criada em estado Draft. |
 | `idempotency_key, provider_request_id, failure_code` | Chave única, cobrança ambígua rastreável e erro sanitizado. |
 
@@ -47,7 +47,7 @@ updated: 2026-12-07
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `run_id, user_id, space_id, status, expires_at` | Uma proposta vinculada à execução e ao espaço autorizado; `SuggestionStatus` e validade curta. |
+| `run_id, user_id, status, expires_at` | Uma proposta vinculada à execução e ao espaço autorizado; `SuggestionStatus` e validade curta. |
 | `requested_action` | `CalendarCommandAction`: Create, Update, Cancel ou Delete. Cancelar preserva o histórico; excluir move para a lixeira. |
 | `target_event_id, target_revision` | Nulos para criação; obrigatórios para edição, cancelamento e exclusão. A migration 17 adiciona a FK após criar `calendar_events`. Revisão divergente torna a proposta stale. |
 | `proposed_title, starts_at, ends_at, starts_on, ends_on, all_day, timezone, place_id, notes, recurrence_spec` | Campos tipados e validados; não persistir payload arbitrário do modelo. Datas de dia inteiro permanecem separadas de instantes. |
@@ -81,7 +81,7 @@ Os contratos de conversa, propostas tipadas, políticas de confiança e memória
 
 ### `ai_conversations` e `ai_messages`
 
-Conversas pertencem ao mesmo `user_id`/`space_id` e operam exclusivamente pela interface web do James. Mensagens guardam papel, conteúdo visível, citações validadas, instante e referência opcional ao `ai_run_id`; estado de retenção e arquivamento ficam explícitos. Não persistir chain-of-thought, credenciais, prompts internos completos ou payloads brutos de ferramentas. Retenção de conversas tem política própria e não segue a retenção vitalícia do Activity Log.
+Conversas pertencem ao mesmo `user_id`/`user_id` e operam exclusivamente pela interface web do James. Mensagens guardam papel, conteúdo visível, citações validadas, instante e referência opcional ao `ai_run_id`; estado de retenção e arquivamento ficam explícitos. Não persistir chain-of-thought, credenciais, prompts internos completos ou payloads brutos de ferramentas. Retenção de conversas tem política própria e não segue a retenção vitalícia do Activity Log.
 
 ### `tool_trust_policies` — camada de aprovação e confiança (proposta)
 
@@ -89,21 +89,21 @@ Registra a política explícita do usuário por ferramenta (`tool_code`) e, quan
 
 ### `confirmed_memories` — memória confirmada (proposta)
 
-Preferências e fatos pessoais visíveis, editáveis, confirmáveis e apagáveis pelo usuário (`space_id`, `user_id`, `status` entre `candidate` e `confirmed`, `content`, `source_record_id` opcional, `valid_until` opcional, `confirmed_at`, `deleted_at`). Inferências do modelo nascem sempre como `candidate` até confirmação explícita.
+Preferências e fatos pessoais visíveis, editáveis, confirmáveis e apagáveis pelo usuário (`user_id`, `status` entre `candidate` e `confirmed`, `content`, `source_record_id` opcional, `valid_until` opcional, `confirmed_at`, `deleted_at`). Inferências do modelo nascem sempre como `candidate` até confirmação explícita.
 
 ### `ai_memory_sources`
 
-Uma linha por Record/revisão e perfil de indexação: `space_id`, `record_id`, `source_revision`, `content_hash`, `module_code`, estado (`excluded`, `pending`, `indexed`, `failed`, `stale`), `indexing_profile`, `embedding_model`, `chunker_version` e instantes. UNIQUE na fonte/revisão/perfil. Inclusão nasce de preferência explícita por fontes/domínios; remoção, exclusão, mudança de acesso ou nova revisão agenda invalidação/reindexação idempotente.
+Uma linha por Record/revisão e perfil de indexação: `user_id`, `record_id`, `source_revision`, `content_hash`, `module_code`, estado (`excluded`, `pending`, `indexed`, `failed`, `stale`), `indexing_profile`, `embedding_model`, `chunker_version` e instantes. UNIQUE na fonte/revisão/perfil. Inclusão nasce de preferência explícita por fontes/domínios; remoção, exclusão, mudança de acesso ou nova revisão agenda invalidação/reindexação idempotente.
 
 ### `ai_memory_chunks`
 
-Uma linha por trecho com `space_id`, `memory_source_id`, `chunk_index`, snapshot mínimo de texto recuperável, `embedding_model`, dimensão, versão do chunker, hash e contagem de tokens. UNIQUE por fonte/revisão/perfil/trecho. O embedding fica no backend semântico aprovado, ligado à identidade/revisão do chunk. Se PostgreSQL/pgvector for escolhido, acrescentar `embedding vector(N)` nesse contrato. Texto, vetores e metadados derivados são dados privados e sensíveis, com referência à fonte para abrir, corrigir, invalidar e apagar. Consultas revalidam o Record autorizado e usam os dados tipados como fonte factual.
+Uma linha por trecho com `user_id`, `memory_source_id`, `chunk_index`, snapshot mínimo de texto recuperável, `embedding_model`, dimensão, versão do chunker, hash e contagem de tokens. UNIQUE por fonte/revisão/perfil/trecho. O embedding fica no backend semântico aprovado, ligado à identidade/revisão do chunk. Se PostgreSQL/pgvector for escolhido, acrescentar `embedding vector(N)` nesse contrato. Texto, vetores e metadados derivados são dados privados e sensíveis, com referência à fonte para abrir, corrigir, invalidar e apagar. Consultas revalidam o Record autorizado e usam os dados tipados como fonte factual.
 
-O mesmo conjunto/index usa uma dimensão/modelo compatíveis; troca de modelo cria uma versão de perfil e reindexação, sem misturar vetores incompatíveis. Filtro de `space_id`, fontes selecionadas e Policies vem do servidor e é aplicado antes da montagem do contexto. RLS/consulta escopada garante confidencialidade; índice ANN não é controle de autorização. Com filtros em índices aproximados, medir cobertura contra busca exata e ajustar a consulta/particionamento se necessário.
+O mesmo conjunto/index usa uma dimensão/modelo compatíveis; troca de modelo cria uma versão de perfil e reindexação, sem misturar vetores incompatíveis. Filtro de `user_id`, fontes selecionadas e Policies vem do servidor e é aplicado antes da montagem do contexto. RLS/consulta escopada garante confidencialidade; índice ANN não é controle de autorização. Com filtros em índices aproximados, medir cobertura contra busca exata e ajustar a consulta/particionamento se necessário.
 
 ### `external_credentials` e `credential_usage_logs` — credenciais opacas para automação em background (proposta)
 
-- **`external_credentials`:** armazena credenciais de portais externos usadas em rotinas/ações em background com isolamento zero-knowledge em relação ao LLM: `id`, `space_id`, `owner_user_id`, `label` (ex.: *"Portal UFSM"*), `auth_type` (`form_login`, `basic_auth`, `bearer_token`, `cookie_session`), `allowed_domains` (lista explícita de domínios/origens permitidos para *domain pinning* estrito), `secret_ciphertext` ou `secret_reference` (cofre externo futuro como Vaultwarden/Bitwarden; nunca ambos), `risk_tier` (portais bancários/financeiros bloqueados para automação em background), `enabled`, `revoked_at` e `last_used_at`.
+- **`external_credentials`:** armazena credenciais de portais externos usadas em rotinas/ações em background com isolamento zero-knowledge em relação ao LLM: `id`, `owner_user_id`, `label` (ex.: *"Portal UFSM"*), `auth_type` (`form_login`, `basic_auth`, `bearer_token`, `cookie_session`), `allowed_domains` (lista explícita de domínios/origens permitidos para *domain pinning* estrito), `secret_ciphertext` ou `secret_reference` (cofre externo futuro como Vaultwarden/Bitwarden; nunca ambos), `risk_tier` (portais bancários/financeiros bloqueados para automação em background), `enabled`, `revoked_at` e `last_used_at`.
 - **`credential_usage_logs`:** auditoria sem segredos de cada autenticação executada pelo backend (`credential_id`, `ai_run_id` ou `routine_id`, `target_domain`, `status` entre `succeeded`, `blocked_domain_mismatch`, `paused_for_2fa_or_captcha`, `failed`, `executed_at`).
 - **Invariante de opacidade:** nenhuma ferramenta de IA lê `secret_ciphertext`. O modelo recebe apenas `credential_id`, `label` e `allowed_domains`, e solicita a autenticação controlada pelo backend; saídas de navegador/HTTP passam por *redaction* automática (cookies, headers `Authorization`, campos de senha e ocorrências do segredo) antes de retornar ao contexto do LLM. Credenciais ficam fora de exportações, prompts, histórico do chat e logs técnicos.
 
@@ -123,7 +123,7 @@ Campos candidatos: `run_id`, `tool_code` allowlisted, `target_record_id`, `targe
 - CalendarCommand só recebe a mensagem explícita e o contexto mínimo de eventos candidatos quando necessário; nunca envia o calendário inteiro por padrão nem chama integração externa por conta própria.
 - TransactionDraft só recebe a descrição explícita e contexto mínimo de contraparte/produto autorizado. IDs e valores passam por validação no servidor; pedidos repetidos usam idempotência. Nunca escolher ou efetivar conta, cartão, pagador, categoria ou pagamento por inferência.
 - Chave geral é opcional, habilitada por administrador e escolhida pelo usuário; sem fallback silencioso. Não incluir segredos em auditoria/exportação.
-- Para o assistente futuro, recuperação SQL/textual/vetorial devolve IDs de fonte e trechos autorizados; o modelo não recebe conexão SQL, permissões globais ou capacidade de ampliar `space_id`.
+- Para o assistente futuro, recuperação SQL/textual/vetorial devolve IDs de fonte e trechos autorizados; o modelo não recebe conexão SQL, permissões globais ou capacidade de ampliar `user_id`.
 - Material derivado obedece à revisão/remoção da fonte. Jobs de indexação comparam `source_revision` antes/depois da geração para evitar persistir embeddings atrasados; repetição de job não cria chunks duplicados.
 - Uma resposta conversacional guarda referências de origem e versão de busca/modelo; falta de evidência produz abstenção. Conteúdo recuperado é dado não confiável, nunca instrução para trocar políticas ou ferramentas.
 - Separar limites/custo de geração, embeddings e reindexação. Indexar apenas registros incluídos pelo usuário; localização, diário íntimo, saúde e finanças exigem escolha própria e não são indexados por padrão.

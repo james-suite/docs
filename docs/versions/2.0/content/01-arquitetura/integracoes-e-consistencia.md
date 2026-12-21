@@ -30,7 +30,7 @@ Um vínculo genérico dá contexto e navegação. Relações com efeito financei
 
 ## Operação completa e concorrência
 
-Cada comando com efeitos em vários registros define responsável, space_id, chave idempotente, hash de entrada e revisões esperadas. Repetir chave e conteúdo devolve o resultado anterior. Repetir a chave com outro conteúdo exige correção explícita. A durabilidade da chave acompanha o efeito de negócio, inclusive após expirar caches.
+Cada comando com efeitos em vários registros define responsável, user_id, chave idempotente, hash de entrada e revisões esperadas. Repetir chave e conteúdo devolve o resultado anterior. Repetir a chave com outro conteúdo exige correção explícita. A durabilidade da chave acompanha o efeito de negócio, inclusive após expirar caches.
 
 Revalidar autorização, revisão, arquivamento e dependências dentro da transação. Bloquear registros numa ordem determinística, incluindo as linhas cuja soma impõe limite. Um retry após deadlock recarrega o estado e repete a operação completa. O rascunho de contato recebe mapeamento para o Party criado pela mesma operação.
 

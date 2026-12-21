@@ -40,7 +40,7 @@ O proprietário da instalação executa as operações administrativas. O escopo
 | Campo ou grupo | Contrato |
 | --- | --- |
 | `Estrutura do pacote` | Binários privados e metadados de mídia ficam fora do domínio. Em documentos, cada objeto é propriedade de uma `document_version`; outras coleções específicas, como avatar de perfil, podem manter seu próprio Model. |
-| `space_id` | Coluna adicional e índice; deve corresponder ao espaço do Model proprietário do arquivo. |
+| `user_id` | Coluna adicional e índice; deve corresponder ao espaço do Model proprietário do arquivo. |
 | `Entrega e portabilidade` | Download sempre autorizado no servidor, sem URL pública permanente; nomes físicos opacos, validação de tipo/tamanho e exportação com metadados. Backup de banco não substitui backup de originais. |
 | `Contrato completo` | A [Migration 22 — Documentos e anexos](doc:migration-22-documents) cria o registro documental e versões; módulos e formulários usam esse serviço comum para todos os uploads contextuais. |
 
@@ -49,12 +49,12 @@ O proprietário da instalação executa as operações administrativas. O escopo
 | Campo ou grupo | Contrato |
 | --- | --- |
 | `Estrutura do pacote` | Adaptar a versão efetiva do Spatie em 2027. |
-| `space_id, correlation_id` | Escopo persistido e correlação; autoria usa causer_type/causer_id nativos, com User como autor humano e nulo para sistema. |
+| `user_id, correlation_id` | Escopo persistido e correlação; autoria usa causer_type/causer_id nativos, com User como autor humano e nulo para sistema. |
 | `properties.source_snapshot, attribute_changes` | Usar campos nativos para snapshot mínimo e diff permitido, sem duas fontes de mudanças; sem segredos ou texto íntimo completo. |
 
 ## Contrato lógico: `activity_location_contexts`
 
-Tabela separada e opcional, criada após `spaces` no pacote 01 e ligada à submissão por `space_id` e `correlation_id` único. Guardar `user_id`, `latitude`, `longitude`, `accuracy_meters` nullable, `captured_at` e `source` (`BrowserLocation`). Uma ação do usuário recebe no máximo um contexto, ainda que gere várias linhas no `activity_log`. Coordenadas e precisão nunca entram em `activity_log.properties` ou diffs permanentes. Indexar por espaço/horário para a consulta histórica; avaliar índice espacial só quando o volume ou as consultas justificarem.
+Tabela separada e opcional, criada após `spaces` no pacote 01 e ligada à submissão por `user_id` e `correlation_id` único. Guardar `user_id`, `latitude`, `longitude`, `accuracy_meters` nullable, `captured_at` e `source` (`BrowserLocation`). Uma ação do usuário recebe no máximo um contexto, ainda que gere várias linhas no `activity_log`. Coordenadas e precisão nunca entram em `activity_log.properties` ou diffs permanentes. Indexar por espaço/horário para a consulta histórica; avaliar índice espacial só quando o volume ou as consultas justificarem.
 
 ## Integridade, índices e comportamento
 

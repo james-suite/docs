@@ -78,14 +78,14 @@ Após aceitar a leitura, os valores confirmados ficam em `financial_transactions
 - Cancelar documento confirmado exige nenhum pagamento efetivo. Devolução comercial preserva o documento original e cria outro relacionado; reversão técnica é uma operação diferente.
 - Não armazenar financial_account_id como único destino da transação: formas de pagamento passam pelo pacote 07.
 - Estado de quitação é projeção de pagamentos válidos. Estorno de uma compra cria documento de devolução relacionado e operação inversa; não reabrir cobrança como se fosse falta de pagamento.
-- UNIQUE(space_id, id), índice por espaço/data e por contraparte/data; indexar campos de busca com dados e volume representativos.
+- UNIQUE(user_id, id), índice por espaço/data e por contraparte/data; indexar campos de busca com dados e volume representativos.
 
 ## Ajustes globais e suas alocações
 
 | Tabela | Campos e contrato |
 | --- | --- |
-| financial_transaction_adjustments | id, space_id, record_id único, transaction_id, category_id opcional, direction (Discount ou Surcharge), amount_minor positivo, description, source_reference, revision. Cada ajuste global existe uma vez e conserva a origem fiscal/manual. |
-| financial_adjustment_allocations | space_id, adjustment_id, transaction_item_id, amount_minor positivo, origin, reason. UNIQUE(adjustment_id, transaction_item_id). Item e ajuste devem pertencer à mesma transação/espaço. |
+| financial_transaction_adjustments | id, user_id, record_id único, transaction_id, category_id opcional, direction (Discount ou Surcharge), amount_minor positivo, description, source_reference, revision. Cada ajuste global existe uma vez e conserva a origem fiscal/manual. |
+| financial_adjustment_allocations | user_id, adjustment_id, transaction_item_id, amount_minor positivo, origin, reason. UNIQUE(adjustment_id, transaction_item_id). Item e ajuste devem pertencer à mesma transação/espaço. |
 
 A direção do ajuste usa um enum fechado FinancialAdjustmentDirection. O campo origin identifica leitor determinístico ou revisão manual. A classificação inicial por IA mantém a revisão fiscal antes de confirmar candidatos.
 

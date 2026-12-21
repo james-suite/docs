@@ -15,7 +15,7 @@ updated: 2026-11-07
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `id, space_id, display_name` | Catálogo pessoal; espaço novo não recebe tags semeadas, exemplos compartilhados ou defaults. Nomes normalizados são reservados na tabela tag_names para garantir unicidade também entre aliases. |
+| `id, user_id, display_name` | Catálogo pessoal; espaço novo não recebe tags semeadas, exemplos compartilhados ou defaults. Nomes normalizados são reservados na tabela tag_names para garantir unicidade também entre aliases. |
 | `description, color, icon, archived_at` | Apresentação e arquivamento; valores de estilo validados. |
 | `creation_origin, created_by_user_id, created_by_ai_run_id` | TagCreationOrigin e autoria; o ID de execução é nullable e sua FK entra após criar `ai_runs` no pacote 12. |
 
@@ -23,14 +23,14 @@ updated: 2026-11-07
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `tag_id, name, normalized_name, is_canonical` | FK composta; UNIQUE(space_id, normalized_name) reserva nomes canônicos e aliases no mesmo namespace. |
+| `tag_id, name, normalized_name, is_canonical` | FK composta; UNIQUE(user_id, normalized_name) reserva nomes canônicos e aliases no mesmo namespace. |
 | `normalization_version` | Algoritmo de normalização; mudanças futuras exigem análise de colisões. |
 
 ## `tag_assignments`
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `record_id, tag_id` | FKs compostas; UNIQUE(space_id, record_id, tag_id). |
+| `record_id, tag_id` | FKs compostas; UNIQUE(user_id, record_id, tag_id). |
 | `origin, applied_by_user_id, automatic_policy_revision` | TagAssignmentOrigin, autor se houver ação manual e política que autorizou aplicação automática; não inventar revisor humano. |
 | `source_revision, ai_run_id` | Revisão usada na classificação e, após o pacote 12, execução que originou a atribuição. |
 

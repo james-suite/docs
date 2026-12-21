@@ -36,7 +36,7 @@ updated: 2026-11-07
 ## Integridade, índices e comportamento
 
 - Adicionar FK de recorrência às transações apenas agora, após criar as tabelas; DDL separada do importador.
-- UNIQUE(space_id, recurrence_id, scheduled_on). Bloqueio e unicidade no banco são a garantia; cache/job único são auxiliares.
+- UNIQUE(user_id, recurrence_id, scheduled_on). Bloqueio e unicidade no banco são a garantia; cache/job único são auxiliares.
 - Datas com dia 31 usam âncora original e clamp por mês, sem deriva para dia 28 nos meses seguintes.
 - Editar template afeta próximas ocorrências; não sobrescrever transação manualmente revisada. Instrumentos arquivados geram pendência de configuração.
 

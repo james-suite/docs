@@ -51,7 +51,7 @@ As ferramentas entram de forma incremental: **leitura primeiro** (cálculos dete
 
 ### Acesso contínuo às listas de compras
 
-As ferramentas de **listas de compras** (leitura de listas ativas e itens pendentes, criação de listas separadas, adição/edição/marcação de itens e arquivamento de lista concluída) integram o **conjunto base sempre ativo** do Chat Central (e dos Side Chats que compartilham o espaço), respeitando `space_id`, Policies e o desligamento opcional da IA:
+As ferramentas de **listas de compras** (leitura de listas ativas e itens pendentes, criação de listas separadas, adição/edição/marcação de itens e arquivamento de lista concluída) integram o **conjunto base sempre ativo** do Chat Central (e dos Side Chats que compartilham o espaço), respeitando `user_id`, Policies e o desligamento opcional da IA:
 
 - **Disponível em qualquer conversa:** o usuário não precisa trocar de tela nem ativar módulo especial para pedir *"coloca leite e café na lista de compras"*, *"cria uma lista separada pra farmácia com dipirona"*, *"o que falta comprar?"* ou *"marca o arroz como comprado"*.
 - **Consulta enxuta:** as ferramentas devolvem apenas listas ativas (lista padrão + listas separadas não arquivadas) e contagens/itens pendentes em formato compacto, sem carregar histórico antigo nem catálogo completo de produtos.
@@ -79,7 +79,7 @@ Em vez de exibir um cartão de aprovação genérico idêntico para toda e qualq
 
 | Nível / política | Comportamento | Exemplos típicos |
 | --- | --- | --- |
-| **Leitura autorizada** | Executa dentro da allowlist da tarefa, filtrada por `space_id` e permissões de fonte; sem pedir clique prévio. | Consultar saldo, listar faturas, buscar compromissos ou entradas de diário liberadas. |
+| **Leitura autorizada** | Executa dentro da allowlist da tarefa, filtrada por `user_id` e permissões de fonte; sem pedir clique prévio. | Consultar saldo, listar faturas, buscar compromissos ou entradas de diário liberadas. |
 | **Escrita com confirmação obrigatória (padrão)** | Gera proposta tipada com prévia dos campos/alvos afetados e exige clique explícito em confirmar/editar/descartar. | Alterar/cancelar/excluir evento, salvar rascunho financeiro, criar/editar registros, enviar e-mail ou mensagem externa. |
 | **Confiança delegada (opt-in revogável)** | Política explícita configurada pelo usuário para uma ferramenta específica (e, quando aplicável, para um destinatário/escopo específico), com registro da versão da política e desfazer disponível. | Exemplos em avaliação: criação inequívoca de evento na agenda pessoal, aplicação automática de tags específicas (`AutomaticTags`) ou **adicionar/marcar itens em listas de compras**. |
 | **Bloqueado para execução automática** | Nunca elegível para confiança delegada: exige sempre ação explícita do usuário no domínio. | Efetivar pagamento/transferência, exclusão definitiva de dados/documentos, alteração de credenciais/permissões e envio de mensagens a destinatários não aprovados. |

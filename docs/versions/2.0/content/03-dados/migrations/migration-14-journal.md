@@ -15,7 +15,7 @@ updated: 2026-11-14
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `id, space_id` | PK convencional e FK obrigatória para spaces. UNIQUE(space_id, id) permite referências compostas. Vários diários por espaço, criados pela pessoa. |
+| `id, user_id` | PK convencional e FK obrigatória para spaces. UNIQUE(user_id, id) permite referências compostas. Vários diários por espaço, criados pela pessoa. |
 | `name, description` | Nome obrigatório e descrição opcional. IDs distinguem diários, inclusive homônimos. |
 | `archived_at, created_at, updated_at` | Arquivamento preserva entradas e revisões. |
 | `ai_style_reference_enabled, ai_content_reference_enabled` | Boolean false por padrão, com finalidades independentes. A execução também revalida conexão autorizada, fonte/revisão e seleção da tarefa. |
@@ -24,7 +24,7 @@ updated: 2026-11-14
 
 | Campo ou grupo | Contrato |
 | --- | --- |
-| `journal_id` | FK obrigatória para journals, composta com space_id. Cada entrada pertence a um diário do mesmo espaço. |
+| `journal_id` | FK obrigatória para journals, composta com user_id. Cada entrada pertence a um diário do mesmo espaço. |
 | `record_id, title, body_markdown, state, archived_at` | Texto pessoal e JournalState. |
 | `occurred_on, occurred_at, time_precision, timezone` | TimePrecision: dia ou instante; não inventar hora para relato diário. |
 | `written_at, current_revision` | Momento da escrita e controle de concorrência. |
