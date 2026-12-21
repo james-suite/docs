@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento
 related: tags, cartoes, acertos, notificacoes, veiculos, produtos-precos, migracao-2-0, componentes-tecnicos, chat-central, assistente-pessoal-rag
 source_refs: https://tuffui.com/components, https://github.com/last-refuge/overlook, https://easyui.site/components, https://github.com/sge-suite/sge/blob/master/resources/views/components/sector/%E2%9A%A1command-palette.blade.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteItems.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteSearch.php, https://github.com/sge-suite/sge/blob/master/resources/js/keyboard-navigation.js, https://github.com/sge-suite/sge/blob/master/resources/views/components/keyboard-shortcuts-modal.blade.php, https://stitch.google.com/projects/4366870569694186776
-updated: 2026-12-10
+updated: 2026-12-21
 ---
 
 ## Linguagem do produto
@@ -200,3 +200,32 @@ Mostrar dados financeiros originais, resultado esperado e diferenças justificad
 O protótipo de design do James 2.0 é mantido no Google Stitch: [projeto 4366870569694186776](https://stitch.google.com/projects/4366870569694186776). Ele é a referência visual e de navegação para telas, componentes e jornadas durante a prototipação; onde houver conflito de estilo, o padrão Flux UI e as regras de teclado e acessibilidade descritas neste documento prevalecem.
 
 Antes de congelar o schema, prototipar compra mista, fatura parcial, rateio sem parcela própria e importação com divergência. A interface deve explicar a diferença entre gasto, caixa, passivo e crédito de terceiros sem exigir conhecimento contábil.
+
+## Decisões fechadas de design, UX e PDF (21/12/2026)
+
+- **Paleta e tema claro:** paleta quente com acento laranja `#F58216`. O tema escuro está aprovado. O tema claro precisa suavizar o fundo e as superfícies (clarear e neutralizar, deixando o laranja como acento pontual, sem banho de cor); ajuste fino fica para validação visual olhando a tela.
+- **Contraste WCAG AA preservando `#F58216`:** texto escuro sobre fundo `#F58216` em botões e badges, mais um token derivado de laranja mais escuro para texto e links sobre fundo claro no tema claro.
+- **Raio proporcional (sem pill):** raio proporcional ao tamanho do elemento, com teto de `12px` e piso de `4px`, nunca pill. Pill fica apenas onde a forma é significado (avatar, ponto de status, progresso).
+- **Shell flutuante e navegação em camadas:** no desktop, shell flutuante leve (sem `backdrop-blur`) com sidebar limpa mostrando módulos no primeiro nível e sub-navegação dentro de cada módulo.
+- **Navbar inferior mobile:** destinos personalizáveis nas configurações; padrão `Início`, `Chat`, `+` (centro, ação rápida), `Agenda` e `Mais`. Tanto `+` quanto `Mais` abrem dropdown.
+- **Telas de erro personalizadas:** toda tela de erro traz animação específica do mascote, layout tela cheia 16:9 e mobile, cenário além do personagem, texto na voz do James e saída útil na tela. Nunca cai em página padrão do framework. Funciona sem animação e respeita `prefers-reduced-motion`.
+- **Microcopy:** aplicar `minha-cara` e `humanizer` em mensagens da IA e texto de interface (código não se humaniza). Interface em pt-BR mantendo termos técnicos consagrados em inglês quando traduzir soa estranho (`thread`, `deploy`, `backup`, `token`, `prompt`).
+- **PDF e fontes:** exportação via **Typst** (binário único leve) num padrão único e legível, com campos ocultáveis configuráveis e padrão seguro; sem link somente leitura, só PDF. Números em fonte mono/tabular na UI e no PDF. Apenas fontes abertas: `Bricolage Grotesque`, `Instrument Sans` e `JetBrains Mono`.
+- **Componentes e acessibilidade:** Flux UI gratuito autorizado para GPL-3.0 (condição: não commitar o código do Flux no repo) e TallStackUI (MIT) como referência de acessibilidade e componentes próprios, sem misturar duas bibliotecas quebrando a identidade. Acessibilidade e leitor de tela são requisito do site inteiro.
+
+## Mascote (estado atual e pendência visual)
+
+Criatura de sombra pixel art: cabeça escura com 7 pétalas laranja abertas, olhos quadrados laranja brilhantes, gravata borboleta legível no pescoço e corpo grafite atarracado. São 9 estados: `idle`, `pensando`, `trabalhando`, `esperando aprovação`, `falando`, `ouvindo`, `comemorando`, `reação` e `dormindo`.
+
+Régua visual: pixel perfect de verdade, frame único com duração própria (sem frame repetido), pétala no tamanho aprovado, `idle` fecha no mesmo botão do `dormindo`, em `dormindo` só o Z se mexe, movimento orgânico discreto e mão original na altura do tronco. Frame estático e `reduced-motion` mostram o James normal reconhecível. Na implementação: atlas único com `steps()` ou canvas leve, escala inteira sem borrar, peso mínimo e carregamento preguiçoso.
+
+**Pendência aberta (não trava schema):** o estado *Ouvindo* refeito aguarda reação e aprovação visual final. Não registrar como aprovado até a confirmação do Arthur.
+
+## Interação, formulários e WCAG 2.2
+
+- Campo de dinheiro formata no `blur`, nunca a cada tecla, enviando centavos inteiros ao servidor.
+- Validação pune tarde e recompensa cedo; seletor é uma parada de `Tab` só; *safe triangle* só onde existe submenu real.
+- Loading usa atraso e permanência mínima; refiltro mantém as linhas anteriores esmaecidas.
+- Classificar `undo` vs. confirmação em tabela explícita.
+- Tabelas restauram posição e foco ao voltar do detalhe; `wire:key` estável evita pular texto ou foco ao editar ou remover linhas acima.
+- WCAG 2.2: foco nunca escondido atrás de shell ou toast, alvo de toque mínimo e alternativa sem arrastar.
