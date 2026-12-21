@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, veiculos, financas, migrations
 source_refs:
-updated: 2026-11-14
+updated: 2026-12-21
 ---
 
 ## Contrato
@@ -17,7 +17,14 @@ Guardar bem, categoria configurável, estado de posse, datas de aquisição/alie
 
 Avaliação patrimonial é uma observação; valorização ou depreciação não representa entrada/saída de dinheiro. O total patrimonial precisa declarar se usa custo ou avaliação e sua data. Contas de investimento já incluídas no financeiro não devem aparecer de novo como bem equivalente.
 
-Manutenção, garantia, número de série e localização atual são extensões úteis, opcionais. Histórico de propriedade permanece após arquivar o bem. Alienação pode vincular uma receita real, sem fabricar uma automaticamente.
+Manutenção, garantia, número de série e localização atual são extensões opcionais. Por decisão de 21/12/2026:
+- Garantias e "emprestei para quem" entram como extensão de patrimônio (empréstimo é estado do bem).
+- A garantia usa **campo livre de data final** (sem presets de CDC).
+- A localização física usa árvore hierárquica simples com `parent_id` (ex.: Casa > Escritório > Gaveta 2) e QR opcional.
+- A nota datada ligada a entidade reaproveita a mesma primitiva polimórfica do diário do veículo.
+- O ciclo de vida separa garantia, devolução, manutenção e recall, com captura de baixa fricção, pacote de sinistro além do export e distinção entre valor fiscal, custo e avaliação.
+
+Na parte de investimentos brasileiros, prever importação fiscal e acompanhamento do limite do FGC por conglomerado. Histórico de propriedade permanece após arquivar o bem. Alienação pode vincular uma receita real, sem fabricar uma automaticamente.
 
 
 ## Investimentos por quantidade e custo — proposta

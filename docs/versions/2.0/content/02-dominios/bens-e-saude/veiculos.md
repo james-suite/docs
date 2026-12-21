@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, financas, pessoas-empresas, agenda-tarefas, patrimonio, migration-15-vehicles, migration-18-assets, enum-vehicle-event-type
 source_refs: https://brasilapi.com.br/docs
-updated: 2026-11-07
+updated: 2026-12-21
 ---
 
 ## Veículo e patrimônio são registros independentes
@@ -53,7 +53,9 @@ O registro de odômetro também é uma ação independente, disponível na ficha
 
 ## Serviços e diário genérico
 
-O histórico do veículo serve também como um diário simples de acontecimentos: instalar acessório, notar barulho, emprestar o carro, trocar pneu ou registrar qualquer outra coisa relevante. Um evento do tipo `Note` aceita título, texto livre, data e quilometragem opcionais. Ele não é automaticamente uma despesa, ordem de serviço ou manutenção concluída.
+O histórico do veículo funciona como um diário de notas curtas datadas e ligadas entre si: troca de peça, gambiarra com descrição, ruído estranho, casa ou oficina, pagamento ligado e to-do por veículo. A data de compra e a data de instalação são eventos separados. Na venda do veículo, o James exporta o histórico completo em PDF. Por decisão de 21/12/2026, essa **nota datada ligada a entidade** é uma primitiva polimórfica única reaproveitada em patrimônio, pessoa, saúde e reparos.
+
+O registro também cobre abastecimento imperfeito como estado explícito, lembrete por km com projeção de data e frescor do odômetro, alerta de serviço duplicado antes de pagar, obrigações brasileiras como entidade própria separada de manutenção, peças/estoque/garantia/ficha técnica, pneu como conjunto e posição, projeto de reparo DIY estruturado e captura offline no posto ou na oficina.
 
 Serviços e reparos usam eventos próprios com vários itens realizados e observações. Vínculos a Documents, prestador, nota fiscal e leitura de odômetro são opcionais. A pessoa pode registrar uma ação sem custo conhecido, ou um custo sem declarar que houve serviço naquele dia.
 

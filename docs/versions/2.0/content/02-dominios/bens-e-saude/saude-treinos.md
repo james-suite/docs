@@ -8,12 +8,14 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, agenda-tarefas, ia-e-memoria, migrations, migration-19-health, modulos-e-integracoes, enum-health-data-origin
 source_refs: https://support.apple.com/en-euro/guide/iphone/iph5ede58c3d/ios
-updated: 2026-11-07
+updated: 2026-12-21
 ---
 
 ## Primeira fatia
 
 Planejar catálogo pessoal de exercícios, rotinas e sessões realizadas. A sessão congela a estrutura praticada (exercício, séries, repetições, carga, unidade e observações), para que editar uma rotina não altere os treinos antigos.
+
+**Medicamentos** ficam dentro do módulo de saúde, com suporte a recorrência pós-execução (próxima data = conclusão + intervalo). No treino, a maior lacuna a cobrir é o modo de execução na academia: prescrição mais rica, progressão determinística auditável, rotina como ciclo (não só semana), substituição de exercício durante a sessão, catálogo semeável com licença por item, export/import de dados de força sem paywall e avaliação corporal enxuta. A nota datada ligada a entidade reaproveita a primitiva polimórfica geral.
 
 Medições corporais são observações com tipo, valor, unidade, data e fonte. Tipos e unidades pertencem a catálogos definidos; valores incompatíveis não são aceitos como JSON livre. Adicionar metas e evolução sem transformar dados anotados em diagnóstico.
 
