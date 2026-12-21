@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, agenda-tarefas, ia-e-memoria, chat-central, veiculos, migrations, enums
 source_refs: https://github.com/james-suite/james/blob/master/app/Notifications/GeneralNotification.php, https://github.com/sge-suite/sge/blob/master/app/Models/EmailDeliveryAttempt.php, https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers, https://webkit.org/blog/13878/, https://web.dev/articles/push-notifications-faq, https://web.dev/articles/push-notifications-subscribing-a-user
-updated: 2026-12-03
+updated: 2026-12-21
 ---
 
 ## Melhorar o que chega ao usuário
@@ -42,6 +42,8 @@ Web Push é viável no iOS e no Android sem aplicativo nativo. O James precisa s
 A pessoa ativa o canal dentro do James por um botão; o pedido de permissão e a criação da assinatura acontecem em resposta direta a esse toque. A assinatura é vinculada à conta e à instalação/dispositivo. Permitir mais de um dispositivo por conta, mostrar dispositivos ativos e oferecer revogação. O servidor usa Web Push padrão e VAPID; a chave privada VAPID é segredo de instalação e nunca vai ao navegador.
 
 Notificações Push precisam ser visíveis; não depender de push silencioso para executar jobs. Se a assinatura expirar ou o serviço rejeitá-la, registrar a tentativa, desativar o endpoint inválido e manter o aviso na central. Push pode chegar com atraso ou não chegar se o aparelho estiver indisponível; a central no banco continua sendo a fonte de verdade.
+
+No iOS (PWA), não existe push silencioso para sumir uma notificação já resolvida no computador. O sistema aceita essa limitação sem gambiarra: ao tocar num aviso já resolvido, o app abre limpo mostrando o estado atual e sincroniza lista e badge.
 
 O payload deve ser mínimo e não revelar valores financeiros, detalhes de saúde, texto do diário ou outros dados pessoais na tela bloqueada. Tocar em qualquer push abre sempre a tela `show` da própria notificação; o payload leva apenas seu identificador, nunca um link direto para a entidade de origem. Nessa tela, a pessoa vê o aviso e pode seguir uma ação para o registro relacionado. O servidor autentica e autoriza novamente a notificação e o alvo antes de mostrar os dados. Detalhes sensíveis ficam atrás do login.
 

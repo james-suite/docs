@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, notificacoes, veiculos, diario, migrations, ia-e-memoria, chat-central, modulos-e-integracoes
 source_refs: https://support.apple.com/guide/iphone/iphc37be2016/27/ios, https://support.apple.com/guide/iphone/iph3d1110d4/27/ios, https://developers.google.com/workspace/calendar/api/v3/reference/events, https://sabre.io/dav/caldav/
-updated: 2026-12-07
+updated: 2026-12-21
 ---
 
 ## Contrato
@@ -17,9 +17,11 @@ Compromissos guardam início/fim, fuso original, sinal de dia inteiro, recorrên
 
 Lembretes pertencem a um alvo e têm ocorrência identificável. Na entrega inicial, suportar data/horário e regras simples de repetição. Regras de manutenção por km usam o domínio de veículos; agenda apenas apresenta o resultado.
 
-## Recorrência e UX
+## Recorrência, organização e UX
 
 Preservar âncora e fuso da série. Editar uma ocorrência não modifica todas; oferecer “esta ocorrência” e “as próximas” com significado claro. Eventos de dia inteiro usam datas, não conversões UTC que mudem o dia.
+
+Recorrência de tarefa funciona de um jeito diferente da recorrência de evento. Ela aceita repetição pós-execução (próxima data = conclusão + intervalo), skip de ocorrência e proteção contra pilha de atrasadas, que é o principal motivo de abandono. O sistema também oferece revisão guiada periódica opcional (semanal, mensal ou sob demanda, sem cobrança nem streak) para destravar pendências acumuladas, feed do dia unificado ("Hoje") juntando agenda, tarefas, contas vencendo e lembretes dos módulos ativos, e checagem de revisão ao salvar (`optimistic locking`) para evitar sobrescrita silenciosa entre abas, sync e IA.
 
 Uma tarefa pode estar vinculada a diário, veículo, pessoa ou compra. O vínculo leva ao registro original. Mostrar pendências consolidadas na home sem exigir que cada módulo gere avisos idênticos.
 
@@ -42,7 +44,9 @@ O James mantém sua própria agenda como **fonte da verdade**, com início/fim, 
 | **Conta CalDAV do James** | **Primeira integração bidirecional (Fase 07, junto da agenda local)** | Protocolo aberto e gratuito, com biblioteca pronta em PHP (`sabre/dav`). Adicionável no iPhone em *Ajustes > Calendário* para ver, criar, editar e sincronizar eventos nos dois sentidos. | Aparece como conta própria ao lado do iCloud. Exige validar autenticação, concorrência (ETag/revisão), tombstones e compatibilidade de clientes no protótipo. |
 | **Feed `.ics` por URL secreta** | **Fallback somente leitura (Fase 07)** | Assinatura simples para quem só quer visualizar a agenda do James no iPhone ou outro cliente. | **Somente leitura:** alterações feitas no iPhone **não** retornam ao James. Qualquer pessoa com a URL pode ler o feed até a revogação. |
 | **Importação de `.ics`** | **Captura pontual (Fase 07)** | Importar eventos ou agendas `.ics` avulsos para o James com prévia e validação. | Importação pontual; sem sincronização contínua com o arquivo de origem. |
-| **Google Calendar (OAuth gratuito)** | **Segunda integração bidirecional (Fase 15, depois do CalDAV)** | Conectar calendário Google por OAuth gratuito com sincronização bidirecional. | Exige definir IDs estáveis, revisão, idempotência, exclusões, resolução de conflitos, escopo mínimo e revogação antes de implementar. |
+| **Google Calendar (OAuth gratuito)** | **Segunda integração bidirecional (várias contas, classes próprias determinísticas)** | Conectar calendários Google por OAuth gratuito com sincronização bidirecional. | Exclusividade por calendário: cada calendário é "só James", espelho Google ou servido via CalDAV, nunca os dois juntos. |
+
+A interface inclui view de calendário em grade (mês, semana e dia). O contrato CalDAV/VTODO prevê matriz de perda campo a campo, `merge-on-omit` (PUT omitindo propriedade não apaga valor interno), `RECURRENCE-ID` preservando `TZID`, fixtures de DST e token DAV escopado e revogável. Tombstone de exclusão, exceção de recorrência, round-trip de timezone e conflito de edição simultânea entram como casos de desenho a especificar.
 
 O produto funciona integralmente sem nenhuma dessas integrações. Todas exigem ativação explícita, credenciais protegidas e revogação imediata.
 
@@ -61,7 +65,7 @@ O módulo inclui **listas de compras** integradas à organização pessoal, oper
 - **Sem efeito financeiro automático:** marcar um item como comprado na lista apenas atualiza a organização da compra — **nunca** cria transação financeira, pagamento nem alteração de saldo. O registro financeiro continua vindo da nota fiscal ou lançamento em [Finanças](doc:financas).
 - **Acesso contínuo no Chat central:** as ferramentas de listas de compras ficam sempre disponíveis no conjunto base do [Chat central](doc:chat-central), permitindo consultar o que falta comprar, adicionar itens na lista padrão ou gerenciar listas separadas por linguagem natural a qualquer momento.
 
-O calendário oferece uma camada visual opcional de feriados nacionais e estaduais consultados por ano/UF via BrasilAPI. A fonte BrasilAPI não cobre todos os feriados municipais; não apresentar a lista como calendário legal completo nem deslocar vencimentos, tarefas ou compromissos automaticamente. Se a consulta estiver indisponível, os eventos pessoais continuam funcionando.
+Por decisão de 21/12/2026, o James não tem motor próprio de feriados. Use os feriados que já vêm dos calendários conectados do Google, ou importe e assine um `.ics` somente leitura se preferir. Eventos pessoais continuam funcionando normalmente sem isso.
 
 ## Datas, atualização e lembretes
 

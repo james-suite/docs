@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, documentos
 related: escopo-2-0, modulos-e-integracoes, financas, acertos, patrimonio, veiculos, diario, pessoas-empresas, migration-22-documents, migration-20-imports, migration-02-records, migration-11-notifications
 source_refs:
-updated: 2026-11-07
+updated: 2026-12-21
 ---
 
 ## Objetivo
@@ -28,8 +28,12 @@ Exemplo: ao registrar uma compra, anexar o comprovante cria um documento ligado 
 ## Organização e consultas
 
 - Biblioteca com título, nome original, tipo, data do documento, emissor/titular, validade e data de envio quando esses dados estiverem disponíveis.
+- Triagem de primeira classe com `review_status` (`pendente`, `revisado`, `dispensado`) e origem do registro.
+- Duplicata tratada em dois níveis (exata e provável) antes de sugerir fusão ou descarte.
+- Classificação automática por regra determinística explicável antes de IA: sugestão com motivo, dry-run e reaplicação em lote com diff, sem sobrescrever escolha manual.
 - Filtros por documentos sem vínculo, por registro/módulo, pessoa/empresa, bem/veículo e vencimento próximo.
-- Busca por título e metadados no começo. Busca no conteúdo via OCR é uma evolução separada.
+- Busca por título e metadados no começo. OCR entra como derivado versionado (idioma `por`, status por página): nunca reescreve PDF assinado ou criptografado, e texto de OCR não é confiável para valor ou data. Editar PDF gera uma versão derivada sem mutar o original.
+- Export restaurável com schema versionado, manifesto com checksum sem segredo, teste de restore e sanity checker.
 - Pastas/coleções pessoais são opcionais e podem agrupar documentos sem mover seus arquivos nem mudar seus vínculos.
 - Tags continuam no catálogo pessoal, sem tags globais ou tags documentais pré-cadastradas. Tipo de documento e relação com um módulo são campos/vínculos, não tags automáticas.
 - Status de validade pode ser derivado de `expires_on` e do fuso local. Documento sem vencimento não precisa de estado artificial; arquivar não equivale a apagar.

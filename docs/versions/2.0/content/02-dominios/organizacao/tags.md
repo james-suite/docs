@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, financas, ia-e-memoria, componentes-tecnicos, enums, migrations
 source_refs: https://github.com/sge-suite/sge/blob/master/resources/views/components/select.blade.php, https://github.com/sge-suite/sge/blob/master/resources/views/components/select-create.blade.php, https://github.com/james-suite/james/blob/master/app/Models/FinancialTag.php
-updated: 2026-11-07
+updated: 2026-12-21
 ---
 
 ## Categorias e tags têm papéis diferentes
@@ -19,7 +19,7 @@ Categoria financeira é uma classificação ampla para relatórios, como “alim
 
 Um espaço novo começa com o catálogo de tags vazio. O James não instala, semeia ou sugere uma lista padrão de tags na criação da conta; não há tags globais compartilhadas entre usuários. As tags entram no catálogo quando a pessoa cria uma no formulário, quando importa as próprias tags do James 1.x ou quando uma classificação de IA autorizada precisa criar uma tag específica ausente. Categorias financeiras são um catálogo separado e não servem como tags iniciais.
 
-Tags podem classificar transações, itens, diário, lugares, tarefas e documentos. Cada pessoa tem seu catálogo. Categorias podem ter hierarquia curta; suas relações precisam impedir ciclos. Tags têm nome normalizado, descrição, cor, ícone, aliases, arquivamento e fusão com histórico, além da origem de criação para distinguir inclusão manual, IA e importação. Pessoas, empresas, veículos, produtos, lugares e eventos mantêm vínculos tipados próprios; podem aparecer como chips/filtros e dimensões de gráfico, sem virar tags artificiais do catálogo.
+Tags podem classificar transações, itens, diário, lugares, tarefas e documentos, com escopo mutuamente exclusivo quando aplicável e checagem periódica de saúde do catálogo (duplicatas, órfãs e aliases conflitantes). Cada pessoa tem seu catálogo. Categorias podem ter hierarquia curta; suas relações precisam impedir ciclos. Tags têm nome normalizado, descrição, cor, ícone, aliases, arquivamento e fusão com histórico, além da origem de criação para distinguir inclusão manual, IA e importação. Pessoas, empresas, veículos, produtos, lugares e eventos mantêm vínculos tipados próprios; podem aparecer como chips/filtros e dimensões de gráfico, sem virar tags artificiais do catálogo.
 
 ## Combobox com criação no formulário
 

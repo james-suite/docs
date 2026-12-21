@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, tags, financas, lugares-checkins, veiculos, migrations
 source_refs: https://github.com/james-suite/james/blob/master/app/Models/Contact.php, https://brasilapi.com.br/docs
-updated: 2026-11-07
+updated: 2026-12-21
 ---
 
 ## Base proposta
@@ -24,6 +24,8 @@ Vincular pessoa a empresa com tipo e vigência (ex.: prestador, funcionário ou 
 Relações vindas de consulta pública ou base auxiliar guardam fonte, referência, data e estado de confirmação. O James pode sugerir um vínculo, mas nomes parecidos, CNPJ de matriz ou domínio de site não justificam fusão automática. Uma associação externa aceita continua distinguível da informação digitada pela pessoa e pode ser corrigida sem alterar compras históricas.
 
 Interações registram encontro, ligação, serviço ou observação com data e vínculos. Compras e serviços de veículo já fornecem eventos concretos; não duplicar esses eventos como interações manuais obrigatórias. Vínculos permitem encontrá-los pelo contato/empresa.
+
+Identidade de canal (telefone, e-mail, handle) fica separada do cadastro principal da Party. Fusão de contatos deixa tombstone com opção de desfazer. Conversas entram como objeto com estado de espera e outbox durável. Exportação e troca de contatos priorizam vCard antes de considerar CardDAV.
 
 ## Party como dimensão de consulta
 
