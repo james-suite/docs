@@ -28,7 +28,12 @@ Melhorias centrais: vários pagamentos por transação, pagamentos de fatura ind
 | [Documentos e arquivos](doc:documentos-arquivos) | Biblioteca pessoal sobre o mesmo documento usado como anexo em transações, acertos, bens, veículos e diário; versões e prazos, com OCR em fase posterior. |
 | [Lugares e check-ins](doc:lugares-checkins) | Check-in manual no site, com posição opcional obtida pelo navegador após ação e permissão. |
 | [Patrimônio](doc:patrimonio) | Bens, avaliações e documentos sem duplicar ativos financeiros ou veículos. |
-| [Saúde e treinos](doc:saude-treinos) | Rotinas, sessões e medições tipadas e privadas; importação manual de arquivo do Apple Saúde pelo navegador é candidata posterior, sujeita à validação do formato. |
+| [Saúde e treinos](doc:saude-treinos) | Rotinas, sessões, medições tipadas e medicamentos (com recorrência pós-execução). Importação manual de XML do Apple Saúde pelo navegador é opcional e sujeita à validação do arquivo. |
+| Mídia | Filmes (nota e resenha), séries por temporada, livros com progresso e jogos no mesmo módulo. Metadado por API opcional; cadastro manual sempre funciona. |
+| Cozinha | Receita viva com histórico de versões, plano de refeições, lista de compras e despensa frouxa (`tenho`, `acabando`, `acabou`). |
+| Viagens | Contêiner flexível unificando carona/bate-volta (modo leve) e viagem longa, com roteiro dia a dia opcional e entidade Reservas enxuta. |
+| Links / ler depois | Lista enxuta com URL, título, tags, nota e status lido/arquivado. |
+| Janela de aviso e procedimento burocrático | Objetos de primeira classe no 2.0 para prazos de cancelamento e processos em etapas (ex.: CNH, transferência). |
 | [IA e provedores](doc:ia-e-memoria) | Contratos de fontes autorizadas, propostas tipadas, confirmação proporcional, idempotência, desfazer, auditoria, retenção e revogação desde a fundação. Padrão self-hosted gratuito via Ollama (endpoint compatível com OpenAI); BYOK pessoal e chave da instalação opcionais. Classificação de tags específicas (criando tags ausentes quando autorizado), fallback fiscal, comandos de agenda e rascunhos por texto. Funciona integralmente sem IA. |
 | [Chat central](doc:chat-central) | Conversa contínua no navegador com histórico persistente, streaming via Reverb, ditado por voz local opcional (cai no composer, nunca envia sozinho; sem TTS), propostas revisáveis (confirmar/editar/descartar) e camada de aprovação/confiança por ferramenta e destinatário. Usa as mesmas ferramentas dos módulos, sem acesso direto ao banco. WhatsApp entra como integração própria (nunca via `/mcp`), com driver técnico em aberto para a implementação. Evolui para busca fundamentada em [Assistente pessoal e RAG](doc:assistente-pessoal-rag). |
 

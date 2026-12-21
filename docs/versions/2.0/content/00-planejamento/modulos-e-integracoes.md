@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, módulos
 related: planejamento-2-0, escopo-2-0, arquitetura-2-0, financas, acertos, pessoas-empresas, agenda-tarefas, veiculos, patrimonio, produtos-precos, lugares-checkins, diario, saude-treinos, migration-19-health, documentos-arquivos, chat-central, assistente-pessoal-rag
 source_refs: https://support.apple.com/en-euro/guide/iphone/iph5ede58c3d/ios
-updated: 2026-12-07
+updated: 2026-12-21
 ---
 
 ## Como avaliar uma nova área
@@ -65,7 +65,29 @@ Na ficha do contato ou empresa, mostrar consumo atribuído, quem pagou ao fornec
 
 Essas consultas devem ser protótipos de leitura sobre os registros existentes antes de receber tabelas ou um módulo novo. Para qualquer gráfico, definir o fato contado, o papel do vínculo, a moeda e a janela de tempo; nunca somar consumo, dívida e movimento de caixa numa métrica única.
 
-## Módulos candidatos para descoberta
+## Decisões de escopo dos módulos novos (21/12/2026)
+
+### Aprovados para o 2.0
+
+- **Mídia:** módulo isolado estilo Letterboxd. Filme com nota e resenha, série por temporada, livro com progresso de leitura e jogos (plataforma, status, nota e resenha no mesmo módulo). Metadado por API opcional; cadastro manual sempre funciona.
+- **Cozinha:** receita viva (cada preparo guarda versão e anotação, com histórico datado e versão atual no topo), plano de refeições, lista de compras e despensa frouxa (`tenho`, `acabando`, `acabou`, sem estoque exato em gramas).
+- **Garantias e "emprestei":** extensão de patrimônio com campo livre de data final da garantia (sem presets CDC) e localização física hierárquica (`parent_id`).
+- **Viagens:** unifica carona/bate-volta (modo leve) e viagem longa na mesma entidade flexível. Integra veículo, split e check-in, com roteiro dia a dia opcional e entidade Reservas enxuta (tipo, localizador, datas, link para pagamento e PDF).
+- **Medicamento:** dentro do módulo de saúde, com recorrência pós-execução (conclusão + intervalo).
+- **CRM pessoal enxuto dentro de Pessoas:** relações entre pessoas, datas importantes e lista/histórico de presentes (notas datadas entram pela primitiva polimórfica geral).
+- **Links / ler depois:** lista enxuta com URL, título, tags, nota e status (lido ou arquivado).
+- **Assinaturas:** visão sobre recorrências de Finanças (total mensal/anual e alertas de renovação). Doações fica só como tag normal.
+- **Janela de aviso e procedimento burocrático multi-passo:** objetos de primeira classe no 2.0 (ex.: avisar antes do prazo de cancelamento; renovação de documento ou transferência em etapas).
+
+### Ficou para depois (fora do 2.0)
+
+- **Casa (diário da casa dedicado):** Patrimônio (com árvore de cômodos e notas datadas) e Tarefas pós-execução cobrem o básico no 2.0. Módulo dedicado só entra se fizer falta depois.
+
+### Rejeitados (não reabrir)
+
+Hábitos, freelas, estudos, pets, plantas, flashcards/SRS completo, despensa/estoque exato, cofre de senhas dentro do James, coleções standalone, timeline/GPS contínuo, prontuário FHIR, player/LMS e portal do cliente.
+
+## Módulos candidatos para descoberta (histórico)
 
 ### Documentos e comprovantes
 

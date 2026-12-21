@@ -43,6 +43,10 @@ Aliases de empresa facilitam reconhecer lançamentos de cartão e NFC-e. Uma reg
 
 Ao informar um CNPJ, oferecer uma ação para consultar a BrasilAPI e sugerir razão social, nome de uso e dados cadastrais básicos do estabelecimento. Preencher os campos como candidatos editáveis; mostrar a origem e a data da consulta. A filial identificada pelo CNPJ não deve ser fundida automaticamente com uma matriz ou outro cadastro, e dados de sócios não são necessários para esse fluxo. Se a consulta falhar ou estiver indisponível, o cadastro manual continua completo.
 
+## CRM pessoal enxuto (21/12/2026)
+
+Dentro de Pessoas entram relações entre pessoas, datas importantes e lista/histórico de presentes. As notas datadas ligadas a cada pessoa reaproveitam a primitiva polimórfica geral (a mesma do diário do veículo).
+
 ## Limites
 
 Dados continuam pessoais e isolados por conta. Não relacionar automaticamente um contato com a conta de outro usuário por e-mail ou documento. Bases auxiliares de dados empresariais ficam para decisão futura sobre fontes, licença, cobertura, qualidade, atualização e custo. O modelo local já comporta referências e relações com proveniência; eventual cache compartilhado da instalação contém somente dados externos autorizados, separado dos contatos e compras privados. Nunca enriquecer uma base compartilhada com notas fiscais pessoais.
