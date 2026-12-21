@@ -15,7 +15,7 @@ updated: 2026-12-21
 
 Nenhuma decisão desta seção está aberta para rediscussão. Origem: decisões diretas do Arthur e rodada de `/grill-me` de 21/12/2026.
 
-- **Flux free mesmo com zona cinzenta de licença** (20/12): as licenças pagas do Flux proíbem uso open source e o pacote free é proprietário sem licença própria; o uso se sustenta por tolerância (o starter kit MIT do Laravel inclui o Flux free). E-mail enviado a `support@fluxui.dev` em 20/12/2026 aguardando resposta; sem resposta, permanece a tolerância atual. TallStackUI (MIT) é referência de acessibilidade e componentes próprios onde fizer sentido, sem excluir o Flux.
+- Flux free autorizado para GPL-3.0 (21/12/2026): a equipe do Flux UI respondeu ao e-mail de 20/12/2026 liberando os componentes gratuitos como dependência via Composer, com a condição de não commitar o código do Flux no repositório. Se Flux Pro for adicionado no futuro, cada pessoa rodando o projeto precisará da própria licença Pro. TallStackUI (MIT) segue como referência de acessibilidade e componentes próprios onde fizer sentido.
 - **Open Finance / Meu Pluggy descartado** (19/12): nem como conector opcional. Entrada apenas manual ou por importação de arquivo (OFX, CSV, NFC-e). Sem "Pix detectado": o James só conhece o que o dono lança ou importa.
 - **Sem espaços separados (`space_id` removido)** (19/12): um James só, tudo junto. A propriedade fica diretamente ligada ao usuário dono (`user_id` / `owner_user_id`), sem tabela de espaços intermediária.
 - **Servidor dedicado, HTTPS e Reverb** (19/12): execução em servidor dedicado (IA local é opção do usuário, não premissa), HTTPS obrigatório (Caddy padrão), Reverb/Echo para streaming do chat no ecossistema Laravel.
