@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, dados
 related: planejamento-2-0, migrations, modelo-de-dados, componentes-tecnicos
 source_refs:
-updated: 2026-11-07
+updated: 2026-12-21
 ---
 
 ## Critério
@@ -76,3 +76,11 @@ Checklist comum de implementação: validar o fluxo e as transições no domíni
 - [Enum — FinancialAdjustmentDirection](doc:enum-financial-adjustment-direction) — `financial_transaction_adjustments.direction`.
 
 - [Enum — ExportStatus](doc:enum-export-status) — `data_exports.status`.
+
+- [Enum — TripMode](doc:enum-trip-mode) — `trips.mode`.
+- [Enum — ReservationKind](doc:enum-reservation-kind) — `reservations.kind`.
+- [Enum — ProcedureStepStatus](doc:enum-procedure-step-status) — `procedure_steps.status`.
+- [Enum — SavedLinkStatus](doc:enum-saved-link-status) — `saved_links.status`.
+- [Enum — MediaKind](doc:enum-media-kind) — `media_items.kind`.
+- [Enum — MediaStatus](doc:enum-media-status) — `media_items.status`.
+- [Enum — PantryItemStatus](doc:enum-pantry-item-status) — `pantry_items.status`.

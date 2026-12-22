@@ -60,7 +60,8 @@
               "financas",
               "cartoes",
               "acertos",
-              "produtos-precos"
+              "produtos-precos",
+              "assinaturas"
             ]
           },
           {
@@ -70,7 +71,10 @@
               "pessoas-empresas",
               "notificacoes",
               "agenda-tarefas",
-              "documentos-arquivos"
+              "documentos-arquivos",
+              "viagens-reservas",
+              "procedimentos-burocraticos",
+              "hoje-revisao-guiada"
             ]
           },
           {
@@ -78,6 +82,8 @@
             "items": [
               "diario",
               "lugares-checkins",
+              "links-ler-depois",
+              "midia-jogos",
               "ia-e-memoria",
               "chat-central",
               "assistente-pessoal-rag"
@@ -88,6 +94,9 @@
             "items": [
               "veiculos",
               "patrimonio",
+              "casa",
+              "garantias-emprestei",
+              "cozinha-despensa",
               "saude-treinos"
             ]
           }
@@ -145,7 +154,14 @@
               "enum-transaction-purpose",
               "enum-transaction-state",
               "enum-vehicle-event-type",
-              "enum-vehicle-financial-link-purpose"
+              "enum-vehicle-financial-link-purpose",
+              "enum-trip-mode",
+              "enum-reservation-kind",
+              "enum-procedure-step-status",
+              "enum-saved-link-status",
+              "enum-media-kind",
+              "enum-media-status",
+              "enum-pantry-item-status"
             ]
           },
           "migrations",
@@ -174,7 +190,13 @@
               "migration-19-health",
               "migration-20-imports",
               "migration-21-products",
-              "migration-22-documents"
+              "migration-22-documents",
+              "migration-23-viagens-reservas",
+              "migration-24-procedures",
+              "migration-25-links",
+              "migration-26-media",
+              "migration-27-kitchen",
+              "migration-28-asset-extensions"
             ]
           }
         ]

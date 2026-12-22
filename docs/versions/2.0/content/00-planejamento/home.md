@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento
 related: planejamento-2-0, modelo-de-dados, migrations, enums, fases-2-0, migracao-2-0, chat-central, assistente-pessoal-rag, modulos-e-integracoes
 source_refs:
-updated: 2026-12-03
+updated: 2026-12-21
 ---
 
 ## Comece pelo plano
@@ -31,28 +31,28 @@ O conteúdo está dividido por assunto, tanto nas fontes quanto na navegação l
 | --- | --- |
 | `00-planejamento/` | Visão geral, escopo, fases e decisões abertas. |
 | `01-arquitetura/` | Arquitetura, modelo de dados, UI/UX, auditoria e componentes técnicos. |
-| `02-dominios/financas/` | Finanças, cartões, acertos e produtos/preços. |
-| `02-dominios/organizacao/` | Tags, pessoas/empresas, notificações, agenda e tarefas. |
-| `02-dominios/memoria-e-contexto/` | Diário, lugares/check-ins, IA, chat central e RAG. |
-| `02-dominios/bens-e-saude/` | Veículos, patrimônio e saúde/treinos. |
+| `02-dominios/financas/` | Finanças, cartões, acertos, produtos/preços e assinaturas. |
+| `02-dominios/organizacao/` | Tags, pessoas/empresas, notificações, agenda/tarefas, documentos, viagens/reservas, janela de aviso/procedimentos e hoje/revisão guiada. |
+| `02-dominios/memoria-e-contexto/` | Diário, lugares/check-ins, links/ler depois, mídia/jogos, IA, chat central (com modo código) e RAG. |
+| `02-dominios/bens-e-saude/` | Veículos, patrimônio, casa, garantias/emprestei, cozinha/despensa e saúde/treinos. |
 | `03-dados/` | Catálogos e especificações detalhadas de enums e migrations. |
 | `04-migracao/` | Portabilidade permanente, backup, importação do arquivo e compatibilidade com o James 1.x. |
 
 ### Módulos financeiros
 
-[Finanças](doc:financas) · [Cartões](doc:cartoes) · [Acertos](doc:acertos) · [Produtos/preços](doc:produtos-precos).
+[Finanças](doc:financas) · [Cartões](doc:cartoes) · [Acertos](doc:acertos) · [Produtos/preços](doc:produtos-precos) · [Assinaturas](doc:assinaturas).
 
 ### Organização pessoal
 
-[Documentos](doc:documentos-arquivos) · [Tags](doc:tags) · [Pessoas/empresas](doc:pessoas-empresas) · [Notificações](doc:notificacoes) · [Agenda/tarefas](doc:agenda-tarefas).
+[Documentos](doc:documentos-arquivos) · [Tags](doc:tags) · [Pessoas/empresas](doc:pessoas-empresas) · [Notificações](doc:notificacoes) · [Agenda/tarefas](doc:agenda-tarefas) · [Viagens e reservas](doc:viagens-reservas) · [Janela de aviso e procedimentos](doc:procedimentos-burocraticos) · [Hoje e revisão guiada](doc:hoje-revisao-guiada).
 
 ### Memória e contexto
 
-[Diário](doc:diario) · [Lugares/check-ins](doc:lugares-checkins) · [IA e provedores](doc:ia-e-memoria) · [Chat central](doc:chat-central) · [Assistente pessoal e RAG](doc:assistente-pessoal-rag).
+[Diário](doc:diario) · [Lugares/check-ins](doc:lugares-checkins) · [Links e ler depois](doc:links-ler-depois) · [Mídia e jogos](doc:midia-jogos) · [IA e provedores](doc:ia-e-memoria) · [Chat central (com modo código)](doc:chat-central) · [Assistente pessoal e RAG](doc:assistente-pessoal-rag).
 
 ### Bens e saúde
 
-[Veículos](doc:veiculos) · [Patrimônio](doc:patrimonio) · [Saúde/treinos](doc:saude-treinos).
+[Veículos](doc:veiculos) · [Patrimônio](doc:patrimonio) · [Casa](doc:casa) · [Garantias e "emprestei"](doc:garantias-emprestei) · [Cozinha e despensa](doc:cozinha-despensa) · [Saúde/treinos](doc:saude-treinos).
 
 [Consulte a documentação da versão 1.x](versions/1.x/), com as funcionalidades publicadas atualmente.
 

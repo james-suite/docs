@@ -44,6 +44,12 @@ Os números são identificadores editoriais, não timestamps nem ordem obrigató
 | [20 — Exportação, importação e mapeamento legado](doc:migration-20-imports) | Portabilidade | 00–11, 22 |
 | [21 — Catálogo de produtos e preços observados](doc:migration-21-products) | Produtos e preços | 02, 03, 06, 13 |
 | [22 — Documentos, versões e anexos compartilhados](doc:migration-22-documents) | Documentos e anexos | 00, 02, 03 |
+| [23 — Viagens e reservas](doc:migration-23-viagens-reservas) | Organização | 02, 06, 13, 15, 22 |
+| [24 — Procedimentos burocráticos e janela de aviso](doc:migration-24-procedures) | Organização | 02, 09, 17, 22 |
+| [25 — Links e ler depois](doc:migration-25-links) | Memória e contexto | 02, 04 |
+| [26 — Mídia e jogos](doc:migration-26-media) | Memória e contexto | 02, 04 |
+| [27 — Cozinha e despensa](doc:migration-27-kitchen) | Bens e saúde | 02, 16 |
+| [28 — Extensões de patrimônio (garantias, empréstimos e locais)](doc:migration-28-asset-extensions) | Patrimônio e Casa | 02, 03, 18, 22, 24 |
 
 ## Checklist comum de implementação
 

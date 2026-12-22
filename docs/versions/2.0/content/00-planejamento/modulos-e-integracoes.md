@@ -6,7 +6,7 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, módulos
-related: planejamento-2-0, escopo-2-0, arquitetura-2-0, financas, acertos, pessoas-empresas, agenda-tarefas, veiculos, patrimonio, produtos-precos, lugares-checkins, diario, saude-treinos, migration-19-health, documentos-arquivos, chat-central, assistente-pessoal-rag
+related: planejamento-2-0, escopo-2-0, arquitetura-2-0, financas, cartoes, acertos, produtos-precos, assinaturas, tags, pessoas-empresas, notificacoes, agenda-tarefas, viagens-reservas, procedimentos-burocraticos, hoje-revisao-guiada, documentos-arquivos, diario, lugares-checkins, links-ler-depois, midia-jogos, ia-e-memoria, chat-central, assistente-pessoal-rag, veiculos, patrimonio, casa, garantias-emprestei, cozinha-despensa, saude-treinos, migration-19-health
 source_refs: https://support.apple.com/en-euro/guide/iphone/iph5ede58c3d/ios
 updated: 2026-12-21
 ---
@@ -69,16 +69,18 @@ Essas consultas devem ser protótipos de leitura sobre os registros existentes a
 
 ### Aprovados para o 2.0
 
-- **Mídia:** módulo isolado estilo Letterboxd. Filme com nota e resenha, série por temporada, livro com progresso de leitura e jogos (plataforma, status, nota e resenha no mesmo módulo). Metadado por API opcional; cadastro manual sempre funciona.
-- **Cozinha:** receita viva (cada preparo guarda versão e anotação, com histórico datado e versão atual no topo), plano de refeições, lista de compras e despensa frouxa (`tenho`, `acabando`, `acabou`, sem estoque exato em gramas).
-- **Garantias e "emprestei":** extensão de patrimônio com campo livre de data final da garantia (sem presets CDC) e localização física hierárquica (`parent_id`).
-- **Viagens:** unifica carona/bate-volta (modo leve) e viagem longa na mesma entidade flexível. Integra veículo, split e check-in, com roteiro dia a dia opcional e entidade Reservas enxuta (tipo, localizador, datas, link para pagamento e PDF).
-- **Medicamento:** dentro do módulo de saúde, com recorrência pós-execução (conclusão + intervalo).
-- **CRM pessoal enxuto dentro de Pessoas:** relações entre pessoas, datas importantes e lista/histórico de presentes (notas datadas entram pela primitiva polimórfica geral).
-- **Links / ler depois:** lista enxuta com URL, título, tags, nota e status (lido ou arquivado).
-- **Assinaturas:** visão sobre recorrências de Finanças (total mensal/anual e alertas de renovação). Doações fica só como tag normal.
-- **Janela de aviso e procedimento burocrático multi-passo:** objetos de primeira classe no 2.0 (ex.: avisar antes do prazo de cancelamento; renovação de documento ou transferência em etapas).
-- **Casa (adendo 21/12/2026):** tela própria sobre a entidade de Patrimônio, sem duplicar modelo. Lista de imóveis (suporta mais de uma casa), cômodos navegáveis em árvore (`parent_id`), notas datadas e tarefas ligadas ao cômodo ou ao imóvel.
+- **[Mídia e jogos](doc:midia-jogos):** módulo isolado estilo Letterboxd. Filme com nota e resenha, série por temporada, livro com progresso de leitura e jogos (plataforma, status, nota e resenha no mesmo módulo). Metadado por API opcional; cadastro manual sempre funciona.
+- **[Cozinha e despensa](doc:cozinha-despensa):** receita viva (cada preparo guarda versão e anotação, com histórico datado e versão atual no topo), plano de refeições, lista de compras e despensa frouxa (`tenho`, `acabando`, `acabou`, sem estoque exato em gramas).
+- **[Garantias e "emprestei"](doc:garantias-emprestei):** extensão de [Patrimônio](doc:patrimonio) com campo livre de data final da garantia (sem presets CDC) e localização física hierárquica (`parent_id`).
+- **[Viagens e reservas](doc:viagens-reservas):** unifica carona/bate-volta (modo leve) e viagem longa na mesma entidade flexível. Integra [Veículos](doc:veiculos), [Acertos](doc:acertos) e [Lugares e check-ins](doc:lugares-checkins), com roteiro dia a dia opcional e entidade Reservas enxuta (tipo, localizador, datas, link para pagamento e PDF).
+- **Medicamento:** dentro do módulo de [Saúde e treinos](doc:saude-treinos), com recorrência pós-execução (conclusão + intervalo).
+- **CRM pessoal enxuto dentro de [Pessoas e empresas](doc:pessoas-empresas):** relações entre pessoas, datas importantes e lista/histórico de presentes (notas datadas entram pela primitiva polimórfica geral).
+- **[Links e ler depois](doc:links-ler-depois):** lista enxuta com URL, título, tags, nota e status (lido ou arquivado).
+- **[Assinaturas](doc:assinaturas):** visão sobre recorrências de [Finanças](doc:financas) (total mensal/anual e alertas de renovação). Doações fica só como tag normal.
+- **[Janela de aviso e procedimento burocrático multi-passo](doc:procedimentos-burocraticos):** objetos de primeira classe no 2.0 (ex.: avisar antes do prazo de cancelamento; renovação de documento ou transferência em etapas), sem workflow engine.
+- **[Hoje e revisão guiada](doc:hoje-revisao-guiada):** feed do dia unificado (consulta agregada) e revisão periódica opcional, sob demanda e sem streak.
+- **[Casa](doc:casa) (adendo 21/12/2026):** tela própria sobre a entidade de [Patrimônio](doc:patrimonio), sem duplicar modelo. Lista de imóveis (suporta mais de uma casa), cômodos navegáveis em árvore (`parent_id`), notas datadas e tarefas ligadas ao cômodo ou ao imóvel.
+- **Modo código no [Chat central](doc:chat-central) (adendo 21/12/2026):** conversa separada do chat normal (sem virar módulo novo), com resposta em código/diff e execução em sandbox.
 
 ### Rejeitados (não reabrir)
 

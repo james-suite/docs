@@ -29,12 +29,15 @@ Melhorias centrais: vários pagamentos por transação, pagamentos de fatura ind
 | [Lugares e check-ins](doc:lugares-checkins) | Check-in manual no site, com posição opcional obtida pelo navegador após ação e permissão. |
 | [Patrimônio](doc:patrimonio) | Bens, avaliações e documentos sem duplicar ativos financeiros ou veículos. |
 | [Saúde e treinos](doc:saude-treinos) | Rotinas, sessões, medições tipadas e medicamentos (com recorrência pós-execução). Importação manual de XML do Apple Saúde pelo navegador é opcional e sujeita à validação do arquivo. |
-| Mídia | Filmes (nota e resenha), séries por temporada, livros com progresso e jogos no mesmo módulo. Metadado por API opcional; cadastro manual sempre funciona. |
-| Cozinha | Receita viva com histórico de versões, plano de refeições, lista de compras e despensa frouxa (`tenho`, `acabando`, `acabou`). |
-| Viagens | Contêiner flexível unificando carona/bate-volta (modo leve) e viagem longa, com roteiro dia a dia opcional e entidade Reservas enxuta. |
-| Links / ler depois | Lista enxuta com URL, título, tags, nota e status lido/arquivado. |
-| Janela de aviso e procedimento burocrático | Objetos de primeira classe no 2.0 para prazos de cancelamento e processos em etapas (ex.: CNH, transferência). |
-| Casa | Tela própria sobre Patrimônio, sem duplicar modelo: lista de imóveis (suporta mais de uma casa), cômodos navegáveis em árvore, notas datadas e tarefas ligadas ao cômodo ou ao imóvel. |
+| [Mídia e jogos](doc:midia-jogos) | Filmes (nota e resenha), séries por temporada, livros com progresso e jogos no mesmo módulo. Metadado por API opcional; cadastro manual sempre funciona. |
+| [Cozinha e despensa](doc:cozinha-despensa) | Receita viva com histórico de versões, plano de refeições, lista de compras e despensa frouxa (`tenho`, `acabando`, `acabou`). |
+| [Viagens e reservas](doc:viagens-reservas) | Contêiner flexível unificando carona/bate-volta (modo leve) e viagem longa, com roteiro dia a dia opcional e entidade Reservas enxuta. |
+| [Links e ler depois](doc:links-ler-depois) | Lista enxuta com URL, título, tags, nota e status lido/arquivado. |
+| [Assinaturas](doc:assinaturas) | Visão sobre recorrências de [Finanças](doc:financas) (totais mensal/anual e alertas de renovação). Doações fica só como tag normal. |
+| [Janela de aviso e procedimento burocrático](doc:procedimentos-burocraticos) | Objetos de primeira classe no 2.0 para prazos de cancelamento e processos em etapas (ex.: CNH, transferência), sem workflow engine. |
+| [Hoje e revisão guiada](doc:hoje-revisao-guiada) | Feed do dia unificado (consulta agregada) e revisão periódica opcional, sob demanda e sem streak. |
+| [Casa](doc:casa) | Tela própria sobre Patrimônio, sem duplicar modelo: lista de imóveis (suporta mais de uma casa), cômodos navegáveis em árvore, notas datadas e tarefas ligadas ao cômodo ou ao imóvel. |
+| [Garantias e "emprestei"](doc:garantias-emprestei) | Extensão de [Patrimônio](doc:patrimonio) com data livre de garantia (sem presets CDC), empréstimo a pessoas e localização física em árvore. |
 | [IA e provedores](doc:ia-e-memoria) | Contratos de fontes autorizadas, propostas tipadas, confirmação proporcional, idempotência, desfazer, auditoria, retenção e revogação desde a fundação. Padrão self-hosted gratuito via Ollama (endpoint compatível com OpenAI); BYOK pessoal e chave da instalação opcionais. Classificação de tags específicas (criando tags ausentes quando autorizado), fallback fiscal, comandos de agenda e rascunhos por texto. Funciona integralmente sem IA. |
 | [Chat central](doc:chat-central) | Conversa contínua no navegador com histórico persistente, streaming via Reverb, ditado por voz local opcional (cai no composer, nunca envia sozinho; sem TTS), propostas revisáveis (confirmar/editar/descartar) e camada de aprovação/confiança por ferramenta e destinatário. Usa as mesmas ferramentas dos módulos, sem acesso direto ao banco. WhatsApp entra como integração própria (nunca via `/mcp`), com driver técnico em aberto para a implementação. Evolui para busca fundamentada em [Assistente pessoal e RAG](doc:assistente-pessoal-rag). |
 
