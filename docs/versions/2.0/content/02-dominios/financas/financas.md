@@ -30,7 +30,7 @@ O usuário conta com um facilitador para repetir lançamentos anteriores ou reco
 - **Open Finance / Meu Pluggy fora:** nem como conector opcional. Entrada apenas manual ou por importação de arquivo (OFX, CSV, NFC-e). Sem "Pix detectado".
 - **Classificação manual no lançamento:** acerto com os 4 tipos fechados do James 1; presente é receita comum com tag, sem tocar saldo de pessoa.
 - **Cartão de terceiro:** ligado a uma pessoa, com fechamento e vencimento de fatura (alimenta a previsão de 90 dias), sem poluir o limite próprio e gerando automaticamente acerto a pagar ao dono do cartão (e a receber nos splits com amigos).
-- **Rateio de desconto global:** distribuído proporcionalmente direto no valor dos itens (sem manter campo solto de desconto na transação), com edição rápida do preço unitário na importação/NFC-e.
+- **Rateio de desconto global:** por padrão, o desconto global é compartilhado proporcionalmente entre os itens (sem manter campo solto de desconto na transação). Quando o dono tem a nota fiscal física com o desconto por item, pode remover o item de desconto e editar cada preço manualmente para o valor real pago (refinamento opcional). Na consulta da NFC-e no site, o desconto por item não vem discriminado; sem a nota física, fica o rateio automático.
 - **Compra parcelada dividida:** sem padrão fixo; sempre perguntar no lançamento se o acerto é obrigação única ou parcelado mês a mês.
 - **Empréstimos e financiamentos (SAC e Price):** entram no schema 2.0 separando juros, amortização, saldo devedor e amortização antecipada.
 - **Multi-moeda:** focado em contas em outras moedas (`currency` por conta, padrão `BRL`); compras fora do país seguem podendo ser anotadas já convertidas.
@@ -75,7 +75,7 @@ Cada pagamento declara quem pagou: usuário, contato ou desconhecido. Quando o u
 
 ## Descontos gerais na importação de NFC-e (exemplo fictício)
 
-Por decisão de 21/12/2026, o desconto global é distribuído proporcionalmente direto no valor dos itens, sem manter campo solto de desconto na transação. Na importação ou revisão da nota, a pessoa pode editar rapidamente o preço unitário de cada item; o ajuste de centavos segue regra determinística visível.
+Por padrão, o desconto global é compartilhado entre os itens e rateado proporcionalmente, sem manter campo solto de desconto na transação. O ajuste de centavos segue regra determinística visível. Quando houver informação de como o desconto foi dado (por exemplo, na nota fiscal física), o dono pode remover o item de desconto e editar o preço de cada item para o valor real pago; esse refinamento é manual e opcional. Na consulta da NFC-e pelo site, o desconto por item não vem discriminado, então sem a nota física vale o rateio automático.
 
 Exemplo fictício de NFC-e (nenhum dado real de nota, chave, link ou comerciante): "Mercado Exemplo", 3 itens somando R$ 100,00 brutos (Arroz R$ 30,00, Café R$ 50,00, Sabão R$ 20,00), desconto global de R$ 10,00 e múltiplos pagamentos (R$ 40,00 em Pix e R$ 50,00 no cartão). Os R$ 10,00 de desconto são rateados proporcionalmente nos itens (Arroz R$ 27,00, Café R$ 45,00, Sabão R$ 18,00), totalizando R$ 90,00 líquidos, conciliados com os dois pagamentos.
 
@@ -87,7 +87,7 @@ Uma compra ou despesa pode ser registrada sem nota, com descrição, data e valo
 
 Se a pessoa informar produtos, relacionar as linhas a um produto de catálogo somente após correspondência confiável ou confirmação. O estabelecimento/filial faz parte do contexto de reconhecimento: um apelido ou código local de uma loja não deve identificar automaticamente produto de mesmo nome em outro lugar. Itens manuais confirmados podem alimentar o histórico de preços se produto, valor, quantidade/unidade e origem forem conhecidos.
 
-Para abastecimento, a linha fiscal de combustível pode alimentar o histórico do [veículo](doc:veiculos) pelo seu vínculo de item. Se a nota tiver um único item total de combustível e desconto identificável, o valor líquido pode determinar o preço por litro. Um desconto geral numa nota com vários produtos exige alocação revisada, sem rateio automático presumido.
+Para abastecimento, a linha fiscal de combustível pode alimentar o histórico do [veículo](doc:veiculos) pelo seu vínculo de item. Se a nota tiver um único item total de combustível e desconto identificável, o valor líquido pode determinar o preço por litro. Em nota com vários produtos, o desconto geral entra rateado proporcionalmente por padrão; quando o dono tem a nota física com o desconto por item, pode remover o item de desconto e editar o preço de cada item para o valor real pago.
 
 As linhas de mercado também podem ser relacionadas a um produto do catálogo pessoal para guardar código, marca, apresentação e unidade normalizada. A partir de compras confirmadas, [produtos e preços](doc:produtos-precos) mostram evolução do preço, comparação entre lugares e uma cesta pessoal “Minha inflação”. Isso consulta observações ligadas às linhas financeiras; não cria despesas duplicadas e não confunde o indicador pessoal com um índice oficial.
 
