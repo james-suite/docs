@@ -90,7 +90,7 @@ O fluxo exige ao menos um contato, não permite o mesmo contato duas vezes e ofe
 
 Em ambos os modos, a soma da parte do usuário com as partes dos contatos precisa ser exatamente igual ao total da despesa. Valores dos contatos precisam ser positivos; a parte do usuário pode ser zero.
 
-Tanto na criação quanto na edição de uma divisão (inclusive divisões antigas), é possível **adicionar ou remover participantes** — incluindo remover ou reincluir **Minha Parte** — com busca de contatos e recálculo automático no modo *Partes Iguais*. Ao editar um grupo, o serviço atualiza os metadados e substitui os lançamentos filhos pelo novo rateio dentro de uma transação de banco. Um lançamento pertencente a grupo não pode ser editado ou excluído isoladamente; a edição deve ser feita no grupo.
+Tanto na criação (que também pode ser aberta diretamente sem `?contacts=`) quanto na edição de uma divisão (inclusive divisões antigas), é possível **adicionar ou remover participantes** — incluindo remover ou reincluir **Minha Parte** — com busca de contatos e recálculo automático no modo *Partes Iguais*. Ao editar um grupo, o serviço atualiza os metadados e substitui os lançamentos filhos pelo novo rateio dentro de uma transação de banco, redirecionando para o detalhe da divisão (`settlements.groups.show`); ao excluir, redireciona para a listagem de grupos (`settlements.groups.index`). Um lançamento pertencente a grupo não pode ser editado ou excluído isoladamente; a edição deve ser feita no grupo.
 
 ## Integração com Finanças
 

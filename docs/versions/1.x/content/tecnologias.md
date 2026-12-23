@@ -40,6 +40,8 @@ O James usa uma stack focada em simplicidade operacional, privacidade e consist�
   - **[Cropper.js](https://fengyuanchen.github.io/cropperjs/)**: Integrado via componente Blade (`form-image-cropper`) e Alpine.js para recorte visual de imagens antes do upload.
 - **Editor Rico (Rich Text)**:
   - **[EasyMDE](https://github.com/Ionaru/easy-markdown-editor)**: Editor visual para anotações e descrições, persistindo os dados como **Markdown puro** no banco.
+- **Leitura de QR Code (NFC-e)**:
+  - **[zxing-wasm](https://github.com/Sec-ant/zxing-wasm)** (ZXing-C++ em WebAssembly): Decodificação local de QR Code ao vivo e por foto no navegador (incluindo fallback para câmera nativa no iOS), substituindo o `html5-qrcode`.
 - **Exportação de Documentos (PDF)**:
   - **[Laravel DomPDF](https://github.com/barryvdh/laravel-dompdf)** (`barryvdh/laravel-dompdf`): Renderização de demonstrativos formatados em PDF a partir de views Blade, usado inicialmente na exportação de faturas de cartão de crédito com logo vetorial do James.
 

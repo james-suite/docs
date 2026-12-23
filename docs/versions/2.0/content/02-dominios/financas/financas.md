@@ -15,7 +15,7 @@ updated: 2026-12-21
 
 Manter a experiência de registrar uma transação com descrição, data, valor, itens, tags e anexos. Internamente, separar três conceitos: o que aconteceu (`financial_transactions`), como o valor se divide (`financial_transaction_items`) e como foi pago (`financial_payments` e alocações). Uma compra poderá receber vários pagamentos, de várias contas ou instrumentos, em datas diferentes.
 
-O item é a unidade de split e o acerto é derivado. Tag e pessoa são dimensões independentes do mesmo item, sem split de tag por item. Exemplo: 2 salsichão R$ 36 (tag mercado) e 1 Coca R$ 12 (tag bebidas) divididos por 3 geram R$ 16 de consumo próprio, R$ 32 a receber em acertos e R$ 48 pagos na transação.
+O item é a unidade de split e o acerto é derivado. Tag e pessoa são dimensões independentes do mesmo item, sem split de tag por item. Em uma transação com vários itens, o usuário pode **dividir um item** entre pessoas ou **passar um item inteiramente (100%) para outra pessoa**. Exemplo: 2 salsichão R$ 36 (tag mercado) e 1 Coca R$ 12 (tag bebidas) divididos por 3 geram R$ 16 de consumo próprio, R$ 32 a receber em acertos e R$ 48 pagos na transação.
 
 Tags podem ser associadas ao cabeçalho da transação e, separadamente, aos itens. Transações simples sem itens continuam classificáveis no cabeçalho; em compras detalhadas, tags dos itens descrevem cada linha e as do cabeçalho descrevem a compra como um todo. A interface pode exibir o contexto combinado, mas não copia tags do cabeçalho para linhas nem duplica valores em relatórios.
 
@@ -70,6 +70,8 @@ O meio Pix/débito/boleto pode ser informado como detalhe opcional do pagamento.
 ## Leitura de nota fiscal e pagador
 
 O usuário pode capturar uma NFC-e/XML ou imagem e revisar os campos extraídos antes de salvar. A leitura preenche contraparte, data e linhas com descrição, quantidade, preço, desconto e total; o arquivo original fica como Document e FiscalDocument guarda a extração identificada por versão. O registro começa como rascunho. Uma nota não deve efetivar sozinha um pagamento, escolher uma conta bancária ou inferir um veículo.
+
+> **Referência validada do James 1.x (`V1.7.0` / `69c614c`):** reaproveitar o leitor de QR Code com **`zxing-wasm`** (ZXing-C++ em WebAssembly servido localmente via Vite, sem CDN), opções `tryHarder`/`tryRotate`/`tryInvert`/`tryDownscale`, preview ao vivo em `<canvas>` via `requestAnimationFrame` (compatível com modais no iOS Safari), fallback por foto nativa (`capture="environment"` com redimensionamento via `createImageBitmap` até `1600px`) e atalho rápido **Importar NFC-e** no menu `+` mobile.
 
 Cada pagamento declara quem pagou: usuário, contato ou desconhecido. Quando o usuário pagou, o instrumento pessoal é obrigatório e o efeito segue a conta ou o cartão selecionado. Quando um contato pagou, o custo pode ficar registrado sem criar débito pessoal; eventual obrigação nasce somente de uma decisão explícita no módulo de [acertos](doc:acertos). Custo do bem, consumo do usuário, contraparte e fluxo da conta são dimensões diferentes.
 

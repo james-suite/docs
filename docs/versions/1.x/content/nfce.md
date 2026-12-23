@@ -18,12 +18,13 @@ Atualmente o provedor suportado é o **SVRS** (Sefaz Virtual do Rio Grande do Su
 
 ## Fluxo de uso
 
-1. Abra `Finanças > Transações > Nova Transação`.
+1. Abra `Finanças > Transações > Nova Transação` (no mobile, também é possível tocar diretamente em **Importar NFC-e** no menu `+` da barra inferior, que abre o modal via `?import_nfce=1`).
 2. Clique em **Importar NFC-e**.
 3. Escolha uma das formas de informar a nota:
    - cole ou digite a URL pública do QR Code;
-   - use **Colar URL** para ler a área de transferência; ou
-   - clique em **Ler QR Code** para usar a câmera do dispositivo.
+   - use **Colar URL** para ler a área de transferência;
+   - clique em **Ler QR Code** para escanear ao vivo pela câmera do dispositivo; ou
+   - clique em **Tirar foto** (também disponível como **Foto** durante a leitura ao vivo) para capturar pela câmera nativa do aparelho.
 4. Envie a solicitação.
 5. O sistema redireciona imediatamente para a listagem e coloca a consulta na fila.
 6. Após o processamento, uma notificação abre a edição do rascunho.
@@ -72,6 +73,15 @@ O endpoint autenticado apenas valida a URL, verifica duplicidade pela chave de a
 - envia notificações pelos canais Database e Telegram.
 
 Em produção, o worker da fila precisa estar ativo no Supervisor. Consulte o [Guia de Deploy](doc:deploy#7-schedulers-e-processos-em-background-supervisor) para a configuração de `james-worker` e do `schedule:work`.
+
+## Leitor de QR Code
+
+A leitura ao vivo e por foto usa **`zxing-wasm`** (ZXing-C++ compilado em WebAssembly), carregado sob demanda com o binário `.wasm` empacotado localmente pelo Vite (sem dependência de CDN):
+
+- **Decodificação tolerante a falhas:** `formats: ['QRCode']`, `tryHarder`, `tryRotate`, `tryInvert` e `tryDownscale`.
+- **Preview compatível com iOS Safari:** o `<video>` fica oculto no `document.body` (`1×1px`, `opacity: 0.001`) e cada frame é desenhado em um `<canvas>` quadrado via `requestAnimationFrame`, evitando tela preta dentro de modais com `x-teleport`/`transform`.
+- **Controles de câmera:** suporte a foco contínuo e alternância de lanterna quando disponíveis na `videoTrack`.
+- **Fallback por foto:** `<input type="file" accept="image/*" capture="environment">`, lendo a imagem diretamente e, se necessário, redimensionando via `createImageBitmap` até `1600px` para nova tentativa.
 
 ## Segurança e limitações
 
