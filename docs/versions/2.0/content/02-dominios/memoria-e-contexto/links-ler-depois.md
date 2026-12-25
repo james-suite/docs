@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, tags, chat-central, migration-25-links, enum-saved-link-status, modulos-e-integracoes
 source_refs:
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Contrato
@@ -25,7 +25,8 @@ A tabela `saved_links` está na [Migration 25 — Links e ler depois](doc:migrat
 
 ## Regras e limites
 
-- Não faz cópia offline completa da página nem cria leitor RSS/feed ou player.
+- **Arquivamento leve por padrão *(default delegado em 25/12/2026, reversível)*:** ao salvar um link, o James arquiva **texto extraído + screenshot** como padrão (evitando perda quando a página sai do ar). Cópia de **página inteira** (HTML/assets completos) fica disponível apenas como **opt-in explícito por item**.
+- Não cria leitor RSS/feed nem player.
 - URLs duplicadas podem ser avisadas ao salvar, sem mesclar nem apagar a entrada anterior automaticamente.
 - Excluir ou arquivar um link não afeta outros módulos.
 - O módulo não navega para compra nem executa ações em sites salvos.

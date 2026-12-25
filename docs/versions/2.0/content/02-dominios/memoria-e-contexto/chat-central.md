@@ -31,6 +31,10 @@ O desenho combina duas referências técnicas principais:
 - **Manejo de contexto e proteção contra amnésia:** janela deslizante para mensagens recentes com monitor de uso da janela e compactação progressiva do histórico antigo em bloco recolhível revisável. Antes de compactar ou arquivar um Side Chat, roda uma etapa de **extração (`retain`)** de fatos/preferências candidatas para a memória confirmada, evitando que decisões importantes se percam no resumo.
 - **Streaming e transparência:** respostas exibidas progressivamente, com indicação clara das ferramentas consultadas, fontes clicáveis (validando existência e permissão antes de renderizar) e abstenção explícita quando não houver evidência suficiente.
 - **Propostas de ação revisáveis:** toda escrita sugerida pelo modelo gera uma proposta tipada exibida no fluxo da conversa com ações diretas de **confirmar**, **editar** (inclusive abrindo o formulário do módulo quando necessário) ou **descartar**.
+- **Entrada rápida determinística primeiro *(default delegado em 25/12/2026, reversível)*:** frases curtas e recorrentes (ex.: *"gastei 42 padaria"*) passam primeiro por um **parser local determinístico** (`0` tokens), gravando/preparando com **desfazer visível** sem acionar modelo. O LLM só é chamado quando o parser local não tiver confiança suficiente, e nesse caso devolve proposta tipada para o dono confirmar.
+- **Aprovação vinculada aos argumentos exatos *(default delegado em 25/12/2026, reversível)*:** toda aprovação humana trava o hash canônico dos argumentos aprovados (além da revisão do alvo). Se qualquer argumento mudar após a prévia, a aprovação é invalidada e o sistema pede nova confirmação.
+- **Conteúdo externo e manifestos MCP *(default delegado em 25/12/2026, reversível)*:** e-mail, página web, documento e mensagem de terceiro são sempre tratados como dados não confiáveis, nunca como instruções. Manifestos de servidores MCP externos exigem aprovação explícita do dono, e qualquer mudança de manifesto (ferramenta nova ou alterada) dispara nova aprovação antes do uso.
+- **Standing Intents *(default delegado em 25/12/2026, reversível)*:** intenções permanentes ligadas a eventos do sistema (*"quando X acontecer, me avisa/prepara Y"*), avaliadas por **casamento determinístico sem modelo**, com **cooldown**, **expiração** e **teto de disparos**. Nascem desligadas por padrão e são criadas explicitamente pelo dono.
 - **Mesmo backend dos módulos:** o chat nunca mantém regras paralelas nem acessa o banco diretamente. Cada leitura consulta serviços/queries autorizados do domínio, e cada escrita executa exclusivamente as Actions e Policies do módulo dono do dado, com idempotência, verificação de revisão e desfazer quando aplicável.
 
 ## Ferramentas iniciais por módulo (proposta)
@@ -134,12 +138,12 @@ Por decisão de 21/12/2026, o navegador headless com Playwright e cofre de crede
 
 ## Armadilhas e notas técnicas de IA
 
-- Ollama: enviar `tools` e `format` na mesma requisição suprime a tool call em silêncio.
-- Embeddings e busca: o SDK de IA do Laravel não cobre embedding/rerank local; busca textual e semântica usam **Meilisearch desde a fundação** (decisão fechada). `bge-m3` é candidato a teste para pt-BR, observando prefixo e truncamento.
-- Chunking por registro tipado, nunca por documento genérico.
-- Classificação de transação pela IA escolhe entre tags existentes, sem criar tag nova automaticamente.
+- Em provedores locais compatíveis, combinar `tools` e `format` estruturado na mesma requisição pode suprimir chamadas de ferramenta em silêncio — validar no adaptador.
+- Busca textual usa **Meilisearch desde a fundação** (léxica primeiro); busca híbrida com vetor só entra sob gatilho do golden set (documento certo fora do top-10 léxico) dentro do próprio Meilisearch, sem banco vetorial separado *(default delegado em 25/12/2026, reversível)*.
+- Chunking recursivo/estrutural por registro tipado, nunca por documento genérico sem fronteira.
+- Classificação de transação pela IA escolhe apenas entre tags existentes, sem criar tag nova automaticamente.
 - Rotina assistida pode ser promovida a rotina determinística em código revisado, sem executar código gerado em tempo de execução.
-- Aplicar egress por tarefa (não só modelo por tarefa) e exibir transparência de recuperação como recurso.
+- Aplicar egress por tarefa (não só perfil de modelo por tarefa), manter loop curto com teto de passos/custo e exibir transparência de recuperação como recurso.
 
 ## Regras de aprovação, expiração e defaults de Side Chat (Decisão fechada — 25/12/2026)
 
@@ -150,5 +154,4 @@ Por decisão de 21/12/2026, o navegador headless com Playwright e cofre de crede
 
 ## O que permanece em aberto
 
-- Calibração fina da tabela de confiança (`tool_trust_policies`) na implementação do protótipo Laravel AI SDK.
-- Técnicas de IA (embeddings, structured output, reranking, evals e roteamento), adiadas aguardando o deep research pendente.
+- Calibração fina da tabela de confiança (`tool_trust_policies`) e escolha do adaptador concreto de provedor/ditado na implementação após teste real (incluindo teste de ditado com a voz do Arthur em pt-BR).

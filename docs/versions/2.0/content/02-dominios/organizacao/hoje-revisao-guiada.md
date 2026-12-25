@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, agenda-tarefas, notificacoes, financas, cartoes, procedimentos-burocraticos, chat-central, modulos-e-integracoes
 source_refs:
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Contrato
@@ -16,7 +16,7 @@ updated: 2026-12-21
 Duas superfícies leves para orientar o que pede atenção, sem criar segundo gerenciador de tarefas nem cobrança gamificada:
 
 - **Hoje (feed do dia):** visão agregada de leitura que junta compromissos de agenda, tarefas do dia ou atrasadas, contas/faturas vencendo, janelas de aviso e lembretes dos módulos ativos. O briefing matinal (padrão 07h00, configurável) aparece aqui e via Web Push (sem envio no WhatsApp).
-- **Revisão guiada:** fluxo periódico **opcional** (semanal, mensal ou sob demanda) para destravar pendências acumuladas: revisar atrasadas, pular ocorrência de tarefa recorrente, encerrar o que perdeu sentido ou agendar o próximo passo. **Sem cobrança e sem streak.**
+- **Revisão guiada (semanal opcional na tela inicial — *refinada como default delegado em 25/12/2026, reversível*):** fluxo periódico **opcional** (semanal, mensal ou sob demanda) acessível na tela inicial para destravar pendências acumuladas: **pendências/atrasadas, aprovações pendentes da IA, vencimentos próximos e memórias `pending`** (inbox de memória extraída/inferida pela IA), permitindo pular ocorrência de tarefa recorrente, encerrar o que perdeu sentido ou agendar o próximo passo. **Ritual do dono, sem push extra, sem cobrança e sem streak.**
 
 ## Banco de dados
 

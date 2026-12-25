@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, documentos
 related: escopo-2-0, modulos-e-integracoes, financas, acertos, patrimonio, veiculos, diario, pessoas-empresas, migration-22-documents, migration-20-imports, migration-02-records, migration-11-notifications
 source_refs:
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Objetivo
@@ -29,6 +29,7 @@ Exemplo: ao registrar uma compra, anexar o comprovante cria um documento ligado 
 
 - Biblioteca com título, nome original, tipo, data do documento, emissor/titular, validade e data de envio quando esses dados estiverem disponíveis.
 - Triagem de primeira classe com `review_status` (`pendente`, `revisado`, `dispensado`) e origem do registro.
+- **Caixa de entrada, ASN e pasta observada *(default delegado em 25/12/2026, reversível)*:** todo documento novo sem classificação pode cair numa caixa de entrada de triagem (`pendente`), suportando **número de arquivo físico opcional (ASN)** para localizar o papel em pastas físicas depois e uma **pasta de ingestão observada** no servidor (arquivos soltos ali entram na caixa de entrada para revisão). O módulo permanece enxuto, sem virar GED corporativo.
 - Duplicata tratada em dois níveis (exata e provável) antes de sugerir fusão ou descarte.
 - Classificação automática por regra determinística explicável antes de IA: sugestão com motivo, dry-run e reaplicação em lote com diff, sem sobrescrever escolha manual.
 - Filtros por documentos sem vínculo, por registro/módulo, pessoa/empresa, bem/veículo e vencimento próximo.
@@ -47,6 +48,7 @@ O tipo pode começar como nome informado pela pessoa (por exemplo “escritura�
 | Campo | Uso |
 | --- | --- |
 | Título | Nome simples e pesquisável escolhido pela pessoa. |
+| ASN (Arquivo físico) | Número sequencial opcional *(default delegado em 25/12/2026, reversível)* para rastrear o papel físico arquivado. |
 | Tipo | Rótulo local opcional; não é tag. |
 | Data do documento | Data de emissão ou assinatura, distinta da data de upload. |
 | Titular e emissor | Relações opcionais a `Party`, escolhidas pela pessoa. Não inferir identidade por OCR. |

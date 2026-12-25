@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, financas, ia-e-memoria, componentes-tecnicos, enums, migrations
 source_refs: https://github.com/sge-suite/sge/blob/master/resources/views/components/select.blade.php, https://github.com/sge-suite/sge/blob/master/resources/views/components/select-create.blade.php, https://github.com/james-suite/james/blob/master/app/Models/FinancialTag.php
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Categorias e tags têm papéis diferentes
@@ -17,7 +17,7 @@ Categoria financeira é uma classificação ampla para relatórios, como “alim
 
 ### Catálogo sem tags padrão
 
-Um espaço novo começa com o catálogo de tags vazio. O James não instala, semeia ou sugere uma lista padrão de tags na criação da conta; não há tags globais compartilhadas entre usuários. As tags entram no catálogo quando a pessoa cria uma no formulário, quando importa as próprias tags do James 1.x ou quando uma classificação de IA autorizada precisa criar uma tag específica ausente. Categorias financeiras são um catálogo separado e não servem como tags iniciais.
+Um espaço novo começa com o catálogo de tags vazio. O James não instala, semeia ou sugere uma lista padrão de tags na criação da conta; não há tags globais compartilhadas entre usuários. As tags entram no catálogo quando a pessoa cria uma no formulário, quando importa as próprias tags do James 1.x ou quando aprova explicitamente um nome candidato sugerido pela IA (a IA nunca cria tag nova sozinha). Categorias financeiras são um catálogo separado e não servem como tags iniciais.
 
 Tags podem classificar transações, itens, diário, lugares, tarefas e documentos, com escopo mutuamente exclusivo quando aplicável e checagem periódica de saúde do catálogo (duplicatas, órfãs e aliases conflitantes). Cada pessoa tem seu catálogo. Categorias podem ter hierarquia curta; suas relações precisam impedir ciclos. Tags têm nome normalizado, descrição, cor, ícone, aliases, arquivamento e fusão com histórico, além da origem de criação para distinguir inclusão manual, IA e importação. Pessoas, empresas, veículos, produtos, lugares e eventos mantêm vínculos tipados próprios; podem aparecer como chips/filtros e dimensões de gráfico, sem virar tags artificiais do catálogo.
 
@@ -41,11 +41,13 @@ Busca e filtros podem consultar a união das tags diretas do cabeçalho e dos it
 
 A atribuição guarda origem (`manual`, `rule`, `ai`, `import`), responsável, revisão de origem e, quando existir, execução de IA. Atribuições manuais têm prioridade e não são substituídas por uma classificação posterior.
 
-## Automação inicial
+## Automação inicial e limpeza de catálogo
 
-Regras locais explicáveis por empresa, texto, histórico e tipo de operação podem aplicar tags já existentes. Quando a pessoa executar uma classificação autorizada por IA, o modelo recebe o contexto mínimo do registro e o catálogo permitido. A classificação da transação e a de cada item são independentes; sem itens, só existe a classificação do cabeçalho. Se nenhuma tag existente descrever aquele registro com precisão, a IA propõe uma tag específica e cria a tag e sua atribuição na mesma aplicação autorizada; não há confirmação separada por tag. O sistema normaliza o nome, verifica nomes canônicos e aliases e reutiliza uma correspondência equivalente quando houver.
+Regras locais explicáveis por empresa, texto, histórico e tipo de operação podem aplicar tags já existentes. Quando a pessoa executar uma classificação autorizada por IA, o modelo recebe o contexto mínimo do registro e o catálogo existente do dono. A classificação da transação e a de cada item são independentes; sem itens, só existe a classificação do cabeçalho. **Por decisão fechada (25/12/2026), o classificador escolhe apenas entre tags já existentes no catálogo (nunca cria tag nova sozinha):** se nenhuma tag existente descrever o registro com precisão, a IA apenas sugere um nome candidato para aprovação explícita antes de criar.
 
-Tags criadas pela IA recebem origem, execução e auditoria. A pessoa pode revisar, renomear, fundir ou desfazer a aplicação depois; desfazer não remove uma tag que recebeu outros usos. Uma classificação não substitui tags manuais. Se o registro mudou durante a execução ou a IA não consegue formular uma tag realmente específica, não aplicar o resultado e mostrar o motivo. Categorias financeiras não são classificadas por IA. Não tratar a “confiança” declarada pelo modelo como probabilidade calibrada; correções podem alimentar regras locais sem treinar um modelo nem compartilhar dados entre pessoas.
+Atribuições sugeridas ou aplicadas pela IA recebem origem, execução e auditoria, sem nunca substituir tags manuais. Se o registro mudou durante a execução ou não houver correspondência adequada, o sistema não aplica resultado e mostra o motivo. Categorias financeiras não são classificadas por IA. Não tratar a “confiança” declarada pelo modelo como probabilidade calibrada; correções podem alimentar regras locais sem treinar um modelo nem compartilhar dados entre pessoas.
+
+- **Tela de limpeza de tags duplicadas/parecidas *(default delegado em 25/12/2026, reversível)*:** painel sob demanda que agrupa tags duplicadas, quase idênticas ou com aliases conflitantes para **revisão humana antes de mesclar**, exibindo contagem de registros afetados e **aviso explícito de que a mesclagem é irreversível**.
 
 ## Migração
 
