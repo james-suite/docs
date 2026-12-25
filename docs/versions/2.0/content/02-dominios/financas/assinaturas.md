@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio, finanças
 related: planejamento-2-0, financas, cartoes, notificacoes, procedimentos-burocraticos, migration-09-recurrences, migration-24-procedures, modulos-e-integracoes
 source_refs:
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Contrato
@@ -19,6 +19,7 @@ Assinaturas é uma **visão de leitura** sobre as recorrências de [Finanças](d
 - **Alertas de renovação:** cruzam a próxima ocorrência nominal com a [janela de aviso](doc:procedimentos-burocraticos) configurada no item (ex.: avisar antes do prazo de cancelamento).
 - **Variação e duplicidade:** código determinístico sinaliza mudanças relevantes de valor entre ocorrências e cobranças potencialmente duplicadas, como descrito em [Chat central](doc:chat-central).
 - **Doações:** fica apenas como tag normal no catálogo privado do usuário, sem tela nem regra especial.
+- **Camada financeira na Agenda e logos (Decisão fechada — 25/12/2026):** assinaturas, vencimentos e visão de transações por dia aparecem como uma **camada financeira opcional com toggle liga/desliga sobre a Agenda** (estritamente dentro do James — nunca exportada para `.ics` ou Google Calendar). O logo da assinatura usa **monograma/ícone local + favicon do domínio em cache local** (sem depender de CDN externa).
 
 ## Banco de dados
 

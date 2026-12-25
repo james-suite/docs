@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, cartoes, acertos, tags, ia-e-memoria, produtos-precos, migrations, enums, veiculos, migration-06-transactions, migration-07-payments, enum-payment-payer-type
 source_refs: https://github.com/james-suite/james/blob/master/app/Models/FinancialTransaction.php, https://github.com/james-suite/james/blob/master/app/Models/FinancialAccount.php, https://brasilapi.com.br/docs
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Proposta central
@@ -36,6 +36,7 @@ O usuário conta com um facilitador para repetir lançamentos anteriores ou reco
 - **Multi-moeda:** focado em contas em outras moedas (`currency` por conta, padrão `BRL`); compras fora do país seguem podendo ser anotadas já convertidas.
 - **Sugestão-e-confirmação em importados:** na triagem OFX/CSV, sugerir vínculo com acerto em aberto quando houver match, sempre exigindo confirmação humana (nunca baixa automática).
 - **Assinaturas e Doações:** Assinaturas é uma visão sobre recorrências de Finanças (total mensal/anual e alertas de renovação); Doações fica como tag normal.
+- **Objetivos financeiros (25/12/2026):** entidade enxuta em Finanças separada da Lista de Desejos (que mora em [Produtos e preços](doc:produtos-precos)), guardando meta com valor e prazo **derivada de uma conta ou reserva vinculada**, sem duplicar saldo nem criar movimentação paralela.
 
 ## Previsão de saldo em 90 dias
 

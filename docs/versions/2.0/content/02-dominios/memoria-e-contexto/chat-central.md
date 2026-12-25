@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio, IA
 related: ia-e-memoria, assistente-pessoal-rag, arquitetura-2-0, componentes-tecnicos, referencias-open-source, fases-2-0, decisoes-e-pendencias, financas, cartoes, acertos, produtos-precos, agenda-tarefas, veiculos, diario, lugares-checkins, documentos-arquivos, notificacoes
 source_refs: https://github.com/CopilotKit/OpenBot, https://laravel.com/docs/13.x/ai-sdk
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Papel no produto
@@ -125,7 +125,7 @@ O chat central roda na interface web (Livewire/Flux UI), com streaming via Rever
 
 - **Ditado por voz sim, TTS não:** modelo local baixado no primeiro uso com consentimento explícito; o texto cai no composer para revisão e nunca envia sozinho. Leitura em voz alta (TTS) fica fora de escopo.
 - **MCP externo (`/mcp`):** clientes externos (ex.: `agy`) podem se conectar como clientes MCP do James. Conversas externas podem ser registradas no chat ou sidechat com proveniência marcada; fato extraído nasce candidato até confirmação; gravar conversa exige escopo de token separado. A autorização de ferramenta no `laravel/mcp` é manual (`shouldRegister()` por ferramenta), com *lethal trifecta* tratada como regra de sessão.
-- **WhatsApp (integração própria, nunca via `/mcp`):** número pessoal geral com volume baixo e espaçado, tudo passando por fila e rate-limit. O driver técnico fica em aberto no planejamento para escolha na implementação (definir apenas interface, fila e rate-limit agora).
+- **WhatsApp (integração própria, nunca via `/mcp` — Decisão fechada 25/12/2026):** número pessoal geral via **`WuzAPI` (`whatsmeow`, MIT)** em quarentena local (`127.0.0.1`), sessão fora do backup, webhook assinado, versão pinada e abstração própria mínima (`parear`, `enviar`, `receber`, `status`). Cobranças em lote exigem confirmação prévia, janela 09h–20h, espaçamento aleatório 30–90s, texto variado e teto diário; respostas vão para revisão no Chat (nunca auto-responde nem dá baixa).
 - **Notificações independentes:** alertas seguem no módulo de [Notificações](doc:notificacoes) via central interna, Web Push e e-mail (briefing matinal apenas na tela inicial e Push).
 
 ## Navegador headless (Playwright) com cofre no 2.0
@@ -141,7 +141,14 @@ Por decisão de 21/12/2026, o navegador headless com Playwright e cofre de crede
 - Rotina assistida pode ser promovida a rotina determinística em código revisado, sem executar código gerado em tempo de execução.
 - Aplicar egress por tarefa (não só modelo por tarefa) e exibir transparência de recuperação como recurso.
 
+## Regras de aprovação, expiração e defaults de Side Chat (Decisão fechada — 25/12/2026)
+
+- **Expiração de propostas pendentes:** propostas não confirmadas expiram automaticamente em **72 horas**, com botão de renovar/revalidar em 1 clique.
+- **Aprovação em lote por faixa de risco:** múltiplas propostas na mesma rodada podem ser aprovadas em lote quando agrupadas na mesma faixa (leitura/rascunho/escrita). Ações envolvendo **dinheiro saindo ou exclusão** exigem sempre confirmação individual.
+- **Defaults de Side Chat:** todo Side Chat nasce com **leitura liberada apenas nos módulos do preset** e **escrita sempre pedindo confirmação** até que o dono crie explicitamente uma regra de confiança (`tool_trust_policies`). Memória global é compartilhada por padrão, com opção de marcar o Side Chat como isolado ("sem memória global").
+- **Conversas MCP e receitas aprendidas:** conversas iniciadas via cliente MCP externo podem ser gravadas no histórico do Chat com badge de proveniência (`mcp_client_id`); procedimentos recorrentes aprendidos nascem como rascunho de receita/regra reutilizável e só ativam após aprovação do dono.
+
 ## O que permanece em aberto
 
-- Escolha do driver técnico do WhatsApp na implementação (interface, fila e rate-limit já entram no planejamento).
-- Granularidade inicial da tabela de confiança (`tool_trust_policies`) e prazo de expiração das propostas pendentes.
+- Calibração fina da tabela de confiança (`tool_trust_policies`) na implementação do protótipo Laravel AI SDK.
+- Técnicas de IA (embeddings, structured output, reranking, evals e roteamento), adiadas aguardando o deep research pendente.

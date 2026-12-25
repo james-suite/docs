@@ -45,7 +45,7 @@ O James separa três camadas com contratos e ciclos de vida distintos:
 
 1. **Fonte factual:** os registros tipados dos módulos (transações, pagamentos, faturas, eventos, veículos, documentos, entradas de diário, lugares). É sempre a única fonte oficial dos fatos.
 2. **Índice derivado:** trechos, resumos e embeddings reconstruíveis, sempre armazenando fonte (`record_id`), revisão (`source_revision`), modelo e versão do chunker. Editar, arquivar fora do escopo, revogar acesso ou apagar a fonte invalida imediatamente seus trechos, vetores e resumos.
-3. **Memória confirmada:** preferências e fatos pessoais que o usuário visualiza, corrige, confirma e apaga em painel próprio. A memória nasce só do que o dono escreveu ou validou. Qualquer inferência do modelo fica como candidata até confirmação explícita, e todo fato lembrado carrega validade temporal (quando passou a valer e quando deixou).
+3. **Memória confirmada (Decisão fechada — 25/12/2026):** preferências e fatos pessoais que o usuário visualiza, corrige, confirma e apaga em painel próprio. A fonte canônica é o banco (**PostgreSQL**), com **exportação/edição legível em Markdown** e índice derivado reconstruível. A memória nasce só do que o dono escreveu ou validou; qualquer inferência do modelo fica como candidata até confirmação explícita, carregando validade temporal. **Esquecer de propósito** apaga o fato e grava uma entrada em blocklist ("não re-extrair") para impedir que a IA volte a inferi-lo. A memória é **global compartilhada por padrão**, com opção de **sidechat isolado ("sem memória global")**. Conversas via cliente MCP externo podem ser gravadas no histórico com badge de proveniência (`mcp_client_id`), e procedimentos recorrentes aprendidos pela IA nascem como rascunhos de receita/regra reutilizável ativados somente após aprovação do dono.
 
 ### Rotina noturna (sleep) de memória em duas fases
 
@@ -93,13 +93,16 @@ O [Laravel AI SDK](https://laravel.com/docs/13.x/ai-sdk) (MIT) é o candidato pr
 
 Além do [Chat central](doc:chat-central) (que entra em versão mínima na Fase 07), a Fase 10 entrega as funções especializadas integradas aos formulários:
 
-### Classificação de tags para transações e itens
+### Classificação de tags para transações e itens (Decisão fechada — 25/12/2026)
 
 1. Aplicar regra local explícita por empresa/texto e opções já confirmadas antes de chamar o modelo.
-2. Enviar somente descrição, tipo de registro e contexto mínimo autorizado, com a lista limitada de tags daquele espaço.
-3. Exigir resposta estruturada e revalidar IDs, tamanho e pertença ao espaço. Quando nenhuma tag existente descrever o registro com precisão, propor um nome específico candidato verificando nomes canônicos, aliases e duplicidade.
-4. Registrar execução, provedor/modelo, versão do prompt, revisão do registro, uso e resultado sanitizado.
-5. No modo `Suggest` (padrão), mostrar o conjunto para aplicar ou descartar; ao aplicar, criar tags ausentes e atribuí-las na mesma operação (sem confirmação individual por tag). No modo `AutomaticTags` (opt-in), aplicar sob a política autorizada, revalidando revisão/escopo e oferecendo desfazer. Categorias financeiras nunca são alteradas por IA.
+2. Enviar somente descrição, tipo de registro e contexto mínimo autorizado, com a lista de tags existentes do catálogo do dono.
+3. **A IA classifica apenas em tags já existentes no catálogo (nunca cria tag nova sozinha).** Se nenhuma tag existente descrever o registro com precisão, a IA apenas **sugere um nome candidato** para aprovação explícita do dono antes de criar a tag.
+4. Registrar execução, provedor/modelo, versão do prompt, revisão do registro, uso e resultado sanitizado. Categorias financeiras nunca são alteradas por IA.
+
+### Técnicas de IA (Adiado — 25/12/2026)
+
+Todas as escolhas detalhadas de técnicas de IA — incluindo política de *structured output*, embeddings local vs API, modelo específico, reranking, chunking fino, guardrails detalhados contra *prompt injection*, roteamento de modelos e *evals* — estão **explicitamente adiadas aguardando o deep research pendente**.
 
 ### Fallback para documentos fiscais
 

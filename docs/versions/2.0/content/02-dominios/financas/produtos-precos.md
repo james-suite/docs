@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, financas, ia-e-memoria, pessoas-empresas, lugares-checkins, veiculos, migration-21-products, migration-06-transactions
 source_refs: https://ref.gs1.org/standards/genspecs/, https://ref.gs1.org/guidelines/2d-in-retail/
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Compras como fonte do histórico
@@ -85,3 +85,8 @@ Separar claramente o catálogo privado do usuário dos dados auxiliares comparti
 A pessoa pode atribuir apenas parte do desconto global a um item. O preço conhecido da linha passa a considerar essa parte e guarda também a cobertura pendente. Carne de 2 kg por R$ 80 com R$ 10 atribuídos de um desconto global de R$ 15 tem líquido conhecido de R$ 70 e R$ 35/kg. Os R$ 5 residuais permanecem na transação até nova revisão.
 
 Uma observação com ajuste residual potencialmente aplicável pode ser exibida com essa pendência e fica fora da cesta Minha inflação até a atribuição ser resolvida. Confirmar que o resíduo pertence exclusivamente a outros itens resolve a cobertura daquela linha. Exportar preço original, alocações, líquido conhecido, unidade e cobertura permite reproduzir a comparação.
+
+## Lista de desejos e Monitor de preços pessoal (Decisão fechada — 25/12/2026)
+
+- **Lista de desejos:** entidade enxuta dentro de Produtos/Compras (separada de **Objetivos financeiros**, que mora em [Finanças](doc:financas)), guardando item desejado, links de referência, prioridade/nota opcional e **preço-alvo** — alimentando diretamente o Monitor de Preços.
+- **Monitor de preços pessoal:** opera sobre uma lista explícita de URLs/produtos escolhidos pelo dono (ou vindos da Lista de Desejos), com checagem agendada **1–2× por dia**, *jitter*, cache local e *User-Agent* honesto. **Nunca burla anti-bot ou CAPTCHA:** se uma loja bloquear a coleta, o sistema avisa o dono e degrada para atualização manual. Dispara alerta apenas quando o preço cair abaixo do alvo e entrega exclusivamente **link direto** (o James nunca compra nem navega para finalizar compra).
