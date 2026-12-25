@@ -6,7 +6,7 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, exportação
-related: migracao-2-0, migration-20-imports, compatibilidade-legado, documentos-arquivos, tags, financas
+related: migracao-2-0, migration-20-imports, compatibilidade-legado, documentos-arquivos, tags, financas, seguranca-backup-whatsapp-propostas
 source_refs:
 updated: 2026-12-21
 ---
