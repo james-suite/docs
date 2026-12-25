@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento
 related: tags, cartoes, acertos, notificacoes, veiculos, produtos-precos, migracao-2-0, componentes-tecnicos, chat-central, assistente-pessoal-rag
 source_refs: https://tuffui.com/components, https://github.com/last-refuge/overlook, https://easyui.site/components, https://github.com/sge-suite/sge/blob/master/resources/views/components/sector/%E2%9A%A1command-palette.blade.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteItems.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteSearch.php, https://github.com/sge-suite/sge/blob/master/resources/js/keyboard-navigation.js, https://github.com/sge-suite/sge/blob/master/resources/views/components/keyboard-shortcuts-modal.blade.php, https://stitch.google.com/projects/4366870569694186776
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Linguagem do produto
@@ -211,7 +211,7 @@ Antes de congelar o schema, prototipar compra mista, fatura parcial, rateio sem 
 - **Telas de erro personalizadas:** toda tela de erro traz animação específica do mascote, layout tela cheia 16:9 e mobile, cenário além do personagem, texto na voz do James e saída útil na tela. Nunca cai em página padrão do framework. Funciona sem animação e respeita `prefers-reduced-motion`.
 - **Microcopy:** aplicar `minha-cara` e `humanizer` em mensagens da IA e texto de interface (código não se humaniza). Interface em pt-BR mantendo termos técnicos consagrados em inglês quando traduzir soa estranho (`thread`, `deploy`, `backup`, `token`, `prompt`).
 - **PDF e fontes:** exportação via **Typst** (binário único leve) num padrão único e legível, com campos ocultáveis configuráveis e padrão seguro; sem link somente leitura, só PDF. Números em fonte mono/tabular na UI e no PDF. Apenas fontes abertas: `Bricolage Grotesque`, `Instrument Sans` e `JetBrains Mono`.
-- **Componentes e acessibilidade:** Flux UI gratuito autorizado para GPL-3.0 (condição: não commitar o código do Flux no repo) e TallStackUI (MIT) como referência de acessibilidade e componentes próprios, sem misturar duas bibliotecas quebrando a identidade. Acessibilidade e leitor de tela são requisito do site inteiro.
+- **Componentes, comportamentos desejados e acessibilidade (Decisão fechada — 25/12/2026):** Flux UI gratuito autorizado para GPL-3.0 (condição: não commitar o código do Flux no repo) e TallStackUI (MIT) como referência de acessibilidade. A documentação de planejamento registra **comportamentos desejados** (transição numérica animada, toast com desfazer, command palette operável por teclado e seletor de data pt-BR próprio — nunca controle nativo do navegador) sem amarrar nomes de bibliotecas de terceiros. Critério de aceitação: **Blade + Alpine primeiro**; **web component vanilla** apenas quando tiver zero runtime pesado, sem build React, acessível WAI-ARIA, tematizável pelos tokens do James, licença compatível com GPL-3.0 e sem rede/telemetria. Acessibilidade e leitor de tela são requisito do site inteiro.
 
 ## Mascote (estado atual e pendência visual)
 

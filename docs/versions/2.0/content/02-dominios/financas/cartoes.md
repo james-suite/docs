@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, financas, migracao-2-0, compatibilidade-legado, migrations, enums
 source_refs: https://github.com/james-suite/james/blob/master/app/Models/FinancialCreditCardInvoice.php, https://github.com/james-suite/james/blob/master/app/Models/FinancialCreditCard.php
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Melhorias propostas
@@ -29,7 +29,7 @@ Fechamento guarda o total consolidado e a revisão utilizada. Ajustes posteriore
 
 Cada pagamento é uma operação própria com data, conta de origem, valor e alocação à fatura. Um Pix de R$ 300 e outro de R$ 200 preservam as duas datas. Quitar não deve reescrever a conta e o status de todas as compras para simular movimento bancário.
 
-Pagamento excedente precisa de destino explícito: crédito do cartão ou rejeição, conforme suporte da primeira versão. Juros, multa e tarifa são transações separadas e vinculadas à fatura; não confundir principal pago com encargo. Estornar pagamento cria operação inversa auditada.
+**Pagamento excedente (Decisão fechada — 25/12/2026):** pagamento acima do valor da fatura vira **crédito do cartão** (saldo credor abatido automaticamente na próxima fatura), sem gerar receita nem erro. Juros, multa e tarifa são transações separadas e vinculadas à fatura; não confundir principal pago com encargo. Estornar pagamento cria operação inversa auditada.
 
 ## Parcelamentos e limite
 

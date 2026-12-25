@@ -69,8 +69,8 @@ Regras fechadas de espelhamento: **exclusividade Google OU CalDAV por calendári
 
 ## WASM e binários compilados
 
-**Proposta (aguardando validação do Arthur):** PHP continua orquestrando e guardando regras de negócio e bibliotecas. O caminho quente vai para **WASM no cliente** (leitura de QR já usa `zxing-wasm`; candidatos: compressão/redimensionamento de imagem antes do upload, pré-processo de OCR, PDF/gráfico pesado e busca local instantânea) e **binários compilados no servidor** (Meilisearch, Typst, `restic`, sidecar do WhatsApp).
-
-**Por quê:** para um único usuário, CPU do PHP raramente é o gargalo. Usar WASM ou binário nativo apenas onde há ganho real evita complexidade prematura.
+**Decisão fechada (25/12/2026):** PHP continua orquestrando e guardando regras de negócio e bibliotecas. A documentação registra os caminhos quentes por **função** (ferramenta concreta decidida e validada na implementação/protótipo):
+- **Cliente (WASM):** leitura de QR Code e compressão/redimensionamento de imagem pré-upload.
+- **Servidor (binários compilados):** busca textual/semântica, geração de PDF, motor de backup e sidecar do WhatsApp.
 
 **Alternativa descartada:** reescrever regras de negócio em Rust/Go por princípio ou rodar processamento pesado de PDF/imagem dentro do request PHP.

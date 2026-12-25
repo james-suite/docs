@@ -38,9 +38,17 @@ O usuário conta com um facilitador para repetir lançamentos anteriores ou reco
 - **Assinaturas e Doações:** Assinaturas é uma visão sobre recorrências de Finanças (total mensal/anual e alertas de renovação); Doações fica como tag normal.
 - **Objetivos financeiros (25/12/2026):** entidade enxuta em Finanças separada da Lista de Desejos (que mora em [Produtos e preços](doc:produtos-precos)), guardando meta com valor e prazo **derivada de uma conta ou reserva vinculada**, sem duplicar saldo nem criar movimentação paralela.
 
-## Previsão de saldo em 90 dias
+## Previsão de saldo em 90 dias (Decisão fechada — 25/12/2026)
 
-A previsão de 90 dias funciona em duas camadas: o código soma o que já está comprometido (recorrências, parcelas e faturas), e a IA estima o restante pelo histórico. A interface nunca apresenta o valor estimado como previsão calculada só por código.
+A previsão de 90 dias funciona em **duas camadas visuais separadas**:
+- **Camada determinística (linha/barra sólida):** soma exata em código do que já está comprometido (recorrências, parcelas e faturas).
+- **Camada estimada (faixa sombreada min–máx):** estimativa variável sobre os últimos 3–6 meses (média/mediana ou IA), sempre exibida com **selo "estimativa"** e **toggle para esconder**, nunca misturada num número único vendido como conta exata.
+
+## Regras operacionais fechadas (25/12/2026)
+
+- **Teto de rotina automática:** rotina lançando sozinha nasce **desligada por padrão**, com teto sugerido de **R$ 100** (editável) e auditoria completa.
+- **Deduplicação OFX/CSV:** assinatura determinística (`conta + valor + data ±2 dias + descrição normalizada`) sinaliza **"provável duplicata"** na triagem para confirmação humana (nunca descarta silenciosamente). Exceção: **mesmo `FITID` do OFX na mesma conta** é tratado como duplicata certa — pula na reimportação, mas entra contado no relatório da importação.
+- **NFC-e e foto de recibo:** leitura de QR + scraper da UF com **allowlist estrita de domínios oficiais SEFAZ** (`*.sefaz.*.gov.br`, `*.fazenda.*.gov.br`). Para foto de recibo sem QR/XML, extrair cabeçalho (data, loja, total) + itens opcionais via fallback LLM revisável (nunca confirma sozinho).
 
 ## Correções técnicas brasileiras
 

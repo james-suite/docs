@@ -9,7 +9,7 @@ visibility: public
 tags: james/2.0, planejamento
 related: compatibilidade-legado, migration-20-imports, financas, cartoes, enums, fases-2-0
 source_refs:
-updated: 2026-11-07
+updated: 2026-12-25
 ---
 
 ## Fluxo confirmado pelo usuário
@@ -25,6 +25,14 @@ updated: 2026-11-07
 O arquivo nunca escolhe o dono do destino. Não há seletor de usuário nem restauração de senhas/sessões. O ID antigo serve apenas para remapear referências e autoria histórica.
 
 {{diagram:migration-flow}}
+
+## Escopo, corte, conferência e retenção (Decisão fechada — 25/12/2026)
+
+- **O que migra (todo dado de negócio):** transações, itens, acertos, contatos, tags, contas, cartões, recorrências, parcelamentos, saldos iniciais, anexos, configurações não-secretas e auditoria legada (marcada como legada, somente leitura).
+- **O que fica pra trás de propósito:** sessões, senhas, tokens, chaves, jobs, notificações antigas e logs técnicos.
+- **Corte limpo sem dual-write:** janela de congelamento no James 1 durante a exportação/conferência até a virada para o James 2.
+- **Conferência obrigatória (divergência trava o corte):** contagem e soma por conta/mês/tag batendo no centavo, saldo final de cada conta igual, hash SHA-256 de cada anexo conferido e relatório de órfãos/registros não mapeados.
+- **Retenção do staging:** o pacote e o staging expiram **30 dias** após a conferência aprovada, com exclusão registrada em auditoria; o backup pré-corte do James 1 segue a retenção normal de backup.
 
 ## Pacote proposto
 

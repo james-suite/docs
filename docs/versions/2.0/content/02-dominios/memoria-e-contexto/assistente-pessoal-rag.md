@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio, IA
 related: ia-e-memoria, chat-central, diario, lugares-checkins, financas, veiculos, modelo-de-dados, migration-12-ai, componentes-tecnicos, fases-2-0, decisoes-e-pendencias
 source_refs: https://platform.openai.com/docs/guides/embeddings, https://github.com/pgvector/pgvector, https://github.com/CopilotKit/OpenBot
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Visão
@@ -29,11 +29,13 @@ O assistente nunca ganha acesso irrestrito ao banco, nunca soma valores financei
 
 A visão de assistente não autoriza monitoramento contínuo, captura de localização extra, execução financeira direta ou envio de mensagens sem confirmação/política explícita aprovada.
 
-## E-mail gratuito por OAuth (Gmail) e escrita assistida — proposta
+## E-mail gratuito por OAuth (Gmail) e escrita assistida (Decisão fechada — 25/12/2026)
 
 Usar o [Overlook](https://github.com/last-refuge/overlook) como referência de experiência e comportamento. Os padrões selecionados de leitura, composição, sincronização e envio estão registrados em [UI e UX](doc:ui-ux-2-0).
 
-O Gmail entra no mesmo padrão das demais integrações gratuitas opcionais do James (conexão explícita, escopo OAuth mínimo, credenciais criptografadas fora de logs/exportações e revogação imediata; o produto funciona sem ele). A integração cobre leitura, resumo de conversas e auxílio na escrita de rascunhos. O desenho detalhado de sincronização, retenção e tratamento de anexos será fechado antes da implementação na Fase 15.
+O Gmail entra com classes próprias determinísticas via **BYO OAuth do usuário** (documentado para conta pessoal e institucional), credenciais criptografadas fora de logs/exportações e revogação imediata:
+- **Escopos mínimos:** `gmail.readonly` + `gmail.compose` (criação de rascunho); envio via API ocorre apenas após **confirmação explícita na UI** (ou envio manual pelo próprio Gmail).
+- **Degradação em conta institucional:** se o administrador institucional bloquear algum escopo OAuth, o sistema degrada limpo para o uso manual sem quebrar os demais módulos. O produto funciona integralmente sem Gmail conectado.
 
 Um pedido de rascunho pode usar a conversa de e-mail, orientações dadas pela pessoa e entradas de diários selecionados. [Diários](doc:diario) define autorização independente para referência de estilo e para conteúdo pessoal. A recuperação filtra por diário, finalidade, entrada/período e revisão antes de montar o contexto. Mostrar as fontes em painel privado de revisão e usar somente as informações pertinentes ao destinatário e ao pedido.
 

@@ -8,14 +8,14 @@ visibility: public
 tags: james/2.0, planejamento
 related: componentes-tecnicos, bibliotecas-candidatas, arquitetura-2-0, ui-ux-2-0, decisoes-e-pendencias, fases-2-0, migracao-2-0, notificacoes
 source_refs: https://laravel.com/docs/13.x, https://livewire.laravel.com/docs/4.x, https://fluxui.dev/docs/installation, https://github.com/livewire/blaze
-updated: 2026-12-02
+updated: 2026-12-25
 ---
 
 ## Direção e alcance da pesquisa
 
 Pesquisa da documentação oficial em 8 de novembro de 2026, usando Laravel 13, Livewire 4 e Flux 2 como referência. O desenvolvimento previsto para 2027 revalida versões e disponibilidade no starter kit escolhido. As aplicações abaixo são decisões de planejamento e precisam ser verificadas nos fluxos reais durante a implementação.
 
-> **Reavaliação de stack (dezembro de 2026):** Com o lançamento oficial em beta do **Laravel Rust** e do **Laravel Go** (anunciados em 1–2 de dezembro de 2026), a escolha entre **Laravel PHP** e as edições compiladas (**Laravel Rust** / **Laravel Go**) fica em aberto para reavaliação antes do início da implementação em 2027. Uma eventual troca para Rust ou Go implica também revisar a camada de UI (substituindo Livewire/Flux por Inertia, conforme o suporte dessas edições) e a maturidade do ecossistema de pacotes na data da decisão.
+> **Stack confirmada (Livewire + Laravel PHP):** a base do James 2.0 é **Laravel PHP + Livewire + Blade + Alpine + Flux 2 gratuito + Blaze**. A especulação anterior sobre Laravel Rust/Go + Inertia foi descartada na consolidação de decisões de dezembro/2026.
 
 Priorizar uma API nativa que atenda ao contrato do James. Usar pacotes oficiais quando resolverem uma necessidade concreta e bibliotecas externas especializadas conforme [Bibliotecas candidatas](doc:bibliotecas-candidatas). Livewire, Flux e Blaze pertencem ao ecossistema Livewire. A procedência de cada ferramenta aparece nas referências oficiais.
 
@@ -23,7 +23,7 @@ Priorizar uma API nativa que atenda ao contrato do James. Usar pacotes oficiais 
 
 | Recurso | Aplicação no James | Contrato de integração e fonte |
 | --- | --- | --- |
-| Starter kit e Fortify | Base de autenticação, recuperação de senha, confirmação e segurança da conta. | Personalizar os pontos de extensão do kit. Conta inicial criada por seeder de instalação e primeiro acesso com conclusão obrigatória do perfil, conforme [Arquitetura do James](doc:arquitetura-2-0). Habilitar login, recuperação e manutenção da própria conta. Cadastro público fica desabilitado. [Starter kits e autenticação](https://laravel.com/docs/13.x/starter-kits#authentication). |
+| Starter kit e Fortify | Base de autenticação, recuperação de senha, confirmação e segurança da conta. | Personalizar os pontos de extensão do kit. Banco inicia vazio (`users = 0`) com setup único via `/setup` + token descartável de bootstrap e autenticação por múltiplas passkeys + senha longa de reserva, conforme [Arquitetura do James](doc:arquitetura-2-0). Cadastro público fica desabilitado. [Starter kits e autenticação](https://laravel.com/docs/13.x/starter-kits#authentication). |
 | Policies, Gates e validação | Propriedade dos registros, uploads privados, seleção de contatos e acesso a operações por estado. | Reutilizar regras por entrada com Form Requests ou validação Livewire. IDs de relações têm validação pelo espaço e revalidação transacional. [Autorização](https://laravel.com/docs/13.x/authorization), [validação](https://laravel.com/docs/13.x/validation). |
 | Eloquent, casts e transações | Estados tipados, datas, relações e operações de pagamento, rateio e revisão. | Usar casts nativos para enums/datas e casts próprios somente onde o contrato exigir. Transações, FKs e bloqueios do banco protegem as somas e relações. [Casts](https://laravel.com/docs/13.x/eloquent-mutators), [transações](https://laravel.com/docs/13.x/database#database-transactions). |
 | Number, Carbon e configuração | Formatação e contexto regional compartilhados por todos os módulos. | Seguir a fonte canônica de locale, moeda, fuso, escalas e precisão já definida em [Componentes técnicos](doc:componentes-tecnicos). |
@@ -76,9 +76,9 @@ Pint, Boost e Pail constam no manifest atual do James. Prompts faz parte da base
 
 Na revisão com o usuário, Horizon e Pulse foram dispensados da seleção de ferramentas de produção. Pennant e Telescope foram descartados. A operação usa os recursos básicos de logs, falhas de jobs, saúde e backup previstos nos contratos do James.
 
-A instalação de desenvolvimento e do servidor usa serviços gerenciados diretamente pelo sistema operacional. A decisão de operar sem Docker substitui a seleção anterior de Sail. O contrato operacional está em [Arquitetura do James](doc:arquitetura-2-0).
+A implantação oficial cobre **instalador bare-metal em um comando para Debian/Ubuntu LTS** (tarball pré-buildado + SHA-256 + symlink imutável) e **Docker Compose oficial** para outros sistemas, substituindo Sail. O contrato operacional está em [Arquitetura do James](doc:arquitetura-2-0).
 
-## Reverb e Echo em avaliação
+## Reverb e Echo (confirmados — 19/12/2026)
 
 Reverb opera o servidor WebSocket, e Echo recebe os eventos no navegador. O benefício possível está na atualização imediata das páginas abertas durante tarefas executadas em fila ou mudanças em outra aba/dispositivo da própria conta. [Broadcasting](https://laravel.com/docs/13.x/broadcasting).
 
