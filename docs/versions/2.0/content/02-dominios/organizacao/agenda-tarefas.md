@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, notificacoes, veiculos, diario, migrations, ia-e-memoria, chat-central, modulos-e-integracoes
 source_refs: https://support.apple.com/guide/iphone/iphc37be2016/27/ios, https://support.apple.com/guide/iphone/iph3d1110d4/27/ios, https://developers.google.com/workspace/calendar/api/v3/reference/events, https://sabre.io/dav/caldav/
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Contrato
@@ -35,16 +35,22 @@ Para editar ou excluir, localizar apenas eventos do espaço autorizado, mostrar 
 
 Falha ou desativação da IA não bloqueia a agenda manual. Título, data, horário, fuso, duração, local e recorrência continuam editáveis no formulário convencional. Enviar ao provedor somente a solicitação e o contexto mínimo necessários, após autorização da função de agenda.
 
-## Calendários externos: CalDAV desde cedo, Google depois e `.ics` como fallback
+## Calendários externos: `.ics` primeiro, Google Calendar OAuth opcional e CalDAV como evolução futura (Decisão fechada — 25/12/2026)
 
-O James mantém sua própria agenda como **fonte da verdade**, com início/fim, fuso original, dia inteiro, recorrência, ID estável e revisão por evento. “Calendário do iPhone” é o aplicativo que exibe contas iCloud, Google e CalDAV; não existe uma API web do iOS que o site Laravel possa chamar diretamente, e o James não terá app iOS nem integração com EventKit.
+O James mantém sua própria agenda como **fonte da verdade**, com início/fim, fuso original, dia inteiro, recorrência, ID estável (`ics_uid`) e revisão monotônica por evento. “Calendário do iPhone” é o aplicativo que exibe contas iCloud, Google e CalDAV; não existe uma API web do iOS que o site Laravel possa chamar diretamente, e o James não terá app iOS nem integração com EventKit.
 
 | Caminho | Papel no plano | O que oferece | Limite principal |
 | --- | --- | --- | --- |
-| **Conta CalDAV do James** | **Primeira integração bidirecional (Fase 07, junto da agenda local)** | Protocolo aberto e gratuito, com biblioteca pronta em PHP (`sabre/dav`). Adicionável no iPhone em *Ajustes > Calendário* para ver, criar, editar e sincronizar eventos nos dois sentidos. | Aparece como conta própria ao lado do iCloud. Exige validar autenticação, concorrência (ETag/revisão), tombstones e compatibilidade de clientes no protótipo. |
-| **Feed `.ics` por URL secreta** | **Fallback somente leitura (Fase 07)** | Assinatura simples para quem só quer visualizar a agenda do James no iPhone ou outro cliente. | **Somente leitura:** alterações feitas no iPhone **não** retornam ao James. Qualquer pessoa com a URL pode ler o feed até a revogação. |
-| **Importação de `.ics`** | **Captura pontual (Fase 07)** | Importar eventos ou agendas `.ics` avulsos para o James com prévia e validação. | Importação pontual; sem sincronização contínua com o arquivo de origem. |
-| **Google Calendar (OAuth gratuito)** | **Segunda integração bidirecional (várias contas, classes próprias determinísticas)** | Conectar calendários Google por OAuth gratuito com sincronização bidirecional. | Exclusividade por calendário: cada calendário é "só James", espelho Google ou servido via CalDAV, nunca os dois juntos. |
+| **Feed `.ics` por URL secreta** | **Entrega inicial no 2.0 (somente leitura)** | Um feed por calendário com **URL secreta rotacionável e revogável** nas configurações e opção de **ocultar detalhes (só "ocupado")** por calendário. | Somente leitura: alterações feitas no iPhone não retornam ao James. |
+| **Importação de `.ics`** | **Captura pontual (2.0)** | Importar eventos ou agendas `.ics` avulsos para o James com prévia e validação. | Importação pontual; sem sincronização contínua. |
+| **Google Calendar (OAuth gratuito)** | **Espelho bidirecional opcional (várias contas, classes próprias determinísticas)** | Conectar calendários Google por OAuth gratuito com sincronização bidirecional. | Exclusividade por calendário: cada calendário é "só James", espelho Google ou (no futuro) CalDAV, nunca ambos. |
+| **Conta CalDAV do James (`sabre/dav`)** | **Evolução futura (somente se houver falta real)** | Edição nativa via Ajustes > Calendário no iPhone. | Adiado para não carregar protocolo bidirecional complexo sem necessidade comprovada; o modelo de dados já nasce sem atalho que impeça ativar depois (`ics_uid`, recorrência e timezone corretos desde a fundação). |
+
+**Regras fechadas de espelhamento (25/12/2026):**
+- **Exclusividade:** Google OU CalDAV por calendário, nunca espelho duplo simultâneo (evita loop).
+- **Tarefas fora do VTODO:** tarefas permanecem só no James.
+- **Projeção financeira fica apenas no James:** vencimentos/parcelas nunca saem para calendário externo por privacidade.
+- **Tombstone e conflitos:** exclusões usam tombstone explícito; conflito de edição simultânea **preserva ambas as versões e avisa o dono** (nunca sobrescreve silenciosamente).
 
 A interface inclui view de calendário em grade (mês, semana e dia). O contrato CalDAV/VTODO prevê matriz de perda campo a campo, `merge-on-omit` (PUT omitindo propriedade não apaga valor interno), `RECURRENCE-ID` preservando `TZID`, fixtures de DST e token DAV escopado e revogável. Tombstone de exclusão, exceção de recorrência, round-trip de timezone e conflito de edição simultânea entram como casos de desenho a especificar.
 

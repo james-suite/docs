@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, agenda-tarefas, ia-e-memoria, chat-central, veiculos, migrations, enums
 source_refs: https://github.com/james-suite/james/blob/master/app/Notifications/GeneralNotification.php, https://github.com/sge-suite/sge/blob/master/app/Models/EmailDeliveryAttempt.php, https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers, https://webkit.org/blog/13878/, https://web.dev/articles/push-notifications-faq, https://web.dev/articles/push-notifications-subscribing-a-user
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Melhorar o que chega ao usuário
@@ -35,7 +35,12 @@ Uma fatura paga deixa de gerar aviso de cobrança. Tarefa concluída e manutenç
 
 Agrupar vencimentos próximos e resumos por período. Itens antigos podem ser arquivados sem apagar o histórico de entrega necessário. Importar dados não reenfileira notificações antigas ou mensagens para contatos externos.
 
-## Web Push em web app instalado
+## Web Push em web app instalado (Decisão fechada — 25/12/2026)
+
+- **Declarative Web Push *pull-first*:** o payload não carrega dado sensível — apenas **categoria e TTL curto**. Ao acordar, o app busca o conteúdo autenticado no servidor; se a busca falhar, exibe uma notificação genérica de reserva.
+- **Escopo estrito do que gera Push:** apenas **briefing das ~07h** (horário configurável), **vencimento/prazo crítico**, **aprovação pendente** esperando pelo dono e **evento próximo** (antecedência configurável). Todo o restante aparece apenas na tela inicial/central interna.
+- **Controle e higiene:** cada categoria é ligável/desligável nas configurações; há **janela de silêncio noturna configurável** (itens críticos só furam o silêncio se o dono marcar explicitamente); notificações da mesma categoria agrupam em vez de empilhar; itens já resolvidos não geram push atrasado.
+- **VAPID no backup:** as chaves VAPID entram no backup criptografado para que assinaturas de dispositivos sobrevivam a uma restauração.
 
 Web Push é viável no iOS e no Android sem aplicativo nativo. O James precisa ser servido por HTTPS e registrar um Service Worker. No iOS/iPadOS 16.4 ou posterior, também precisa ser adicionado à Tela de Início como web app, com Web App Manifest em modo standalone/fullscreen; um site salvo apenas como favorito não basta. No Android, a instalação como PWA é opcional para receber push em navegadores compatíveis, embora dê acesso por ícone e uma experiência mais parecida com app. Verificar as APIs disponíveis no navegador em vez de presumir suporte pelo nome do dispositivo.
 

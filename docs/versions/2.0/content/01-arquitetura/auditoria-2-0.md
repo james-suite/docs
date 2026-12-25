@@ -8,16 +8,16 @@ visibility: public
 tags: james/2.0, planejamento
 related: modelo-de-dados, migration-00-base, notificacoes, ia-e-memoria, compatibilidade-legado
 source_refs:
-updated: 2026-11-10
+updated: 2026-12-25
 ---
 
 ## Preservar e adaptar
 
 O James atual já tem auditoria global e histórica por registro. A 2.0 preserva essa utilidade e aproveita do SGE a separação entre tabela, histórico contextual, apresentação e consulta escopada. Como os dados são pessoais, nenhum administrador ou outro usuário recebe leitura automática do conteúdo.
 
-## Evento funcional
+## Evento funcional (Decisão fechada — 25/12/2026)
 
-Guardar espaço, autor humano ou sistema, sujeito, ação, instante e correlação. Mudanças usam allowlist de atributos relevantes; não copiar senha, token, API key, configuração secreta ou texto íntimo completo de diário para o diff. Notas do diário possuem revisões privadas próprias.
+Guardar dono (`user_id`), **causador tipado em 4 casos** (`user`, `ai`, `system`, `mcp`) com **sub-identidade obrigatória** quando aplicável (`mcp_client_id`, `routine_id`, `sidechat_id`), sujeito, ação, instante e correlação. Mudanças usam allowlist de atributos relevantes; não copiar senha, token, API key, configuração secreta, valor real tokenizado ou texto íntimo completo de diário para o diff. Notas do diário possuem revisões privadas próprias.
 
 Operações financeiras efetivadas registram estorno e substituição com referência ao original. Auditoria não recalcula saldo nem substitui o registro atual do domínio. Job deve indicar sistema e origem (recorrência, importação ou execução de IA) com contexto persistido.
 
@@ -45,9 +45,9 @@ Começar por atributos simples de eventos de edição com valores anteriores com
 
 Valores financeiros efetivados, pagamentos, exclusões e mudanças com efeitos relacionados usam o fluxo de correção ou estorno do módulo. A interface apresenta esse encaminhamento e seus efeitos antes da confirmação. O log fornece a referência histórica, enquanto o domínio coordena pagamentos, faturas, acertos, preços e demais dependências. O detalhamento técnico segue os contratos de [Integrações e consistência](doc:integracoes-e-consistencia).
 
-## Retenção e outros históricos
+## Retenção e outros históricos (Decisão fechada — 25/12/2026)
 
-A convenção atual é retenção vitalícia da auditoria funcional, sem agendar `activitylog:clean`. Mudança disso exige decisão própria. Tentativas de notificações, staging, respostas técnicas de IA e dados geográficos não são Activity Log e têm contratos de retenção separados. Apagar coordenadas expiradas ou a pedido deixa ação, autoria, instante e diff funcional intactos; nunca colocar coordenadas no JSON vitalício do Activity Log.
+A auditoria funcional tem **retenção vitalícia** (sem agendar `activitylog:clean`). Coordenadas geográficas de ações web ficam em **tabela separada** vinculada por `correlation_id`, com **retenção configurável (padrão 90 dias)** e opção de apagar a qualquer hora pelo usuário — apagar coordenadas deixa ação, autoria, instante e diff funcional intactos; nunca colocar coordenadas no JSON vitalício do Activity Log. Tentativas de notificações, staging e respostas técnicas de IA também mantêm contratos de retenção separados.
 
 Tentativas de entrega e uso de IA são registros próprios: não duplicar cada mutação técnica num log genérico sem necessidade. Eliminação de dados pessoais e apagamento dos derivados de IA devem ser projetados junto da política de exclusão de conta antes do lançamento.
 

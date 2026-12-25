@@ -15,25 +15,25 @@ updated: 2026-12-25
 
 ## Backup
 
-- **Motor de backup (proposta em aberto — aguardando confirmação):** `restic` segue como candidato principal recomendado (binário único, deduplicação, criptografia no cliente, S3/SFTP/rclone), mas ainda aguarda decisão final do Arthur. *Alternativas consideradas:* `borg` + `borgmatic` (sem S3/Drive nativo), `spatie/laravel-backup` + GPG (sem deduplicação).
+- **Motor de backup (Decisão fechada — 25/12/2026):** **`restic`** (binário único em Go, criptografia no cliente, deduplicação, suporte nativo a S3/SFTP/rclone). *Alternativas descartadas:* `borg` + `borgmatic` (sem S3/Drive nativo), `spatie/laravel-backup` + GPG (sem deduplicação real).
+- **Kit offline e senha do repositório (Decisão fechada — 25/12/2026):** kit de recuperação offline gerado no onboarding em **PDF (Typst) + QR/texto** contendo `APP_KEY` + senha do repositório (sempre fora do backup). No servidor, a senha do repositório fica protegida em `systemd-creds` (ou `.env` `0600`) apenas para **append**, com **`prune` rodando fora de produção** para impedir que um servidor comprometido apague histórico remoto. *Alternativas descartadas:* `prune` local no servidor ou sem kit gerado pelo app.
 - **Destinos (Decisão fechada — 25/12/2026):** **S3 compatível** (com suporte a Object Lock/append-only) + **SFTP/rsync** + **Google Drive**. O Google Drive permanece como destino opcional explicitamente marcado na UI como **conveniência / sem proteção append-only**, com aviso recomendando S3/B2/R2 ou SFTP para proteção contra ransomware. *Alternativa descartada:* remover Google Drive ou tratá-lo como equivalente a destinos imutáveis.
-- **Exclusões, retenção e teste de restore (Decisão fechada — 25/12/2026):** ficam fora do backup o **índice do Meilisearch** (reconstruível do banco), a **sessão do WhatsApp** (evita revogação/dupla sessão), caches e modelos Ollama. Retenção padrão **7 diários / 4 semanais / 12 mensais**. Teste automatizado de restauração roda **1× por semana** em diretório temporário isolado com arquivo canário. `APP_KEY` permanece fora do backup em kit de recuperação offline. *Alternativas descartadas:* incluir índice/sessão no backup, testar apenas mensalmente ou rodar apenas verificação parcial sem restore completo.
+- **Exclusões, retenção e teste de restore (Decisão fechada — 25/12/2026):** ficam fora do backup o **índice do Meilisearch** (reconstruível do banco), a **sessão do WhatsApp** (evita revogação/dupla sessão), caches e modelos Ollama. Retenção padrão **7 diários / 4 semanais / 12 mensais**. Teste automatizado de restauração roda **1× por semana** em diretório temporário isolado com arquivo canário. *Alternativas descartadas:* incluir índice/sessão no backup, testar apenas mensalmente ou rodar apenas verificação parcial sem restore completo.
 
 ## Segurança
 
-- **Autenticação e recuperação (Decisão fechada — 25/12/2026):** **Passkey como login principal** com suporte a **múltiplas passkeys cadastradas** (ex.: iPhone + notebook) + **senha de reserva longa gerada pelo sistema** + **trava progressiva de tentativas** + **aviso explícito quando houver login por senha** + recuperação offline via CLI/SSH no próprio servidor (`php artisan james:recover`). *Alternativas descartadas:* passkey-only sem reserva ou senha + TOTP como padrão.
-- **Tokens MCP por faixa de risco (Decisão fechada — 25/12/2026):** tokens Sanctum do `/mcp` têm escopo mínimo e **expiração obrigatória por faixa de risco** — leitura até **90 dias**, escrita/propostas até **30 dias**, escopo sensível até **7 dias** — com renovação simplificada pela interface. *Alternativas descartadas:* expiração única para todos os tokens ou tokens sem expiração.
-- **Supply chain do instalador bare-metal (Decisão fechada — 25/12/2026):** distribuição por **tarball de release pré-buildado** (`vendor` + assets compilados) com **checksum SHA-256** verificado pelo instalador; build gerado apenas no CI com GitHub Actions pinadas por SHA e cooldown de pacotes. *Alternativa descartada:* `git clone` + `composer install` + `npm run build` diretamente no servidor de produção.
+Todas as medidas abaixo são **Decisões fechadas (25/12/2026)**:
 
-Medidas abaixo seguem como **propostas aguardando validação do Arthur**:
-
-- **Sem E2EE de cliente:** o servidor precisa ler os dados para agregações, alertas, busca interna e contexto controlado da IA. *Alternativa descartada:* E2EE ponta-a-ponta no cliente (inviabilizaria briefing, relatórios e indexação no servidor).
-- **Criptografia em repouso (AES-256-GCM desde o dia 1):** usar apenas `encryptString` / casts do Laravel para campos sensíveis. *Alternativa descartada:* `Crypt::encrypt` com serialização PHP (`serialize`) ou adiar criptografia para fase posterior.
+- **Autenticação e recuperação:** **Passkey como login principal** com suporte a **múltiplas passkeys cadastradas** (ex.: iPhone + notebook) + **senha de reserva longa gerada pelo sistema** + **trava progressiva de tentativas** + **aviso explícito quando houver login por senha** + recuperação offline via CLI/SSH no próprio servidor (`php artisan james:recover`). *Alternativas descartadas:* passkey-only sem reserva ou senha + TOTP como padrão.
+- **Sessão em banco revogável, cookie `__Host-` e `remember-me` condicional:** sessões persistidas em banco (revogáveis individualmente em tela de sessões ativas) com cookie `__Host-`. **`remember-me` longo no iPhone/PWA é permitido apenas sob condições estritas:** emitido somente após login por **passkey** (login por senha de reserva nunca gera `remember-me`), token rotativo e revogável por dispositivo, e **ações sensíveis exigem reautenticação por passkey** mesmo com sessão válida. *Alternativas descartadas:* sessão stateless em cookie ou `remember-me` irrestrito.
+- **Sem E2EE de cliente:** o servidor precisa ler os dados para agregações, alertas, busca interna e contexto controlado da IA. *Alternativa descartada:* E2EE ponta-a-ponta no cliente.
+- **Criptografia em repouso (AES-256-GCM desde o dia 1):** usar apenas `encryptString` / casts do Laravel para campos sensíveis. *Alternativa descartada:* `Crypt::encrypt` com serialização PHP (`serialize`) ou adiar criptografia.
 - **Envelope por arquivo (`FILE_KEK` + `DEK` por documento):** cada documento privado tem sua chave de dados envolvida pela `FILE_KEK`, facilitando rotação e isolamento. *Alternativa descartada:* chave única global para todo o storage.
-- **Sessão em banco revogável, cookie `__Host-`, sem `remember-me`:** permite encerrar sessões individualmente e reduz superfície de cookie. *Alternativa descartada:* sessão stateless em cookie ou `remember-me` de longa duração.
+- **Tokens MCP por faixa de risco:** tokens Sanctum do `/mcp` têm escopo mínimo e **expiração obrigatória por faixa de risco** — leitura até **90 dias**, escrita/propostas até **30 dias**, escopo sensível até **7 dias** — com renovação simplificada pela interface. *Alternativas descartadas:* expiração única ou tokens sem expiração.
 - **Chat sem imagem externa + CSP `img-src` restrita (anti-EchoLeak):** impede exfiltração silenciosa de dados via markdown/imagem gerada em resposta de IA. *Alternativa descartada:* permitir imagens remotas arbitrárias no chat.
 - **SSRF com allowlist e validação de IP:** toda busca externa resolve e valida o IP antes da conexão (bloqueando loopback, link-local e faixas privadas). *Alternativa descartada:* blocklist por hostname.
 - **Caddy com `admin off`:** fecha a API administrativa local desnecessária em produção. *Alternativa descartada:* deixar admin endpoint ativo.
+- **Supply chain do instalador bare-metal:** distribuição por **tarball de release pré-buildado** (`vendor` + assets compilados) com **checksum SHA-256** verificado pelo instalador; build gerado apenas no CI com GitHub Actions pinadas por SHA e cooldown de pacotes. *Alternativa descartada:* `git clone` + `composer install` + `npm run build` diretamente no servidor de produção.
 
 ## Classificação de dados e Meilisearch
 
@@ -55,19 +55,17 @@ Medidas abaixo seguem como **propostas aguardando validação do Arthur**:
 
 ## Push iOS
 
-**Proposta (aguardando validação do Arthur):** adotar **Declarative Web Push**, modelo *pull-first*, com briefing pré-computado. O push funciona apenas como **campainha com TTL curto**, sem carregar dados sensíveis no payload. As chaves **VAPID** entram no backup criptografado.
+**Decisão fechada (25/12/2026):** adotar **Declarative Web Push** em modelo *pull-first*, com briefing pré-computado. O payload não carrega dados sensíveis — apenas **categoria e TTL curto**; o conteúdo é buscado no servidor ao acordar, com notificação genérica de reserva se a busca falhar. Push dispara apenas para **briefing das ~07h** (horário configurável), **vencimento/prazo crítico**, **aprovação pendente** esperando pelo dono e **evento próximo** (antecedência configurável); o restante fica na tela inicial/central. Cada categoria é ligável/desligável nas configurações, com **janela de silêncio noturna configurável** (crítico fura o silêncio apenas se explicitamente marcado). Notificações da mesma categoria agrupam em vez de empilhar, e item já resolvido não gera push atrasado. As chaves **VAPID** entram no backup criptografado para a assinatura sobreviver a restore.
 
-**Por quê:** minimiza vazamento em provedores de push e garante que o conteúdo exibido venha sempre do servidor autenticado.
-
-**Alternativa descartada:** enviar corpo completo do briefing/alertas dentro do payload do push.
+**Alternativas descartadas:** enviar corpo completo/dados sensíveis no payload do push ou disparar push para todas as notificações sem curadoria.
 
 ## Calendário
 
-**Proposta (aguardando validação do Arthur):** começar com **feed `.ics` somente leitura**. **CalDAV editável** (`sabre/dav` embutido) só entra se a necessidade real aparecer no uso. Mantém-se exclusividade por calendário.
+**Decisão fechada (25/12/2026):** começar com **feed `.ics` somente leitura por calendário**, com **URL secreta rotacionável e revogável** nas configurações e opção de **ocultar detalhes (exibir apenas "ocupado")** por calendário. **Google Calendar OAuth** segue como espelho bidirecional opcional. **CalDAV editável (`sabre/dav` embutido)** fica como evolução futura, apenas se o uso real mostrar falta de editar pelo app nativo — mantendo o modelo de dados sem atalho que impeça isso depois (UID estável, recorrência e timezone modelados corretamente desde a fundação).
 
-**Por quê:** cobre 90% da leitura em clientes externos com custo operacional mínimo e sem manter protocolo bidirecional complexo desde o primeiro dia.
+Regras fechadas de espelhamento: **exclusividade Google OU CalDAV por calendário** (nunca ambos); **tarefas ficam fora do VTODO**; **projeção financeira fica apenas dentro do James** (não sai para calendário externo por privacidade); **exclusão usa tombstone**; **conflito de edição simultânea preserva ambos e avisa o dono** (nunca sobrescreve silenciosamente).
 
-**Alternativa descartada:** implementar CalDAV editável completo logo na primeira versão.
+**Alternativas descartadas:** implementar CalDAV editável completo logo na primeira versão, exportar projeção financeira para calendários externos ou usar *last-write-wins* silencioso em conflitos.
 
 ## WASM e binários compilados
 

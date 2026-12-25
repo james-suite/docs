@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio, IA
 related: planejamento-2-0, modelo-de-dados, financas, produtos-precos, tags, agenda-tarefas, diario, lugares-checkins, notificacoes, chat-central, assistente-pessoal-rag, migrations, enums
 source_refs: https://laravel.com/docs/13.x/ai-sdk, https://github.com/CopilotKit/OpenBot
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Princípio central: na fundação, mas opcional por desenho
@@ -70,6 +70,16 @@ Antes de montar qualquer prompt, o backend aplica um pipeline determinístico de
 - **Configuração pela interface:** provedor, modelo padrão, modelo específico por função/tarefa (ex.: chat, classificação de tags, fallback fiscal, embeddings na Fase 15), chave pessoal (BYOK), orçamento e teste de conexão podem ser configurados e trocados diretamente pela interface do James, sem precisar editar arquivos de ambiente no servidor a cada ajuste.
 - **Segurança de credenciais:** chaves pessoais ficam criptografadas no servidor, mascaradas na UI e fora de exportações, auditoria e logs. A chave de criptografia integra o procedimento de backup/recuperação da instalação (não equivale a criptografia ponta a ponta contra o administrador do servidor). O mesmo princípio estende-se à proposta de **credenciais opacas (*Blind Credential Injection*)** para login em portais externos em background: o LLM nunca recebe senhas/tokens (apenas um `credential_id` e `allowed_domains`), o backend aplica *domain pinning* estrito e *redaction* automática nas saídas, pausa em 2FA/CAPTCHA e mantém credenciais bancárias bloqueadas para automação ([Chat central](doc:chat-central) e [Migration 12](doc:migration-12-ai)).
 - **Sem fallback silencioso:** falha, indisponibilidade ou quota excedida nunca trocam automaticamente de provedor, chave ou modelo em segundo plano. Endpoints locais/customizados passam por validação administrativa para impedir SSRF contra serviços internos não autorizados.
+
+## Tokenização reversível de dado sensível para IA (Decisão fechada — 25/12/2026)
+
+Antes de qualquer contexto chegar ao modelo, o backend substitui deterministicamente dados sensíveis por placeholders efêmeros, garantindo que a IA não veja valores reais sem necessidade:
+
+- **Escopo tokenizado (dono e terceiros):** CPF, CNPJ, RG e números de documento, conta/agência, cartão, chave Pix, telefone/WhatsApp, e-mail, endereço e placa/RENAVAM. **Não tokenizam:** nomes de contato e valores/saldos financeiros.
+- **Placeholders por conversa e por valor canônico:** cada conversa gera tokens novos (`{{CPF_1}}`, `{{PIX_1}}` etc.). Quando o mesmo valor canônico aparece em vários papéis (ex.: CPF que também é chave Pix ou telefone), recebe **um único token** com os papéis anotados.
+- **Mapa efêmero e persistência limpa:** o mapa `token ↔ valor` existe apenas no servidor e **expira com a conversa**. Memória confirmada, transcrições, logs e índices de busca guardam apenas a referência à entidade/campo ou o placeholder — nunca valores reais nem tokens reaproveitados de conversas antigas.
+- **Detokenização e saídas externas:** o software substitui de volta pelo valor real automaticamente apenas na tela/canal autenticado do dono. Qualquer saída para terceiros (ex.: WhatsApp/e-mail) exige **confirmação explícita exibindo a prévia do texto final detokenizado** antes do envio.
+- **Exceção com consentimento pontual:** se uma tarefa realmente exigir que o modelo receba o valor real, o fluxo pede consentimento explícito pontual — podendo liberar para **qualquer provedor** configurado quando autorizado pelo dono naquela ação.
 
 ## Harness do agente: Laravel AI SDK (em avaliação)
 

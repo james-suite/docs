@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, domínio
 related: planejamento-2-0, modelo-de-dados, tags, financas, lugares-checkins, veiculos, migrations
 source_refs: https://github.com/james-suite/james/blob/master/app/Models/Contact.php, https://brasilapi.com.br/docs
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Base proposta
@@ -46,6 +46,12 @@ Ao informar um CNPJ, oferecer uma ação para consultar a BrasilAPI e sugerir ra
 ## CRM pessoal enxuto (21/12/2026)
 
 Dentro de Pessoas entram relações entre pessoas, datas importantes e lista/histórico de presentes. As notas datadas ligadas a cada pessoa reaproveitam a primitiva polimórfica geral (a mesma do diário do veículo).
+
+## Chaves Pix de contatos (Decisão fechada — 25/12/2026)
+
+- **Modelagem:** entidade própria ligada à `Party` (ex.: `party_pix_keys`), fora das notas livres, suportando **múltiplas chaves por contato** com indicação de **1 chave principal** e rótulo opcional (ex.: banco).
+- **Detecção e validação:** o tipo é detectado automaticamente ao digitar (**CPF, CNPJ, e-mail, telefone ou chave aleatória/EVP**) com validação determinística de formato e dígito verificador.
+- **UX e integração com Finanças:** botão de **copiar em 1 clique** na ficha do contato e preenchimento/exibição direta nas telas de **Acertos e cobrança** (inclusive prévia de mensagem de cobrança). Chaves Pix são tratadas como dado sensível (nunca indexadas no Meilisearch e sempre tokenizadas antes de ir para a IA).
 
 ## Limites
 
