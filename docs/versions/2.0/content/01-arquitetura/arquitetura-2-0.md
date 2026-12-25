@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento
 related: modelo-de-dados, componentes-tecnicos, enums, migrations, ui-ux-2-0, ia-e-memoria, chat-central, assistente-pessoal-rag, decisoes-e-pendencias
 source_refs:
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Direção confirmada
@@ -21,10 +21,12 @@ O produto mantém os módulos reconhecíveis do James atual e reorganiza a persi
 
 O James 2.0 roda em servidor dedicado com HTTPS obrigatório (Caddy padrão: Let's Encrypt automático para domínio público; `tls internal` ou Tailscale HTTPS para rede local).
 
-- **Instalação oficial (21/12/2026):** instalador bare-metal em um comando focado em **Debian e Ubuntu LTS**, mais **Docker Compose oficial** para qualquer outro sistema, com volumes documentados para arquivos e modelos. Desinstalação limpa remove o que foi instalado sem deixar lixo no host.
+- **Instalação oficial (21–25/12/2026):** 100% self-hosted pessoal (hospedagem gerenciada para terceiros descartada em 25/12/2026). Instalador bare-metal em um comando focado em **Debian e Ubuntu LTS** distribuindo **tarball de release pré-buildado** (`vendor` + assets compilados) com **verificação de checksum SHA-256** (build apenas no CI com Actions pinadas por SHA, sem rodar Composer/Node no servidor), mais **Docker Compose oficial** para qualquer outro sistema, com volumes documentados para arquivos e modelos. Desinstalação limpa remove o que foi instalado sem deixar lixo no host.
 - **Update em dois canais:** `master` e `release`, com aviso na interface. No bare-metal (sem Docker), o update usa release imutável com symlink, nunca extraindo por cima da versão ativa. Upgrade major fica fora do update normal.
 - **Primeiro uso estilo FitFolio:** uma pergunta por tela, progresso fino, conta e senha depois da prévia e sem tour de coach-mark. Dado pessoal é opcional e pulável; dado sensível (CPF, RG, Pix) fica em tela própria opcional depois da privacidade, com motivo por campo e acesso da IA desligado por padrão. Pix reaproveita o perfil com vários identificadores; perfil e pessoas aceitam vários telefones e e-mails. Animação pixel/dither só entra em login, primeiro uso e empty state, respeitando `prefers-reduced-motion`.
 - **Proteção do primeiro acesso:** token descartável de bootstrap impresso no terminal ao fim da instalação (expira após uso ou tempo; renovável via CLI), liberando o onboarding web com segurança.
+- **Autenticação e recuperação (25/12/2026):** **Passkey como login principal** com suporte a múltiplas passkeys cadastradas (ex.: iPhone + notebook), acompanhada de **senha de reserva longa gerada pelo sistema**, **trava progressiva de tentativas**, **aviso explícito em login por senha** e recuperação offline via CLI/SSH no próprio servidor (`php artisan james:recover`).
+- **Tokens MCP por faixa de risco (25/12/2026):** tokens Sanctum do `/mcp` têm expiração obrigatória por faixa — leitura até 90d, escrita/propostas até 30d, sensível até 7d — com renovação fácil na UI.
 - **Módulos e integrações:** esconder módulo é diferente de desativar e diferente de apagar (`esconder ≠ desativar ≠ apagar`); módulos não-core ocultáveis somem da navegação, feed e ferramentas da IA sem apagar dado. Evitar FK obrigatória entre módulos opcionais. Offline serve para captura, não offline-first.
 - **Conta Google institucional e GPS:** testar e tratar conta Google institucional além do Gmail pessoal (BYO OAuth documentado + degradação limpa se o admin bloquear algum escopo, ex.: `.ics`). GPS é coletado apenas sob demanda em módulos/ações explícitas (Lugares/check-in, Viagens, abastecimento/oficina), nunca em segundo plano, retido junto ao registro e apagável quando o usuário quiser.
 - **Imposto de integração:** toda integração externa apodrece com o tempo; o desenho sempre degrada para o uso manual sem perder dado.

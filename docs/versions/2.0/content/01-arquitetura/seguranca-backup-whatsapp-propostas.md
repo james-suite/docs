@@ -8,49 +8,50 @@ visibility: public
 tags: james/2.0, planejamento, segurança, backup, whatsapp
 related: arquitetura-2-0, portabilidade-backup, notificacoes, agenda-tarefas, decisoes-e-pendencias
 source_refs:
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
-> **Status geral:** todos os itens abaixo são **propostas aguardando validação do Arthur**. Nenhuma escolha desta página deve ser tratada como decisão fechada até aprovação explícita.
+> **Status geral:** os itens marcados com **(Decisão fechada — 25/12/2026)** foram aprovados pelo Arthur no `/grill-me` de 25/12/2026. Os demais itens permanecem como **propostas aguardando validação do Arthur**.
 
 ## Backup
 
-**Proposta (aguardando validação do Arthur):** usar `restic` como motor de backup, com criptografia no cliente antes de sair do servidor. Destinos: **S3 compatível + SFTP/rsync + Google Drive** (Google Drive registrado explicitamente como destino fraco/conveniência, sem garantia de *append-only*). `APP_KEY` fica fora do backup e protegida em kit de recuperação offline; a restauração é testada em *gates* com arquivo canário; o repositório remoto usa modo *append-only* com `prune` rodando fora de produção. A sessão do WhatsApp fica fora do backup.
-
-**Por quê:** `restic` deduplica, criptografa e valida integridade sem depender de serviço proprietário. Separar `APP_KEY` e rodar `prune` fora de produção evita que um comprometimento do servidor apague ou exponha histórico completo.
-
-**Alternativas descartadas:** `tar`/SQL dump cru sem criptografia prévia; confiar apenas no Google Drive; incluir sessão do WhatsApp no backup (risco de revogação/dupla sessão).
+- **Motor de backup (proposta em aberto — aguardando confirmação):** `restic` segue como candidato principal recomendado (binário único, deduplicação, criptografia no cliente, S3/SFTP/rclone), mas ainda aguarda decisão final do Arthur. *Alternativas consideradas:* `borg` + `borgmatic` (sem S3/Drive nativo), `spatie/laravel-backup` + GPG (sem deduplicação).
+- **Destinos (Decisão fechada — 25/12/2026):** **S3 compatível** (com suporte a Object Lock/append-only) + **SFTP/rsync** + **Google Drive**. O Google Drive permanece como destino opcional explicitamente marcado na UI como **conveniência / sem proteção append-only**, com aviso recomendando S3/B2/R2 ou SFTP para proteção contra ransomware. *Alternativa descartada:* remover Google Drive ou tratá-lo como equivalente a destinos imutáveis.
+- **Exclusões, retenção e teste de restore (Decisão fechada — 25/12/2026):** ficam fora do backup o **índice do Meilisearch** (reconstruível do banco), a **sessão do WhatsApp** (evita revogação/dupla sessão), caches e modelos Ollama. Retenção padrão **7 diários / 4 semanais / 12 mensais**. Teste automatizado de restauração roda **1× por semana** em diretório temporário isolado com arquivo canário. `APP_KEY` permanece fora do backup em kit de recuperação offline. *Alternativas descartadas:* incluir índice/sessão no backup, testar apenas mensalmente ou rodar apenas verificação parcial sem restore completo.
 
 ## Segurança
 
-Todas as medidas abaixo são **propostas aguardando validação do Arthur**:
+- **Autenticação e recuperação (Decisão fechada — 25/12/2026):** **Passkey como login principal** com suporte a **múltiplas passkeys cadastradas** (ex.: iPhone + notebook) + **senha de reserva longa gerada pelo sistema** + **trava progressiva de tentativas** + **aviso explícito quando houver login por senha** + recuperação offline via CLI/SSH no próprio servidor (`php artisan james:recover`). *Alternativas descartadas:* passkey-only sem reserva ou senha + TOTP como padrão.
+- **Tokens MCP por faixa de risco (Decisão fechada — 25/12/2026):** tokens Sanctum do `/mcp` têm escopo mínimo e **expiração obrigatória por faixa de risco** — leitura até **90 dias**, escrita/propostas até **30 dias**, escopo sensível até **7 dias** — com renovação simplificada pela interface. *Alternativas descartadas:* expiração única para todos os tokens ou tokens sem expiração.
+- **Supply chain do instalador bare-metal (Decisão fechada — 25/12/2026):** distribuição por **tarball de release pré-buildado** (`vendor` + assets compilados) com **checksum SHA-256** verificado pelo instalador; build gerado apenas no CI com GitHub Actions pinadas por SHA e cooldown de pacotes. *Alternativa descartada:* `git clone` + `composer install` + `npm run build` diretamente no servidor de produção.
+
+Medidas abaixo seguem como **propostas aguardando validação do Arthur**:
 
 - **Sem E2EE de cliente:** o servidor precisa ler os dados para agregações, alertas, busca interna e contexto controlado da IA. *Alternativa descartada:* E2EE ponta-a-ponta no cliente (inviabilizaria briefing, relatórios e indexação no servidor).
 - **Criptografia em repouso (AES-256-GCM desde o dia 1):** usar apenas `encryptString` / casts do Laravel para campos sensíveis. *Alternativa descartada:* `Crypt::encrypt` com serialização PHP (`serialize`) ou adiar criptografia para fase posterior.
 - **Envelope por arquivo (`FILE_KEK` + `DEK` por documento):** cada documento privado tem sua chave de dados envolvida pela `FILE_KEK`, facilitando rotação e isolamento. *Alternativa descartada:* chave única global para todo o storage.
-- **Passkey como login principal + senha de reserva:** equilíbrio entre segurança resistente a phishing e recuperação sem depender só de um autenticador. *Alternativa descartada:* **passkey-only** (registrada como opção futura caso o usuário prefira eliminar senha).
 - **Sessão em banco revogável, cookie `__Host-`, sem `remember-me`:** permite encerrar sessões individualmente e reduz superfície de cookie. *Alternativa descartada:* sessão stateless em cookie ou `remember-me` de longa duração.
-- **MCP com Sanctum por escopo e expiração explícita:** tokens nomeados, escopo mínimo e validade obrigatória. *Alternativa descartada:* token global sem expiração.
 - **Chat sem imagem externa + CSP `img-src` restrita (anti-EchoLeak):** impede exfiltração silenciosa de dados via markdown/imagem gerada em resposta de IA. *Alternativa descartada:* permitir imagens remotas arbitrárias no chat.
 - **SSRF com allowlist e validação de IP:** toda busca externa resolve e valida o IP antes da conexão (bloqueando loopback, link-local e faixas privadas). *Alternativa descartada:* blocklist por hostname.
 - **Caddy com `admin off`:** fecha a API administrativa local desnecessária em produção. *Alternativa descartada:* deixar admin endpoint ativo.
-- **Supply chain com cooldown e Actions pinadas por SHA:** reduz risco de pacote comprometido recém-publicado e tags móveis no CI. *Alternativa descartada:* Actions por tag (`@v4`) e atualização automática imediata.
 
-## Classificação de dados
+## Classificação de dados e Meilisearch
 
-**Proposta (aguardando validação do Arthur):** credenciais e conteúdos crus de **conversa, e-mail e saúde** nunca entram em Meilisearch, `failed_jobs`, log, snapshot de Livewire ou header de MCP. O índice de busca é tratado como **derivado reconstruível** e fica fora do backup externo.
+**Decisão fechada (25/12/2026):**
 
-**Por quê:** reduz o raio de explosão de logs, dumps de fila e índices externos. Se o índice vazar ou corromper, pode ser reconstruído a partir do banco protegido.
+- **Nunca entram no índice do Meilisearch (nem em `failed_jobs`, logs, snapshots Livewire ou headers MCP):** segredos, credenciais, CPF, chave Pix e dados de conta — inclusive quando aparecerem no meio de uma conversa ou e-mail (campos sensíveis são sanitizados/removidos antes de indexar).
+- **Opt-in por módulo (desligado por padrão):** **conversa, e-mail e saúde** só entram no Meilisearch com opt-in explícito por módulo. No onboarding, o James pergunta se o dono deseja ativar esses três módulos, explicando em uma linha o que cada um expõe.
+- **Efeito do opt-in:** busca global (`Ctrl+K`) e busca da IA só enxergam módulos com opt-in ligado. Com opt-in desligado, o módulo continua achável por filtro, data e busca exata dentro da própria tela. Ligar o opt-in indexa retroativamente; desligar apaga imediatamente os documentos daquele módulo do índice; apagar um registro remove também do índice.
+- **Isolamento e reconstrução:** o índice roda apenas em `127.0.0.1`, fica **fora do backup externo** e é totalmente reconstruível a partir do banco. A chave do Meilisearch nunca vai para o frontend. Todo retorno de busca entregue à IA passa pela mesma sanitização e checagem de permissão por módulo antes de chegar ao modelo.
 
-**Alternativa descartada:** indexar texto integral de conversas, e-mails ou prontuários junto aos demais dados e incluir índices no backup externo.
+*Alternativas descartadas:* proibição rígida permanente (inviabilizando busca/RAG nesses módulos mesmo com consentimento) ou indexação irrestrita por padrão.
 
 ## WhatsApp
 
-**Proposta (aguardando validação do Arthur):** manter o número pessoal fora da API oficial (incompatível com o caso de uso) e usar um sidecar baseado em **whatsmeow** (**WAHA GOWS** ou **WuzAPI** — escolha de empacotamento; risco de ban equivalente). Cobranças automatizadas saem com **texto variado, revisão em lote e espaçamento** entre envios. WhatsApp **nunca** é canal de notificação para o Arthur (o briefing e alertas usam tela inicial + Push).
+**Decisões fechadas (25/12/2026):**
 
-**Por quê:** o risco de banimento exige cautela no volume e revisão humana antes do envio em lote. Como canal pessoal de alerta do próprio sistema, Push é mais confiável e barato.
-
-**Alternativas descartadas:** API oficial do WhatsApp (incompatível com número pessoal) e **Evolution** (fora por telemetria obrigatória).
+- **Driver e isolamento:** manter o número pessoal fora da API oficial e usar **`WuzAPI` (`whatsmeow`, MIT)** em quarentena local apenas em `127.0.0.1`, com **sessão fora do backup**, **webhook assinado** e **versão pinada** com atualização deliberada (nunca automática). O James fala com o sidecar exclusivamente atrás de uma **abstração própria mínima** (`parear`, `enviar`, `receber`, `status`), sem vazar chamadas do WuzAPI pelo domínio — permitindo trocar o driver no futuro (ex.: `whatsapp-rust`) sem alterar o restante da aplicação. *Alternativas descartadas:* API oficial, Evolution (telemetria), WAHA (recursos atrás de paywall) e Baileys (Node.js mais pesado e sensível a quebras).
+- **Regras de cobrança automatizada:** envios em lote sempre exigem **revisão e confirmação prévia**, respeitam **janela de horário (09h–20h)**, **espaçamento aleatório (30–90s)**, **texto variado** e **teto diário** (ex.: 10 mensagens). Quando o contato responde, a mensagem entra na caixa de entrada do James/Chat como contexto para revisão humana — o sistema **nunca auto-responde nem dá baixa automaticamente**. WhatsApp **nunca** é canal de notificação ou briefing para o Arthur (apenas tela inicial + Push). *Alternativas descartadas:* auto-resposta da IA sobre valores ou limitar apenas a envio unitário sem lote.
 
 ## Push iOS
 

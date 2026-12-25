@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, exportação
 related: migracao-2-0, migration-20-imports, compatibilidade-legado, documentos-arquivos, tags, financas, seguranca-backup-whatsapp-propostas
 source_refs:
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 ## Escopos e entrega
@@ -53,7 +53,8 @@ Todos os PDFs compartilham um layout editorial consistente com a marca e o logo 
 Planejar cópia consistente de todo o banco e dos bytes de armazenamento, inclusive documentos, versões, avatares e demais coleções. Export é diferente de backup: o export canônico inclui regras, templates e consultas salvas versionados para restaurar o jeito de ler, não só os registros crus.
 
 - **`APP_KEY` sempre fora do backup (21/12/2026):** a chave nunca entra no pacote de backup. No onboarding, o James gera um **kit de recuperação offline** (PDF, arquivo ou QR) para o usuário guardar fora do servidor (gerenciador de senhas ou papel).
-- **Backup off-site (21/12/2026):** suportar todos os destinos — **S3-compatível** (R2, B2, MinIO, S3), **SFTP/rsync** e **Google Drive** — sempre criptografado antes de sair do servidor.
+- **Backup off-site (21–25/12/2026):** suportar **S3-compatível** (R2, B2, MinIO, S3 com suporte a *append-only*/Object Lock), **SFTP/rsync** e **Google Drive** — sempre criptografado antes de sair do servidor. O Google Drive fica como destino opcional marcado explicitamente na UI como **conveniência / sem proteção append-only**, recomendando S3/B2/R2 ou SFTP contra ransomware.
+- **Exclusões, retenção e teste de restore (25/12/2026):** ficam fora do backup o índice do Meilisearch (reconstruível), sessão do WhatsApp, caches e modelos Ollama. Retenção padrão **7 diários / 4 semanais / 12 mensais**, com teste automatizado de restauração **1× por semana** em diretório temporário isolado com arquivo canário. *(Motor `restic` segue como proposta recomendada aguardando confirmação final.)*
 - **Restore e sanity checker:** restore é fluxo de primeira classe do produto, com sanity checker periódico comparando banco × arquivos em disco e alertas claros para falha silenciosa e falta de disco.
 
 Cada pacote de backup inclui manifesto canônico, *logical fingerprint* (SHA-256 de schema e registros relevantes) e criptografia autenticada (AEAD/HMAC). **Backup não testado não é considerado concluído:** a própria rotina de backup deve verificar assinatura/integridade e executar teste periódico de restauração em ambiente temporário isolado, comparando o fingerprint antes de confirmar sucesso. Para defesa em profundidade, enviar cópias externas com dupla criptografia (ex.: repositório Restic/Borg criptografado em destino remoto ou NAS independente).
